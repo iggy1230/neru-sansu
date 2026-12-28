@@ -1,0 +1,6 @@
+{
+  "name": "ネル先生の算数教室",
+  "description": "ネル先生と一緒に楽しく学べる小学生向けの九九バトルゲーム！テンキーとキーボードでサクサク答えて、コンボ・クリティカル・ひっさつわざでモンスターを倒そう。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

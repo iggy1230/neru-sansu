@@ -1,0 +1,2641 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>ネル先生の算数教室</title>
+  <meta name="description" content="ネル先生と楽しく学ぶ九九バトルゲーム！ぜんぶ・えらぶ・れんしゅう・サバイバル対応。" />
+  <meta name="theme-color" content="#28A9FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ネル先生の算数教室" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #28A9FF;
+      --sky-mid: #6DD8FF;
+      --sky-bottom: #D6F6FF;
+      --grass-light: #56DA6F;
+      --grass-mid: #2CC259;
+      --grass-shadow: #1F9A44;
+      --ink-navy: #1E2B4A;
+      --ink-muted: #4F6087;
+      --deck-cream: #FFFDF5;
+      --card-white: #FFFFFF;
+      --card-border: #D7E4F5;
+      --burst-gold: #FFC928;
+      --burst-gold-dark: #E09900;
+      --burst-orange: #FF7A1A;
+      --burst-orange-dark: #D45200;
+      --hero-blue: #1E88FF;
+      --hero-blue-dark: #0E5EC2;
+      --mint-green: #29C76F;
+      --mint-green-dark: #17964E;
+      --coral-red: #FF5252;
+      --coral-red-dark: #D42C2C;
+      --soft-peach: #FFECE6;
+      --soft-sky: #E6F4FF;
+      --soft-gold: #FFF7D6;
+      --soft-mint: #E3FCEF;
+      --soft-lavender: #F3E8FF;
+      --gauge-track: #E6ECF7;
+      --font-jp: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+      --font-num: "Fredoka", "M PLUS Rounded 1c", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-mid), var(--sky-bottom));
+      font-family: var(--font-jp);
+      color: var(--ink-navy);
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Chunky 3D Arcade Button */
+    .arcade-btn {
+      position: relative;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font-jp);
+      touch-action: manipulation;
+      min-height: 48px;
+      outline: none;
+    }
+    .arcade-btn .lip {
+      position: absolute;
+      inset: var(--lip, 5px) 0 0 0;
+      border-radius: var(--radius, 18px);
+      background: var(--lip-color, var(--card-border));
+      border: 2.5px solid var(--ink-navy);
+    }
+    .arcade-btn .cap {
+      position: absolute;
+      inset: 0 0 var(--lip, 5px) 0;
+      border-radius: var(--radius, 18px);
+      background: var(--top-color, var(--card-white));
+      border: 2.5px solid var(--ink-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--btn-text, var(--ink-navy));
+      font-weight: 900;
+      transition: transform 0.06s ease;
+    }
+    .arcade-btn:active:not(:disabled) .cap,
+    .arcade-btn.pressed .cap {
+      transform: translateY(var(--lip, 5px));
+    }
+    .arcade-btn:disabled {
+      cursor: default;
+    }
+    .arcade-btn:disabled .lip {
+      background: var(--card-border);
+    }
+    .arcade-btn:disabled .cap {
+      background: var(--gauge-track);
+      color: var(--ink-muted);
+    }
+
+    /* Round Icon Button */
+    .round-icon-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink-navy);
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-navy);
+      box-shadow: 0 2px 0 rgba(30,43,74,0.18);
+      font-size: 20px;
+      padding: 0;
+    }
+    .round-icon-btn.muted {
+      color: var(--coral-red);
+    }
+
+    /* ---------- START SCREEN ---------- */
+    #screen-start {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      align-items: center;
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-mid), var(--sky-bottom));
+    }
+
+    .start-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .best-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.94);
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .subtitle-chip {
+      background: var(--burst-gold);
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      transform: rotate(-2deg);
+      margin-bottom: 6px;
+    }
+
+    .logo-banner {
+      background: linear-gradient(90deg, var(--soft-gold), var(--card-white), var(--soft-gold));
+      border: 4px solid var(--ink-navy);
+      border-radius: 26px;
+      padding: 10px 18px;
+      font-size: clamp(22px, 6.8vw, 28px);
+      font-weight: 900;
+      color: var(--burst-orange-dark);
+      white-space: nowrap;
+      animation: logoTilt 3.4s ease-in-out infinite alternate;
+      box-shadow: 0 4px 0 rgba(30,43,74,0.16);
+    }
+
+    @keyframes logoTilt {
+      from { transform: rotate(-1.2deg); }
+      to { transform: rotate(1.2deg); }
+    }
+
+    .start-mascots {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      height: 102px;
+      margin-top: 8px;
+      margin-bottom: -4px;
+      z-index: 1;
+    }
+    .start-mascots .cat {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+    .start-mascots .mouse {
+      width: 62px;
+      height: 36px;
+      object-fit: contain;
+      margin-bottom: 6px;
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+    .start-mascots .mouse.left {
+      transform: scaleX(-1);
+      animation-name: floatBobFlip;
+      animation-delay: -0.6s;
+    }
+    .start-mascots .mouse.right {
+      animation-delay: -1.2s;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes floatBobFlip {
+      0%, 100% { transform: scaleX(-1) translateY(0); }
+      50% { transform: scaleX(-1) translateY(-5px); }
+    }
+
+    .deck-card {
+      width: 100%;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 26px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 0 rgba(30,43,74,0.14);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      height: 50px;
+      --lip: 4px;
+      --radius: 16px;
+      font-size: 13px;
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+    .hint-text.practice {
+      color: var(--hero-blue-dark);
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .table-btn {
+      height: 52px;
+      --lip: 4px;
+      --radius: 16px;
+    }
+    .table-btn .num {
+      font-family: var(--font-num);
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .table-btn .unit {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .warning-banner {
+      display: none;
+      background: var(--soft-peach);
+      border: 2px solid var(--coral-red);
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--coral-red-dark);
+    }
+    .warning-banner.show {
+      display: block;
+    }
+
+    .survival-rules {
+      background: var(--soft-peach);
+      border: 2.5px solid rgba(255, 82, 82, 0.72);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: center;
+    }
+    .survival-rules-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .rule-row {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid rgba(30,43,74,0.14);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .survival-best-pill {
+      background: var(--card-white);
+      border: 2px solid var(--burst-gold-dark);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .start-btn {
+      width: 100%;
+      height: 62px;
+      --lip: 6px;
+      --radius: 22px;
+      font-size: 22px;
+    }
+
+    /* ---------- BATTLE SCREEN ---------- */
+    #screen-battle {
+      background: var(--deck-cream);
+    }
+    #screen-battle.shake {
+      animation: shakeX 0.25s linear;
+    }
+    @keyframes shakeX {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(12px); }
+      40% { transform: translateX(-10px); }
+      60% { transform: translateX(8px); }
+      80% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .stage-wrap {
+      flex: 0 0 47%;
+      background: var(--sky-top);
+      padding-top: env(safe-area-inset-top);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .battle-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-mid), var(--sky-bottom));
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px 6px;
+    }
+
+    .stage-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .stage-hud {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: var(--card-white);
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 14px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .hud-pill.urgent {
+      background: var(--coral-red);
+      color: var(--card-white);
+      animation: urgentPulse 0.52s ease-in-out infinite alternate;
+    }
+    .hud-pill.survival {
+      background: var(--coral-red);
+      color: var(--card-white);
+      font-size: 14px;
+    }
+    .hud-pill.practice {
+      border-color: var(--hero-blue);
+      font-family: var(--font-num);
+      font-size: 16px;
+    }
+    .hud-timer-num {
+      font-family: var(--font-num);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    @keyframes urgentPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .hud-score-box {
+      flex: 1;
+      background: var(--card-white);
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 14px;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .hud-score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .hud-lvl { color: var(--hero-blue); }
+    .hud-score { font-family: var(--font-num); font-size: 15px; color: var(--ink-navy); }
+    .mini-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--gauge-track);
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--mint-green);
+      transition: width 0.2s ease;
+    }
+
+    .top-gauge-card {
+      position: relative;
+      z-index: 3;
+      margin-top: 6px;
+      background: rgba(255,255,255,0.95);
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 14px;
+      padding: 5px 10px;
+    }
+    .top-gauge-card.urgent {
+      border-color: var(--coral-red);
+      animation: urgentPulse 0.52s ease-in-out infinite alternate;
+    }
+    .top-gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 3px;
+      gap: 4px;
+    }
+    .time-bonus-chip {
+      display: inline-block;
+      background: var(--mint-green);
+      color: var(--card-white);
+      border: 1.5px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 0 7px;
+      font-size: 10px;
+      font-weight: 900;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .time-bonus-chip.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .hp-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--gauge-track);
+      border: 1.5px solid var(--ink-navy);
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--coral-red), var(--burst-orange), var(--burst-gold));
+      transition: width 0.15s ease;
+    }
+    .hp-fill.time-good {
+      background: linear-gradient(90deg, var(--mint-green), var(--grass-light));
+      transition: width 0.06s linear;
+    }
+    .hp-fill.time-mid {
+      background: linear-gradient(90deg, var(--burst-orange), var(--burst-gold));
+      transition: width 0.06s linear;
+    }
+    .hp-fill.time-low {
+      background: linear-gradient(90deg, var(--coral-red-dark), var(--coral-red));
+      transition: width 0.06s linear;
+    }
+
+    .callout-row {
+      position: relative;
+      z-index: 3;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .callout-pill {
+      display: none;
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      background: var(--burst-gold);
+      color: var(--ink-navy);
+      animation: popIn 0.22s ease;
+    }
+    .callout-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+    .callout-pill.hot { background: var(--burst-orange); color: var(--card-white); }
+    .callout-pill.lvl { background: var(--mint-green); color: var(--card-white); }
+
+    @keyframes popIn {
+      from { transform: scale(1.3); }
+      to { transform: scale(1); }
+    }
+
+    /* Arena */
+    .arena {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .hero-wrap {
+      position: absolute;
+      left: 18%;
+      top: 56%;
+      width: 108px;
+      height: 108px;
+      margin-left: -54px;
+      margin-top: -54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease-out;
+    }
+    .hero-shadow {
+      position: absolute;
+      bottom: 4px;
+      width: 78px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(30,43,74,0.24);
+    }
+    .hero-aura {
+      display: none;
+      position: absolute;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,201,40,0.68), rgba(255,122,26,0.28), transparent 70%);
+      animation: auraPulse 0.42s ease-in-out infinite alternate;
+    }
+    .hero-aura.show { display: block; }
+    @keyframes auraPulse {
+      from { transform: scale(0.92); }
+      to { transform: scale(1.12); }
+    }
+    .hero-cat {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+    .hero-wrap.lunge {
+      transform: translate(28px, -14px) rotate(10deg);
+    }
+    .hero-wrap.special {
+      transform: translate(42px, -24px) rotate(13deg);
+    }
+    .hero-wrap.snack {
+      animation: snackHop 0.46s ease;
+    }
+    .hero-wrap.wobble {
+      transform: translate(-10px, 0) rotate(-10deg);
+    }
+    @keyframes snackHop {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      25% { transform: translateY(-20px) rotate(-10deg); }
+      50% { transform: translateY(0) rotate(0); }
+      75% { transform: translateY(-18px) rotate(10deg); }
+    }
+
+    /* Speech Bubble above Neru-sensei */
+    .speech-bubble {
+      position: absolute;
+      left: 4px;
+      top: 0;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.45);
+      transform-origin: 28% 100%;
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 1.35, 0.45, 1);
+    }
+    .speech-bubble.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .speech-body {
+      position: relative;
+      background: var(--card-white);
+      border: 3px solid var(--ink-navy);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: clamp(16px, 4.8vw, 19px);
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(30,43,74,0.12);
+    }
+    .speech-bubble.critical .speech-body {
+      background: var(--soft-gold);
+      border-color: var(--burst-orange-dark);
+    }
+    .speech-bubble.snack .speech-body {
+      background: var(--soft-mint);
+      border-color: var(--mint-green-dark);
+    }
+    .speech-tail {
+      width: 18px;
+      height: 12px;
+      margin-left: 46px;
+      margin-top: -3px;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Enemy Actor */
+    .enemy-actor {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.12s ease, opacity 0.22s ease;
+    }
+    .enemy-actor.hit .enemy-img {
+      filter: brightness(2.6) saturate(0.2);
+    }
+    .enemy-actor.hit {
+      transform: scale(0.78);
+    }
+    .enemy-actor.dead {
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none;
+    }
+    .target-chevron {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--burst-gold);
+      border: 2px solid var(--ink-navy);
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+      visibility: hidden;
+    }
+    .enemy-actor.targeted .target-chevron {
+      visibility: visible;
+    }
+    .enemy-sprite-box {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .enemy-crown {
+      position: absolute;
+      top: -12px;
+      left: 16px;
+      width: 28px;
+      height: 18px;
+      pointer-events: none;
+    }
+    .enemy-shadow {
+      position: absolute;
+      bottom: -1px;
+      width: 72%;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(30,43,74,0.22);
+    }
+    .enemy-img {
+      position: relative;
+      object-fit: contain;
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+    .enemy-hp-track {
+      width: 48px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--card-white);
+      border: 1.5px solid var(--ink-navy);
+      margin-top: 3px;
+      overflow: hidden;
+    }
+    .enemy-hp-fill {
+      height: 100%;
+      background: var(--mint-green);
+      transition: width 0.16s ease;
+    }
+    .enemy-hp-fill.low {
+      background: var(--coral-red);
+    }
+
+    .popup-layer, .particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .dmg-popup {
+      position: absolute;
+      transform: translate(-50%, 0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-weight: 900;
+      animation: floatUp 0.9s ease-out forwards;
+      text-shadow: 0 2px 0 rgba(30,43,74,0.75);
+    }
+    .dmg-sub {
+      background: var(--burst-gold);
+      color: var(--ink-navy);
+      border: 1.5px solid var(--ink-navy);
+      border-radius: 8px;
+      padding: 0 5px;
+      font-size: 10px;
+      text-shadow: none;
+      white-space: nowrap;
+    }
+    .dmg-sub.special {
+      background: var(--burst-orange);
+      color: var(--card-white);
+    }
+    .dmg-num {
+      font-family: var(--font-num);
+      font-size: 21px;
+      color: var(--card-white);
+      line-height: 1;
+    }
+    .dmg-num.crit {
+      font-size: 24px;
+      color: var(--soft-gold);
+    }
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      20% { transform: translate(-50%, -10px) scale(1.18); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(0.95); opacity: 0; }
+    }
+
+    .stage-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: var(--card-white);
+      opacity: 0;
+      z-index: 14;
+      transition: opacity 0.22s ease;
+    }
+    .stage-flash.gold { background: var(--burst-gold); }
+
+    /* Control Deck */
+    .control-deck {
+      flex: 0 0 53%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: var(--deck-cream);
+    }
+
+    .equation-card {
+      background: var(--card-white);
+      border: 3px solid var(--ink-navy);
+      border-radius: 22px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .equation-card.wrong {
+      background: var(--soft-peach);
+      border-color: var(--coral-red);
+    }
+
+    .practice-steps {
+      display: none;
+      gap: 4px;
+      width: 100%;
+    }
+    .practice-steps.show {
+      display: flex;
+    }
+    .step-pill {
+      flex: 1;
+      height: 20px;
+      border-radius: 8px;
+      background: var(--gauge-track);
+      border: 1px solid var(--card-border);
+      font-family: var(--font-num);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-pill.done {
+      background: var(--mint-green);
+      color: var(--card-white);
+      border-color: var(--mint-green-dark);
+    }
+    .step-pill.current {
+      background: var(--burst-gold);
+      color: var(--ink-navy);
+      border: 2px solid var(--ink-navy);
+    }
+
+    .eq-main {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .eq-text {
+      font-family: var(--font-num);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink-navy);
+      line-height: 1;
+    }
+    .eq-input {
+      width: 84px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--soft-sky);
+      border: 2.5px solid var(--hero-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-num);
+      font-size: 32px;
+      font-weight: 700;
+      color: rgba(30,136,255,0.65);
+    }
+    .eq-input.filled {
+      background: var(--soft-gold);
+      border-color: var(--burst-orange);
+      color: var(--ink-navy);
+    }
+    .wrong-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 50px;
+    }
+    .wrong-box .ans {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--coral-red-dark);
+    }
+    .wrong-box .retry-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .crit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+    .crit-row.active { color: var(--burst-orange-dark); }
+    .crit-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--gauge-track);
+      overflow: hidden;
+    }
+    .crit-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--burst-gold), var(--burst-orange));
+      width: 100%;
+      transition: width 0.06s linear;
+    }
+
+    /* Special / Snack bar */
+    .gauge-slot {
+      width: 100%;
+      height: 48px;
+    }
+    .gauge-bar {
+      width: 100%;
+      height: 48px;
+      background: var(--card-white);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gauge-bar.snack-mode {
+      background: var(--soft-mint);
+      border-color: rgba(41, 199, 111, 0.55);
+      justify-content: space-between;
+    }
+    .gauge-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .gauge-bar.snack-mode .gauge-label { color: var(--ink-navy); }
+    .sp-track {
+      flex: 1;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--gauge-track);
+      border: 1.5px solid var(--ink-navy);
+      overflow: hidden;
+    }
+    .sp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--hero-blue), var(--burst-gold), var(--burst-orange));
+      transition: width 0.2s ease;
+    }
+    .sp-pct {
+      font-family: var(--font-num);
+      font-size: 13px;
+      font-weight: 700;
+      width: 36px;
+      text-align: right;
+    }
+    .snack-pips {
+      display: flex;
+      gap: 5px;
+    }
+    .snack-pip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--card-white);
+      border: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .snack-pip.lit {
+      background: var(--burst-gold);
+      border-color: var(--burst-orange-dark);
+    }
+    .action-ready-btn {
+      width: 100%;
+      height: 48px;
+      --lip: 4px;
+      --radius: 16px;
+      font-size: 18px;
+      animation: readyPulse 0.68s ease-in-out infinite alternate;
+    }
+    @keyframes readyPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+    .snack-badge {
+      background: var(--soft-gold);
+      color: var(--mint-green-dark);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    /* Keypad */
+    .keypad {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+    .key-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 48px;
+      --lip: 5px;
+      --radius: 18px;
+    }
+    .key-btn.digit {
+      font-family: var(--font-num);
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .key-btn.action {
+      font-size: 15px;
+    }
+
+    /* ---------- RESULT SCREEN ---------- */
+    #screen-result {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-mid), var(--sky-bottom));
+    }
+    .confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .result-banner {
+      position: relative;
+      z-index: 2;
+      background: var(--burst-gold);
+      border: 4px solid var(--ink-navy);
+      border-radius: 26px;
+      padding: 10px 26px;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      box-shadow: 0 4px 0 rgba(30,43,74,0.16);
+      margin-bottom: 8px;
+    }
+    .result-banner.orange {
+      background: var(--burst-orange);
+      color: var(--card-white);
+    }
+    .result-banner.red {
+      background: var(--coral-red);
+      color: var(--card-white);
+    }
+    .result-stars {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 38px;
+      margin-bottom: 4px;
+    }
+    .result-stars .big { font-size: 48px; }
+    .result-stars .dim { opacity: 0.35; filter: grayscale(1); }
+    .result-cat {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      animation: floatBob 1.1s ease-in-out infinite;
+    }
+    .result-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 26px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .result-hero-box {
+      background: var(--soft-gold);
+      border: 2.5px solid var(--burst-gold-dark);
+      border-radius: 20px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .new-record-chip {
+      display: none;
+      background: var(--coral-red);
+      color: var(--card-white);
+      border: 1.5px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .new-record-chip.show { display: inline-block; }
+    .result-hero-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--burst-orange-dark);
+    }
+    .result-hero-val {
+      font-family: var(--font-num);
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--ink-navy);
+      line-height: 1.1;
+    }
+    .result-hero-best {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-tile {
+      border-radius: 16px;
+      border: 2px solid rgba(30,43,74,0.22);
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .stat-tile .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .stat-tile .val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .result-action-btn {
+      width: 100%;
+      height: 54px;
+      --lip: 5px;
+      --radius: 20px;
+      font-size: 19px;
+    }
+    .result-action-btn.secondary {
+      height: 48px;
+      font-size: 16px;
+      --lip: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <div class="start-top-bar">
+        <div class="best-pill">🏆 <span id="start-best-text">ベスト 0</span></div>
+        <button id="start-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
+      </div>
+
+      <div class="subtitle-chip">✨ さんすうバトル</div>
+      <div class="logo-banner">ネル先生の算数教室</div>
+
+      <div class="start-mascots">
+        <img id="start-mouse-left" class="mouse left pixel-art" src="./assets/mouse_base.png" alt="ねずみ" />
+        <img class="cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+        <img id="start-mouse-right" class="mouse right pixel-art" src="./assets/mouse_base.png" alt="ねずみ" />
+      </div>
+
+      <div class="deck-card">
+        <div class="mode-grid">
+          <button class="arcade-btn mode-btn" data-mode="ALL_TABLES" id="mode-all">
+            <span class="lip"></span><span class="cap">▦ ぜんぶ</span>
+          </button>
+          <button class="arcade-btn mode-btn" data-mode="SELECTED_TABLES" id="mode-selected">
+            <span class="lip"></span><span class="cap">⚙ えらぶ</span>
+          </button>
+          <button class="arcade-btn mode-btn" data-mode="PRACTICE_ORDER" id="mode-practice">
+            <span class="lip"></span><span class="cap">① れんしゅう</span>
+          </button>
+          <button class="arcade-btn mode-btn" data-mode="SURVIVAL" id="mode-survival">
+            <span class="lip"></span><span class="cap">🔥 サバイバル</span>
+          </button>
+        </div>
+
+        <div id="table-section">
+          <p id="mode-hint" class="hint-text">ぜんぶのだん (81もん)</p>
+          <div style="height:6px"></div>
+          <div id="table-grid" class="table-grid"></div>
+          <div style="height:6px"></div>
+          <div id="select-warning" class="warning-banner">1つ以上の段をえらんでね！</div>
+        </div>
+
+        <div id="survival-section" style="display:none">
+          <div class="survival-rules">
+            <div class="survival-rules-title">🔥 1〜9のだん ぜんぶで挑戦！</div>
+            <div class="rule-row" style="background:var(--card-white)">⏱ 時間がたつとタイムゲージがへるよ</div>
+            <div class="rule-row" style="background:var(--soft-gold)">⚡ はやく答えるとタイムが少しふえるよ</div>
+            <div class="rule-row" style="background:var(--soft-mint)">🐟 5連続正解で「おやつ」で大幅回復！</div>
+            <div class="survival-best-pill" id="survival-rules-best">🏆 ベスト 0もん</div>
+          </div>
+        </div>
+
+        <button class="arcade-btn start-btn" id="start-game-btn">
+          <span class="lip"></span><span class="cap" id="start-btn-label">▶ スタート！</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BATTLE SCREEN -->
+    <section id="screen-battle" class="screen">
+      <div class="stage-wrap">
+        <div class="battle-stage" id="battle-stage">
+          <canvas id="stage-bg-canvas" class="stage-bg-canvas"></canvas>
+
+          <div class="stage-hud">
+            <button id="battle-back-btn" class="round-icon-btn" aria-label="もどる">←</button>
+            <div id="hud-mode-pill" class="hud-pill">
+              <span>⏱</span><span id="hud-timer-val" class="hud-timer-num">60</span>
+            </div>
+            <div class="hud-score-box">
+              <div class="hud-score-top">
+                <span class="hud-lvl" id="hud-lvl-text">Lv.1</span>
+                <span class="hud-score" id="hud-score-text">★ 0</span>
+              </div>
+              <div class="mini-bar-track"><div id="hud-lvl-fill" class="mini-bar-fill" style="width:0%"></div></div>
+            </div>
+            <button id="battle-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
+          </div>
+
+          <div id="top-gauge-card" class="top-gauge-card">
+            <div class="top-gauge-head">
+              <span id="top-gauge-left">👑 くくキング</span>
+              <span id="time-bonus-chip" class="time-bonus-chip">+2.5びょう！</span>
+              <span id="top-gauge-right" style="color:var(--coral-red-dark)">220/220</span>
+            </div>
+            <div class="hp-track"><div id="top-gauge-fill" class="hp-fill" style="width:100%"></div></div>
+          </div>
+
+          <div class="callout-row">
+            <div id="callout-pill" class="callout-pill"></div>
+          </div>
+
+          <div class="arena" id="arena">
+            <div id="hero-wrap" class="hero-wrap">
+              <div class="hero-shadow"></div>
+              <div id="hero-aura" class="hero-aura"></div>
+              <img class="hero-cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+            </div>
+
+            <div id="enemies-layer"></div>
+            <div id="popup-layer" class="popup-layer"></div>
+            <canvas id="particle-canvas" class="particle-canvas"></canvas>
+
+            <div id="speech-bubble" class="speech-bubble">
+              <div class="speech-body" id="speech-text">２×３＝６だにゃ🐾</div>
+              <svg class="speech-tail" viewBox="0 0 20 14" aria-hidden="true">
+                <path id="speech-tail-fill" d="M0 0 L8.5 12.5 L20 0 Z" fill="#FFFFFF"></path>
+                <path id="speech-tail-stroke" d="M0 1 L8.5 12.5 L20 1" fill="none" stroke="#1E2B4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div id="stage-flash" class="stage-flash"></div>
+        </div>
+      </div>
+
+      <div class="control-deck">
+        <div id="equation-card" class="equation-card">
+          <div id="practice-steps" class="practice-steps"></div>
+          <div id="eq-main" class="eq-main">
+            <span id="eq-text" class="eq-text">2 × 3 =</span>
+            <div id="eq-input" class="eq-input">?</div>
+          </div>
+          <div id="wrong-box" class="wrong-box">
+            <div id="wrong-ans" class="ans">おしい！ こたえは 6</div>
+            <div id="wrong-retry" class="retry-hint" style="display:none">もういちど入力してみよう！</div>
+          </div>
+          <div id="crit-row" class="crit-row active">
+            <span>⚡</span>
+            <div class="crit-track"><div id="crit-fill" class="crit-fill"></div></div>
+            <span id="crit-label">クリティカル！</span>
+          </div>
+        </div>
+
+        <div class="gauge-slot" id="gauge-slot"></div>
+
+        <div class="keypad">
+          <button class="arcade-btn key-btn digit" data-digit="7"><span class="lip"></span><span class="cap">7</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="8"><span class="lip"></span><span class="cap">8</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="9"><span class="lip"></span><span class="cap">9</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="4"><span class="lip"></span><span class="cap">4</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="5"><span class="lip"></span><span class="cap">5</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="6"><span class="lip"></span><span class="cap">6</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="1"><span class="lip"></span><span class="cap">1</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="2"><span class="lip"></span><span class="cap">2</span></button>
+          <button class="arcade-btn key-btn digit" data-digit="3"><span class="lip"></span><span class="cap">3</span></button>
+          <button class="arcade-btn key-btn action" id="key-clear" style="--top-color:var(--coral-red);--lip-color:var(--coral-red-dark);--btn-text:#fff">
+            <span class="lip"></span><span class="cap">⌫ けす</span>
+          </button>
+          <button class="arcade-btn key-btn digit" data-digit="0"><span class="lip"></span><span class="cap">0</span></button>
+          <button class="arcade-btn key-btn action" id="key-submit" style="--top-color:var(--mint-green);--lip-color:var(--mint-green-dark);--btn-text:#fff">
+            <span class="lip"></span><span class="cap">✓ けってい</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="screen">
+      <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+      <div id="result-banner" class="result-banner">クリア！</div>
+      <div id="result-stars" class="result-stars"></div>
+      <img class="result-cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+      <div class="result-card">
+        <div class="result-hero-box">
+          <div id="new-record-chip" class="new-record-chip">しんきろく！</div>
+          <div id="result-hero-label" class="result-hero-label">スコア</div>
+          <div id="result-hero-val" class="result-hero-val">0</div>
+          <div id="result-hero-best" class="result-hero-best">ベスト 0</div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile" style="background:var(--soft-mint)"><div class="lbl" id="stat1-lbl">せいかい</div><div class="val" id="stat1-val">0もん</div></div>
+          <div class="stat-tile" style="background:var(--soft-gold)"><div class="lbl">最大コンボ</div><div class="val" id="stat2-val">0</div></div>
+          <div class="stat-tile" style="background:var(--soft-sky)"><div class="lbl">レベル</div><div class="val" id="stat3-val">Lv.1</div></div>
+          <div class="stat-tile" style="background:var(--soft-lavender)"><div class="lbl">クリティカル</div><div class="val" id="stat4-val">0かい</div></div>
+        </div>
+        <button class="arcade-btn result-action-btn" id="next-table-btn" style="display:none;--top-color:var(--hero-blue);--lip-color:var(--hero-blue-dark);--btn-text:#fff">
+          <span class="lip"></span><span class="cap" id="next-table-label">3のだん へ</span>
+        </button>
+        <button class="arcade-btn result-action-btn" id="retry-btn" style="--top-color:var(--mint-green);--lip-color:var(--mint-green-dark);--btn-text:#fff">
+          <span class="lip"></span><span class="cap">↻ もういちど</span>
+        </button>
+        <button class="arcade-btn result-action-btn secondary" id="back-select-btn" style="--top-color:var(--gauge-track);--lip-color:var(--card-border);--btn-text:var(--ink-navy)">
+          <span class="lip"></span><span class="cap">🏠 だんをえらぶ</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const ROUND_SECONDS = 60;
+      const PRACTICE_TOTAL = 9;
+      const CORRECT_PER_LEVEL = 5;
+      const CRITICAL_MS = 2800;
+      const WRONG_MS = 850;
+      const PRACTICE_WRONG_MS = 1100;
+      const SPECIAL_MAX = 100;
+      const SURVIVAL_MAX_MS = 20000;
+      const SURVIVAL_FAST_BONUS_MS = 2500;
+      const SURVIVAL_SNACK_BONUS_MS = 8000;
+      const SURVIVAL_SNACK_STREAK = 5;
+      const BURST_COLORS = ["#FFD43B", "#FF6B6B", "#4DABF7", "#69DB7C", "#FF922B", "#E599F7"];
+      const PREF_KEY = "neru_math_prefs_v1";
+
+      const SLOT_POS = [
+        [0.45, 0.70],
+        [0.56, 0.47],
+        [0.77, 0.36],
+        [0.69, 0.74],
+        [0.88, 0.58],
+      ];
+
+      // --- Storage ---
+      function loadPrefs() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+          return {
+            bestScore: Number(parsed.bestScore || 0),
+            survivalBest: Number(parsed.survivalBest || 0),
+            isMuted: Boolean(parsed.isMuted),
+          };
+        } catch {
+          return { bestScore: 0, survivalBest: 0, isMuted: false };
+        }
+      }
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify({
+            bestScore: state.bestScore,
+            survivalBest: state.survivalBest,
+            isMuted: state.isMuted,
+          }));
+        } catch {}
+      }
+
+      // --- Sprite Recoloring (matches MouseSpriteFactory.kt) ---
+      const mouseSprites = {
+        MINT: "./assets/mouse_base.png",
+        BERRY: "./assets/mouse_base.png",
+        LEMON: "./assets/mouse_base.png",
+        CORAL: "./assets/mouse_base.png",
+        BOSS: "./assets/mouse_base.png",
+      };
+      const FUR_STYLES = {
+        MINT:  { base: [72,224,168],  pat: [255,250,224], type: "SPOTS" },
+        BERRY: { base: [184,128,255], pat: [92,42,168],   type: "STRIPES" },
+        LEMON: { base: [255,232,102], pat: [232,126,30],  type: "SADDLE" },
+        CORAL: { base: [255,240,222], pat: [255,102,102], pat2: [138,86,44], type: "CALICO" },
+        BOSS:  { base: [92,74,196],   pat: [255,212,59],  ear: [255,178,92], type: "ROYAL" },
+      };
+      const distSq = (x1, y1, x2, y2) => (x1 - x2) ** 2 + (y1 - y2) ** 2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      function buildMouseSprites() {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth, h = img.naturalHeight;
+            const block = Math.max(5, Math.floor(w / 42));
+            const baseCanvas = document.createElement("canvas");
+            baseCanvas.width = w; baseCanvas.height = h;
+            const bctx = baseCanvas.getContext("2d");
+            bctx.drawImage(img, 0, 0);
+            const srcData = bctx.getImageData(0, 0, w, h).data;
+
+            for (const [key, st] of Object.entries(FUR_STYLES)) {
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              const ctx = c.getContext("2d");
+              const out = ctx.createImageData(w, h);
+              const d = out.data;
+
+              for (let y = 0; y < h; y++) {
+                const ny = y / h;
+                const by = Math.floor(y / block);
+                for (let x = 0; x < w; x++) {
+                  const i = (y * w + x) * 4;
+                  const r = srcData[i], g = srcData[i+1], b = srcData[i+2], a = srcData[i+3];
+                  if (a < 110) { d[i+3] = 0; continue; }
+                  const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                  const sat = maxC - minC;
+                  const lum = r * 0.299 + g * 0.587 + b * 0.114;
+                  const nx = x / w;
+
+                  if (lum < 52 || (lum > 228 && nx >= 0.15 && nx <= 0.28 && ny >= 0.34 && ny <= 0.56)) {
+                    d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = a; continue;
+                  }
+                  const isPink = sat > 22 && r > g + 10 && r > b + 6;
+                  if (isPink) {
+                    if (st.ear && ny < 0.45 && nx >= 0.20 && nx <= 0.44) {
+                      const sh = clamp(lum / 172, 0.65, 1.2);
+                      d[i] = clamp(st.ear[0]*sh,0,255); d[i+1] = clamp(st.ear[1]*sh,0,255); d[i+2] = clamp(st.ear[2]*sh,0,255); d[i+3] = a;
+                    } else {
+                      d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = a;
+                    }
+                    continue;
+                  }
+                  if (sat <= 24 && lum >= 52 && lum <= 238) {
+                    const sh = clamp(lum / 145, 0.62, 1.28);
+                    const bx = Math.floor(x / block);
+                    let col = st.base;
+                    if (st.type === "SPOTS") {
+                      if (distSq(nx,ny,0.44,0.42)<0.0042 || distSq(nx,ny,0.57,0.58)<0.0036 || distSq(nx,ny,0.62,0.38)<0.0032 || distSq(nx,ny,0.35,0.56)<0.0022) col = st.pat;
+                    } else if (st.type === "STRIPES") {
+                      if (nx>=0.30 && nx<=0.68 && ny>=0.20 && ny<=0.62 && ((bx + Math.floor(by/2)) % 4 === 0)) col = st.pat;
+                    } else if (st.type === "SADDLE") {
+                      if (nx>=0.34 && nx<=0.69 && ny<0.50 && (ny<0.44 || bx%2===0)) col = st.pat;
+                    } else if (st.type === "CALICO") {
+                      if (distSq(nx,ny,0.38,0.40)<0.011 || distSq(nx,ny,0.24,0.22)<0.008) col = st.pat;
+                      else if (distSq(nx,ny,0.60,0.42)<0.012 || distSq(nx,ny,0.14,0.48)<0.004) col = st.pat2;
+                    } else if (st.type === "ROYAL") {
+                      const inBody = nx>=0.28 && nx<=0.70 && ny>=0.18 && ny<=0.72;
+                      if ((inBody && Math.abs((bx+by)%6)===0) || distSq(nx,ny,0.50,0.46)<0.0028) col = st.pat;
+                    }
+                    d[i] = clamp(col[0]*sh,0,255); d[i+1] = clamp(col[1]*sh,0,255); d[i+2] = clamp(col[2]*sh,0,255); d[i+3] = a;
+                  } else {
+                    d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = a;
+                  }
+                }
+              }
+              ctx.putImageData(out, 0, 0);
+              mouseSprites[key] = c.toDataURL("image/png");
+            }
+            document.getElementById("start-mouse-left").src = mouseSprites.MINT;
+            document.getElementById("start-mouse-right").src = mouseSprites.CORAL;
+          } catch {}
+        };
+        img.src = "./assets/mouse_base.png";
+      }
+
+      // --- Audio (Web Audio SFX + Cat Meow + Looping BGM) ---
+      let audioCtx = null;
+      let catBuffer = null;
+      const bgmBattle = new Audio("./assets/bgm_battle.mp3");
+      const bgmPractice = new Audio("./assets/bgm_practice.mp3");
+      bgmBattle.loop = true; bgmBattle.volume = 0.4; bgmBattle.preload = "auto";
+      bgmPractice.loop = true; bgmPractice.volume = 0.4; bgmPractice.preload = "auto";
+      let activeBgm = null;
+
+      function unlockAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (audioCtx && !catBuffer) {
+          fetch("./assets/cat_nya.mp3")
+            .then(r => r.arrayBuffer())
+            .then(b => audioCtx.decodeAudioData(b))
+            .then(decoded => { catBuffer = decoded; })
+            .catch(() => {});
+        }
+      }
+
+      function playTone(freqStart, freqEnd, durMs, vol, type, delayMs = 0) {
+        if (state.isMuted || !audioCtx) return;
+        const t0 = audioCtx.currentTime + delayMs / 1000;
+        const dur = durMs / 1000;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd !== freqStart) osc.frequency.linearRampToValueAtTime(freqEnd, t0 + dur);
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      }
+
+      function playNoise(durMs, vol, delayMs = 0) {
+        if (state.isMuted || !audioCtx) return;
+        const len = Math.max(1, Math.floor(audioCtx.sampleRate * durMs / 1000));
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const gain = audioCtx.createGain();
+        gain.gain.value = vol;
+        src.connect(gain); gain.connect(audioCtx.destination);
+        src.start(audioCtx.currentTime + delayMs / 1000);
+      }
+
+      function playMeow(rate = 1.0, vol = 0.95) {
+        if (state.isMuted) return;
+        if (audioCtx && catBuffer) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = catBuffer;
+          src.playbackRate.value = rate;
+          const gain = audioCtx.createGain();
+          gain.gain.value = vol;
+          src.connect(gain); gain.connect(audioCtx.destination);
+          src.start();
+        } else {
+          const a = new Audio("./assets/cat_nya.mp3");
+          a.volume = vol; a.playbackRate = rate;
+          a.play().catch(() => {});
+        }
+      }
+
+      const sfx = {
+        tap: () => playTone(720, 560, 35, 0.09, "triangle"),
+        erase: () => playTone(320, 220, 45, 0.09, "triangle"),
+        correct: () => playMeow(1.0, 0.95),
+        critical: () => {
+          playMeow(1.16, 1.0);
+          playTone(880, 880, 55, 0.10, "square", 40);
+          playTone(1174, 1174, 65, 0.11, "square", 90);
+          playTone(1568, 1568, 130, 0.12, "sine", 145);
+        },
+        wrong: () => {
+          playTone(210, 160, 120, 0.14, "square");
+          playTone(165, 120, 190, 0.13, "square", 110);
+        },
+        levelUp: () => {
+          playTone(523, 523, 75, 0.12, "square");
+          playTone(659, 659, 75, 0.12, "square", 75);
+          playTone(784, 784, 75, 0.12, "square", 150);
+          playTone(1046, 1046, 200, 0.14, "square", 225);
+        },
+        special: () => {
+          playTone(320, 1400, 190, 0.16, "square");
+          playNoise(340, 0.18, 170);
+          playTone(880, 1760, 200, 0.14, "sine", 220);
+          playTone(1174, 1174, 220, 0.14, "square", 340);
+        },
+        clear: () => {
+          playTone(523, 523, 95, 0.13, "square");
+          playTone(659, 659, 95, 0.13, "square", 95);
+          playTone(784, 784, 95, 0.13, "square", 190);
+          playTone(1046, 1046, 280, 0.16, "square", 285);
+        },
+      };
+
+      function startBgm(isPractice) {
+        stopBgm();
+        activeBgm = isPractice ? bgmPractice : bgmBattle;
+        activeBgm.currentTime = 0;
+        if (!state.isMuted && !document.hidden) {
+          activeBgm.play().catch(() => {});
+        }
+      }
+      function stopBgm() {
+        [bgmBattle, bgmPractice].forEach(b => {
+          b.pause();
+          b.currentTime = 0;
+        });
+        activeBgm = null;
+      }
+      function syncBgmMute() {
+        if (!activeBgm) return;
+        if (state.isMuted || document.hidden) activeBgm.pause();
+        else activeBgm.play().catch(() => {});
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          state.isPaused = true;
+          state.lastTickMs = 0;
+          if (activeBgm) activeBgm.pause();
+        } else {
+          state.isPaused = false;
+          state.lastTickMs = 0;
+          syncBgmMute();
+        }
+      });
+
+      // --- State ---
+      const prefs = loadPrefs();
+      const state = {
+        screen: "START",
+        mode: "ALL_TABLES",
+        selectedTables: new Set([2, 3, 4]),
+        practiceTable: 2,
+        practiceIndex: 0,
+        bestScore: prefs.bestScore,
+        survivalBest: prefs.survivalBest,
+        isMuted: prefs.isMuted,
+        remainingSec: ROUND_SECONDS,
+        survivalTimeMs: SURVIVAL_MAX_MS,
+        survivalSnackStreak: 0,
+        survivalSnackReady: false,
+        survivalWave: 1,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        correctCount: 0,
+        criticalCount: 0,
+        level: 1,
+        specialGauge: 0,
+        enemies: [],
+        question: { left: 2, right: 3, askedAt: 0 },
+        inputText: "",
+        locked: false,
+        targetId: null,
+        isPaused: false,
+        lastTickMs: 0,
+        battleStartMs: 0,
+        lastQKey: "",
+      };
+
+      let timerInt = null;
+      let tickInt = null;
+      let wrongTimer = null;
+      let speechTimer = null;
+      let bonusTimer = null;
+      let calloutTimer = null;
+      let particles = [];
+      let rafParticles = null;
+
+      // --- Helpers ---
+      const toFullWidth = n => String(n).replace(/[0-9]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0));
+      const activeTables = () => {
+        if (state.mode === "ALL_TABLES" || state.mode === "SURVIVAL") return [1,2,3,4,5,6,7,8,9];
+        if (state.mode === "PRACTICE_ORDER") return [state.practiceTable];
+        return Array.from(state.selectedTables).sort((a,b)=>a-b);
+      };
+      function makeSquad(practice = false, wave = 1) {
+        const scale = wave > 1 ? Math.min(2.2, 1 + (wave - 1) * 0.15) : 1;
+        const hp = base => Math.round((practice ? Math.round(base * 0.45) : base) * scale);
+        return [
+          { id: `w${wave}_m0`, name: "ミントチュー", kind: "MINT", maxHp: hp(55), hp: hp(55), boss: false, slot: 0 },
+          { id: `w${wave}_m1`, name: "ベリーチュー", kind: "BERRY", maxHp: hp(65), hp: hp(65), boss: false, slot: 1 },
+          { id: `w${wave}_boss`, name: "くくキング", kind: "BOSS", maxHp: practice ? 150 : Math.round(220 * scale), hp: practice ? 150 : Math.round(220 * scale), boss: true, slot: 2 },
+          { id: `w${wave}_m2`, name: "レモンチュー", kind: "LEMON", maxHp: hp(60), hp: hp(60), boss: false, slot: 3 },
+          { id: `w${wave}_m3`, name: "ミケチュー", kind: "CORAL", maxHp: hp(70), hp: hp(70), boss: false, slot: 4 },
+        ];
+      }
+      function pickTarget() {
+        const minions = state.enemies.filter(e => e.hp > 0 && !e.boss);
+        if (minions.length) return minions.sort((a,b)=>a.hp-b.hp)[0];
+        return state.enemies.find(e => e.hp > 0 && e.boss) || null;
+      }
+      function nextQuestion() {
+        const now = performance.now();
+        if (state.mode === "PRACTICE_ORDER") {
+          return { left: state.practiceTable, right: state.practiceIndex + 1, askedAt: now };
+        }
+        const tables = activeTables();
+        let q;
+        for (let t = 0; t < 16; t++) {
+          const left = tables[Math.floor(Math.random() * tables.length)];
+          const right = 1 + Math.floor(Math.random() * 9);
+          q = { left, right, askedAt: now };
+          if (`${left}x${right}` !== state.lastQKey) break;
+        }
+        state.lastQKey = `${q.left}x${q.right}`;
+        return q;
+      }
+
+      // --- Screen Switching ---
+      function showScreen(name) {
+        state.screen = name;
+        ["start", "battle", "result"].forEach(s => {
+          document.getElementById(`screen-${s}`).classList.toggle("active", s === name.toLowerCase());
+        });
+        if (name === "START") renderStart();
+        if (name === "BATTLE") { resizeStageCanvas(); drawStageBg(); }
+        if (name === "RESULT") startConfetti();
+      }
+
+      // --- Render Start Screen ---
+      function renderStart() {
+        const bestEl = document.getElementById("start-best-text");
+        bestEl.textContent = state.mode === "SURVIVAL" ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
+        document.getElementById("start-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
+        document.getElementById("start-mute-btn").classList.toggle("muted", state.isMuted);
+        document.getElementById("battle-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
+        document.getElementById("battle-mute-btn").classList.toggle("muted", state.isMuted);
+
+        const modeStyles = {
+          ALL_TABLES: ["#FF7A1A", "#D45200"],
+          SELECTED_TABLES: ["#FF7A1A", "#D45200"],
+          PRACTICE_ORDER: ["#1E88FF", "#0E5EC2"],
+          SURVIVAL: ["#FF5252", "#D42C2C"],
+        };
+        document.querySelectorAll(".mode-btn").forEach(btn => {
+          const m = btn.dataset.mode;
+          const sel = m === state.mode;
+          btn.style.setProperty("--top-color", sel ? modeStyles[m][0] : "var(--gauge-track)");
+          btn.style.setProperty("--lip-color", sel ? modeStyles[m][1] : "var(--card-border)");
+          btn.style.setProperty("--btn-text", sel ? "#FFFFFF" : "var(--ink-navy)");
+        });
+
+        const isSurvival = state.mode === "SURVIVAL";
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        document.getElementById("table-section").style.display = isSurvival ? "none" : "block";
+        document.getElementById("survival-section").style.display = isSurvival ? "block" : "none";
+        document.getElementById("survival-rules-best").textContent = `🏆 ベスト ${state.survivalBest}もん`;
+
+        const hint = document.getElementById("mode-hint");
+        hint.classList.toggle("practice", isPractice);
+        hint.textContent = isPractice
+          ? "えらんだ段を ×1〜×9 のじゅんばんでれんしゅう！"
+          : state.mode === "ALL_TABLES" ? "ぜんぶのだん (81もん)" : "あそぶ段をえらんでね（いくつでもOK）";
+
+        const grid = document.getElementById("table-grid");
+        grid.innerHTML = "";
+        for (let dan = 1; dan <= 9; dan++) {
+          const btn = document.createElement("button");
+          btn.className = "arcade-btn table-btn";
+          const sel = state.mode === "ALL_TABLES" || (isPractice ? state.practiceTable === dan : state.selectedTables.has(dan));
+          let top = "#FFFFFF", lip = "#D7E4F5", txt = "#4F6087";
+          if (state.mode === "ALL_TABLES") { top = "rgba(30,136,255,0.9)"; lip = "#0E5EC2"; txt = "#FFFFFF"; }
+          else if (isPractice && sel) { top = "#1E88FF"; lip = "#0E5EC2"; txt = "#FFFFFF"; }
+          else if (sel) { top = "#FFC928"; lip = "#E09900"; txt = "#1E2B4A"; }
+          btn.style.setProperty("--top-color", top);
+          btn.style.setProperty("--lip-color", lip);
+          btn.style.setProperty("--btn-text", txt);
+          btn.innerHTML = `<span class="lip"></span><span class="cap"><span class="num">${dan}</span><span class="unit">のだん</span></span>`;
+          btn.onclick = () => {
+            unlockAudio(); sfx.tap();
+            document.getElementById("select-warning").classList.remove("show");
+            if (isPractice) state.practiceTable = dan;
+            else {
+              if (state.mode === "ALL_TABLES") state.mode = "SELECTED_TABLES";
+              if (state.selectedTables.has(dan)) state.selectedTables.delete(dan);
+              else state.selectedTables.add(dan);
+            }
+            renderStart();
+          };
+          grid.appendChild(btn);
+        }
+
+        const startBtn = document.getElementById("start-game-btn");
+        const startLbl = document.getElementById("start-btn-label");
+        if (isSurvival) {
+          startBtn.style.setProperty("--top-color", "var(--coral-red)");
+          startBtn.style.setProperty("--lip-color", "var(--coral-red-dark)");
+          startLbl.textContent = "▶ サバイバル開始！";
+        } else {
+          startBtn.style.setProperty("--top-color", "var(--mint-green)");
+          startBtn.style.setProperty("--lip-color", "var(--mint-green-dark)");
+          startLbl.textContent = isPractice ? "▶ れんしゅう開始！" : "▶ スタート！";
+        }
+        startBtn.style.setProperty("--btn-text", "#FFFFFF");
+      }
+
+      // --- Render Stage Background ---
+      let sunRot = 0;
+      let cloudShift = 0;
+      let bgRaf = null;
+      function resizeStageCanvas() {
+        const c = document.getElementById("stage-bg-canvas");
+        const p = document.getElementById("particle-canvas");
+        const r = document.getElementById("battle-stage").getBoundingClientRect();
+        c.width = Math.max(1, r.width * devicePixelRatio);
+        c.height = Math.max(1, r.height * devicePixelRatio);
+        const ar = document.getElementById("arena").getBoundingClientRect();
+        p.width = Math.max(1, ar.width * devicePixelRatio);
+        p.height = Math.max(1, ar.height * devicePixelRatio);
+      }
+      function drawCloud(ctx, cx, cy, r) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath(); ctx.arc(cx - r * 0.75, cy + r * 0.12, r * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + r * 0.82, cy + r * 0.16, r * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(cx - r * 1.1, cy + r * 0.05, r * 2.2, r * 0.68);
+      }
+      function drawStageBg() {
+        if (state.screen !== "BATTLE") return;
+        const c = document.getElementById("stage-bg-canvas");
+        const ctx = c.getContext("2d");
+        const w = c.width, h = c.height;
+        ctx.clearRect(0, 0, w, h);
+
+        sunRot += 0.004;
+        cloudShift = (cloudShift + 0.0005) % 1.3;
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.52);
+        ctx.rotate(sunRot);
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate((Math.PI * 2) / 12);
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(-w * 0.07, -h * 0.82); ctx.lineTo(w * 0.07, -h * 0.82); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+
+        drawCloud(ctx, w * (((cloudShift + 0.1) % 1.3) - 0.15), h * 0.24, w * 0.14);
+        drawCloud(ctx, w * (((cloudShift * 0.7 + 0.65) % 1.3) - 0.15), h * 0.34, w * 0.11);
+
+        ctx.fillStyle = "#56DA6F";
+        ctx.beginPath(); ctx.ellipse(w * 0.23, h * 0.99, w * 0.45, h * 0.31, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(w * 0.80, h * 0.99, w * 0.44, h * 0.33, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2CC259";
+        ctx.beginPath(); ctx.ellipse(w * 0.50, h * 1.05, w * 0.68, h * 0.27, 0, 0, Math.PI * 2); ctx.fill();
+
+        bgRaf = requestAnimationFrame(drawStageBg);
+      }
+
+      // --- Particles ---
+      function spawnParticles(ox, oy, count) {
+        const now = performance.now();
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+          const spd = 0.22 + Math.random() * 0.3;
+          particles.push({
+            ox, oy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.14,
+            sz: 7 + Math.random() * 7,
+            color: BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)],
+            star: i % 2 === 0,
+            born: now,
+            life: 480 + Math.random() * 280,
+          });
+        }
+        if (particles.length > 90) particles = particles.slice(-90);
+        if (!rafParticles) rafParticles = requestAnimationFrame(drawParticles);
+      }
+      function drawParticles() {
+        const c = document.getElementById("particle-canvas");
+        const ctx = c.getContext("2d");
+        const w = c.width, h = c.height;
+        const now = performance.now();
+        ctx.clearRect(0, 0, w, h);
+        particles = particles.filter(p => now - p.born < p.life);
+        for (const p of particles) {
+          const t = (now - p.born) / p.life;
+          const x = w * (p.ox + p.vx * t);
+          const y = h * (p.oy + p.vy * t + 0.32 * t * t);
+          const r = p.sz * devicePixelRatio * (1 - t * 0.45);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - t * t);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          if (p.star) {
+            ctx.translate(x, y); ctx.rotate(t * Math.PI);
+            for (let i = 0; i < 10; i++) {
+              const rad = i % 2 === 0 ? r : r * 0.46;
+              const a = (i * Math.PI) / 5 - Math.PI / 2;
+              if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        }
+        if (particles.length) rafParticles = requestAnimationFrame(drawParticles);
+        else rafParticles = null;
+      }
+
+      function spawnPopup(slot, text, subText, isCrit = false, isSpecial = false) {
+        const layer = document.getElementById("popup-layer");
+        const [fx, fy] = SLOT_POS[slot];
+        const el = document.createElement("div");
+        el.className = "dmg-popup";
+        el.style.left = `${fx * 100}%`;
+        el.style.top = `${(fy - 0.16) * 100}%`;
+        el.innerHTML = `${subText ? `<span class="dmg-sub ${isSpecial ? "special" : ""}">${subText}</span>` : ""}<span class="dmg-num ${isCrit ? "crit" : ""}">${text}</span>`;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 920);
+      }
+
+      function flashStage(gold = false) {
+        const el = document.getElementById("stage-flash");
+        el.classList.toggle("gold", gold);
+        el.style.opacity = gold ? "0.62" : "0.34";
+        setTimeout(() => { el.style.opacity = "0"; }, 40);
+      }
+
+      function shakeScreen() {
+        const el = document.getElementById("screen-battle");
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+      }
+
+      function showCallout(text, cls = "") {
+        const el = document.getElementById("callout-pill");
+        el.className = `callout-pill show ${cls}`;
+        el.textContent = text;
+        clearTimeout(calloutTimer);
+        if (!cls.includes("combo")) {
+          calloutTimer = setTimeout(() => {
+            if (state.combo >= 2) {
+              el.className = `callout-pill show combo ${state.combo >= 5 ? "hot" : ""}`;
+              el.textContent = `⚡ ${state.combo} コンボ！`;
+            } else {
+              el.className = "callout-pill";
+            }
+          }, 900);
+        }
+      }
+
+      function showSpeechBubble(text, mode = "normal") {
+        const b = document.getElementById("speech-bubble");
+        const t = document.getElementById("speech-text");
+        const tf = document.getElementById("speech-tail-fill");
+        const ts = document.getElementById("speech-tail-stroke");
+        t.textContent = text;
+        b.className = `speech-bubble ${mode}`;
+        const fill = mode === "snack" ? "#E3FCEF" : mode === "critical" ? "#FFF7D6" : "#FFFFFF";
+        const stroke = mode === "snack" ? "#17964E" : mode === "critical" ? "#D45200" : "#1E2B4A";
+        tf.setAttribute("fill", fill);
+        ts.setAttribute("stroke", stroke);
+        void b.offsetWidth;
+        b.classList.add("show");
+        clearTimeout(speechTimer);
+        speechTimer = setTimeout(() => { b.classList.remove("show"); }, 1180);
+      }
+
+      function showTimeBonusChip(ms) {
+        const chip = document.getElementById("time-bonus-chip");
+        chip.textContent = `+${(ms / 1000).toFixed(1)}びょう！`;
+        chip.classList.add("show");
+        clearTimeout(bonusTimer);
+        bonusTimer = setTimeout(() => chip.classList.remove("show"), 820);
+      }
+
+      // --- Render Battle UI ---
+      function renderEnemies(hitIds = new Set()) {
+        const layer = document.getElementById("enemies-layer");
+        const ordered = [...state.enemies].sort((a,b) => (a.boss ? 0 : 1) - (b.boss ? 0 : 1));
+        layer.innerHTML = "";
+        for (const e of ordered) {
+          const [fx, fy] = SLOT_POS[e.slot];
+          const bw = e.boss ? 110 : 76;
+          const bh = e.boss ? 100 : 72;
+          const sw = e.boss ? 98 : 66;
+          const sh = e.boss ? 56 : 38;
+          const div = document.createElement("div");
+          div.className = `enemy-actor ${e.hp <= 0 ? "dead" : ""} ${e.hp > 0 && e.id === state.targetId ? "targeted" : ""} ${hitIds.has(e.id) ? "hit" : ""}`;
+          div.style.width = `${bw}px`;
+          div.style.height = `${bh}px`;
+          div.style.left = `calc(${fx * 100}% - ${bw / 2}px)`;
+          div.style.top = `calc(${fy * 100}% - ${bh / 2}px)`;
+          const pct = e.maxHp > 0 ? Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100)) : 0;
+          div.innerHTML = `
+            <div class="target-chevron">▼</div>
+            <div class="enemy-sprite-box" style="width:${sw}px;height:${sh}px">
+              <div class="enemy-shadow"></div>
+              <img class="enemy-img pixel-art" src="${mouseSprites[e.kind]}" alt="${e.name}" style="width:${sw}px;height:${sh}px;animation-delay:${-e.slot * 0.4}s" />
+              ${e.boss ? `<svg class="enemy-crown" viewBox="0 0 28 18"><path d="M3 16 L1.5 4.5 L9 9.5 L14 1.5 L19 9.5 L26.5 4.5 L25 16 Z" fill="#FFC928" stroke="#1E2B4A" stroke-width="2.2" stroke-linejoin="round"/></svg>` : ""}
+            </div>
+            ${!e.boss ? `<div class="enemy-hp-track"><div class="enemy-hp-fill ${pct <= 40 ? "low" : ""}" style="width:${pct}%"></div></div>` : ""}
+          `;
+          layer.appendChild(div);
+        }
+      }
+
+      function renderBattleHud() {
+        const modePill = document.getElementById("hud-mode-pill");
+        const isSurvival = state.mode === "SURVIVAL";
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        if (isSurvival) {
+          modePill.className = "hud-pill survival";
+          modePill.innerHTML = `🔥 第${state.correctCount + 1}もん`;
+        } else if (isPractice) {
+          modePill.className = "hud-pill practice";
+          const step = Math.min(PRACTICE_TOTAL, state.practiceIndex + 1);
+          modePill.innerHTML = `① ${step} / 9`;
+        } else {
+          const urg = state.remainingSec <= 10;
+          modePill.className = `hud-pill ${urg ? "urgent" : ""}`;
+          modePill.innerHTML = `⏱ <span class="hud-timer-num">${state.remainingSec}</span>`;
+        }
+        document.getElementById("hud-lvl-text").textContent = `Lv.${state.level}`;
+        document.getElementById("hud-score-text").textContent = `★ ${state.score}`;
+        document.getElementById("hud-lvl-fill").style.width = `${((state.correctCount % CORRECT_PER_LEVEL) / CORRECT_PER_LEVEL) * 100}%`;
+
+        const gaugeCard = document.getElementById("top-gauge-card");
+        const gLeft = document.getElementById("top-gauge-left");
+        const gRight = document.getElementById("top-gauge-right");
+        const gFill = document.getElementById("top-gauge-fill");
+
+        if (isSurvival) {
+          const frac = clamp(state.survivalTimeMs / SURVIVAL_MAX_MS, 0, 1);
+          gaugeCard.classList.toggle("urgent", frac <= 0.25);
+          gLeft.textContent = "⏱ のこりタイム";
+          gRight.style.color = frac <= 0.25 ? "var(--coral-red-dark)" : "var(--ink-navy)";
+          gRight.textContent = `WAVE ${state.survivalWave} ・ ${(state.survivalTimeMs / 1000).toFixed(1)}びょう`;
+          gFill.style.width = `${frac * 100}%`;
+          gFill.className = `hp-fill ${frac <= 0.25 ? "time-low" : frac <= 0.5 ? "time-mid" : "time-good"}`;
+        } else {
+          gaugeCard.classList.remove("urgent");
+          const boss = state.enemies.find(e => e.boss);
+          const alive = state.enemies.filter(e => e.hp > 0).length;
+          gLeft.textContent = "👑 くくキング";
+          gFill.className = "hp-fill";
+          if (isPractice) {
+            gRight.style.color = "var(--hero-blue)";
+            gRight.textContent = `×1〜×9 ・ のこり ${Math.max(0, PRACTICE_TOTAL - state.practiceIndex)}もん`;
+          } else {
+            gRight.style.color = "var(--coral-red-dark)";
+            gRight.textContent = `${boss ? Math.max(0, boss.hp) : 0}/${boss ? boss.maxHp : 220} ・ のこり ${alive}たい`;
+          }
+          gFill.style.width = `${boss ? clamp((boss.hp / boss.maxHp) * 100, 0, 100) : 0}%`;
+        }
+
+        document.getElementById("hero-aura").classList.toggle("show", !isSurvival && state.specialGauge >= SPECIAL_MAX);
+      }
+
+      function renderEquation(isWrong = false, wrongAns = 0) {
+        const card = document.getElementById("equation-card");
+        card.classList.toggle("wrong", isWrong);
+        const steps = document.getElementById("practice-steps");
+        if (state.mode === "PRACTICE_ORDER") {
+          steps.classList.add("show");
+          steps.innerHTML = "";
+          for (let i = 0; i < PRACTICE_TOTAL; i++) {
+            const d = document.createElement("div");
+            d.className = `step-pill ${i < state.practiceIndex ? "done" : i === state.practiceIndex ? "current" : ""}`;
+            d.textContent = `×${i + 1}`;
+            steps.appendChild(d);
+          }
+        } else {
+          steps.classList.remove("show");
+        }
+
+        document.getElementById("eq-main").style.display = isWrong ? "none" : "flex";
+        document.getElementById("wrong-box").style.display = isWrong ? "flex" : "none";
+        if (isWrong) {
+          document.getElementById("wrong-ans").textContent = `おしい！ こたえは ${wrongAns}`;
+          document.getElementById("wrong-retry").style.display = state.mode === "PRACTICE_ORDER" ? "block" : "none";
+        } else {
+          document.getElementById("eq-text").textContent = `${state.question.left} × ${state.question.right} =`;
+          const inp = document.getElementById("eq-input");
+          inp.textContent = state.inputText || "?";
+          inp.classList.toggle("filled", state.inputText.length > 0);
+        }
+
+        document.getElementById("key-clear").disabled = state.locked || state.inputText.length === 0;
+        document.getElementById("key-submit").disabled = state.locked || state.inputText.length === 0;
+        document.querySelectorAll(".key-btn.digit").forEach(b => { b.disabled = state.locked; });
+      }
+
+      function renderGaugeSlot() {
+        const slot = document.getElementById("gauge-slot");
+        if (state.mode === "SURVIVAL") {
+          if (state.survivalSnackReady) {
+            slot.innerHTML = `<button class="arcade-btn action-ready-btn" id="eat-snack-btn" style="--top-color:var(--mint-green);--lip-color:var(--mint-green-dark);--btn-text:#fff"><span class="lip"></span><span class="cap">🐟 おやつを食べる！ <span class="snack-badge">大幅タイム回復！</span></span></button>`;
+            document.getElementById("eat-snack-btn").onclick = onEatSnack;
+          } else {
+            const left = Math.max(0, SURVIVAL_SNACK_STREAK - state.survivalSnackStreak);
+            let pips = "";
+            for (let i = 1; i <= SURVIVAL_SNACK_STREAK; i++) {
+              const lit = i <= state.survivalSnackStreak;
+              pips += `<div class="snack-pip ${lit ? "lit" : ""}">${lit ? "★" : ""}</div>`;
+            }
+            slot.innerHTML = `<div class="gauge-bar snack-mode"><span class="gauge-label">🐟 おやつまで あと${left}もん</span><div class="snack-pips">${pips}</div></div>`;
+          }
+        } else {
+          if (state.specialGauge >= SPECIAL_MAX) {
+            slot.innerHTML = `<button class="arcade-btn action-ready-btn" id="special-btn" style="--top-color:var(--burst-gold);--lip-color:var(--burst-orange-dark);--btn-text:var(--ink-navy)"><span class="lip"></span><span class="cap">✨ ひっさつ！ ✨</span></button>`;
+            document.getElementById("special-btn").onclick = onSpecial;
+          } else {
+            slot.innerHTML = `<div class="gauge-bar"><span class="gauge-label">✨ ひっさつゲージ</span><div class="sp-track"><div class="sp-fill" style="width:${state.specialGauge}%"></div></div><span class="sp-pct">${state.specialGauge}%</span></div>`;
+          }
+        }
+      }
+
+      // --- Game Actions ---
+      function stopLoops() {
+        clearInterval(timerInt); clearInterval(tickInt); clearTimeout(wrongTimer);
+        cancelAnimationFrame(bgRaf);
+        timerInt = null; tickInt = null; wrongTimer = null; bgRaf = null;
+      }
+
+      function startGame() {
+        unlockAudio();
+        if (state.mode === "SELECTED_TABLES" && state.selectedTables.size === 0) {
+          sfx.wrong();
+          document.getElementById("select-warning").classList.add("show");
+          return;
+        }
+        sfx.levelUp();
+        stopLoops();
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isSurvival = state.mode === "SURVIVAL";
+        const now = performance.now();
+        state.battleStartMs = now;
+        state.lastTickMs = now;
+        state.practiceIndex = 0;
+        state.remainingSec = ROUND_SECONDS;
+        state.survivalTimeMs = SURVIVAL_MAX_MS;
+        state.survivalSnackStreak = 0;
+        state.survivalSnackReady = false;
+        state.survivalWave = 1;
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.correctCount = 0;
+        state.criticalCount = 0;
+        state.level = 1;
+        state.specialGauge = 0;
+        state.inputText = "";
+        state.locked = false;
+        state.lastQKey = "";
+        state.enemies = makeSquad(isPractice, 1);
+        const t = pickTarget();
+        state.targetId = t ? t.id : null;
+        state.question = nextQuestion();
+        particles = [];
+        document.getElementById("popup-layer").innerHTML = "";
+        document.getElementById("callout-pill").className = "callout-pill";
+        document.getElementById("speech-bubble").classList.remove("show");
+
+        showScreen("BATTLE");
+        renderBattleHud();
+        renderEnemies();
+        renderEquation();
+        renderGaugeSlot();
+        startBgm(isPractice);
+
+        if (!isPractice && !isSurvival) {
+          timerInt = setInterval(() => {
+            if (state.screen !== "BATTLE" || state.isPaused) return;
+            state.remainingSec = Math.max(0, state.remainingSec - 1);
+            renderBattleHud();
+            if (state.remainingSec === 0) finishGame(false);
+          }, 1000);
+        }
+
+        tickInt = setInterval(() => {
+          if (state.screen !== "BATTLE") return;
+          const nowT = performance.now();
+          if (!state.locked) {
+            const prog = clamp(1 - (nowT - state.question.askedAt) / CRITICAL_MS, 0, 1);
+            document.getElementById("crit-fill").style.width = `${prog * 100}%`;
+            const cr = document.getElementById("crit-row");
+            const active = prog > 0.05;
+            cr.classList.toggle("active", active);
+            document.getElementById("crit-label").textContent = active ? "クリティカル！" : "スピード";
+          }
+          if (state.mode === "SURVIVAL" && !state.isPaused) {
+            if (state.lastTickMs === 0) state.lastTickMs = nowT;
+            else {
+              const dt = clamp(nowT - state.lastTickMs, 0, 250);
+              state.lastTickMs = nowT;
+              const mult = Math.min(1.72, 1 + Math.floor(state.correctCount / 8) * 0.12);
+              state.survivalTimeMs = Math.max(0, state.survivalTimeMs - dt * mult);
+              renderBattleHud();
+              if (state.survivalTimeMs === 0) finishGame(false);
+            }
+          }
+        }, 60);
+      }
+
+      function returnToStart() {
+        sfx.tap();
+        stopBgm();
+        stopLoops();
+        showScreen("START");
+      }
+
+      function onDigit(d) {
+        unlockAudio();
+        if (state.screen !== "BATTLE" || state.locked || state.inputText.length >= 2) return;
+        const next = state.inputText === "0" ? String(d) : state.inputText + d;
+        const ans = state.question.left * state.question.right;
+        if (Number(next) === ans) {
+          state.inputText = next;
+          handleCorrect();
+        } else {
+          sfx.tap();
+          state.inputText = next;
+          renderEquation();
+        }
+      }
+
+      function onClear() {
+        unlockAudio();
+        if (state.screen !== "BATTLE" || state.locked || !state.inputText) return;
+        sfx.erase();
+        state.inputText = state.inputText.slice(0, -1);
+        renderEquation();
+      }
+
+      function onSubmit() {
+        unlockAudio();
+        if (state.screen !== "BATTLE" || state.locked || !state.inputText) return;
+        const ans = state.question.left * state.question.right;
+        if (Number(state.inputText) === ans) handleCorrect();
+        else handleWrong();
+      }
+
+      function animateHero(cls, ms = 260) {
+        const h = document.getElementById("hero-wrap");
+        h.classList.remove("lunge", "special", "snack", "wobble");
+        void h.offsetWidth;
+        h.classList.add(cls);
+        setTimeout(() => h.classList.remove(cls), ms);
+      }
+
+      function handleCorrect() {
+        const now = performance.now();
+        const prevQ = { ...state.question, answer: state.question.left * state.question.right };
+        const isCrit = now - prevQ.askedAt <= CRITICAL_MS;
+        state.combo++;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        state.correctCount++;
+        if (isCrit) state.criticalCount++;
+        const nextLevel = Math.floor(state.correctCount / CORRECT_PER_LEVEL) + 1;
+        const leveledUp = nextLevel > state.level;
+        state.level = nextLevel;
+
+        const baseDmg = 18 + (state.level - 1) * 5 + Math.min(state.combo - 1, 10) * 3;
+        const damage = isCrit ? Math.round(baseDmg * 1.65) : baseDmg;
+        const gain = 100 + (state.level - 1) * 20 + Math.min(state.combo - 1, 12) * 25 + (isCrit ? 80 : 0);
+        state.score += gain;
+        if (state.score > state.bestScore) state.bestScore = state.score;
+        state.specialGauge = Math.min(SPECIAL_MAX, state.specialGauge + (isCrit ? 28 : 22));
+
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isSurvival = state.mode === "SURVIVAL";
+        if (isPractice) state.practiceIndex++;
+        const practiceDone = isPractice && state.practiceIndex >= PRACTICE_TOTAL;
+
+        const hitIds = new Set();
+        const target = pickTarget();
+        for (const e of state.enemies) {
+          if (practiceDone && e.hp > 0) {
+            spawnPopup(e.slot, `-${e.hp}`, "撃破!", true, true);
+            const [fx, fy] = SLOT_POS[e.slot];
+            spawnParticles(fx, fy, 16);
+            e.hp = 0; hitIds.add(e.id);
+          } else if (target && e.id === target.id) {
+            const raw = Math.max(0, e.hp - damage);
+            e.hp = isPractice && e.boss ? Math.max(1, raw) : raw;
+            hitIds.add(e.id);
+            const [fx, fy] = SLOT_POS[e.slot];
+            spawnPopup(e.slot, `-${damage}`, e.hp === 0 ? "撃破!" : isCrit ? "クリティカル!" : null, isCrit, false);
+            spawnParticles(fx, fy, e.hp === 0 ? 18 : isCrit ? 12 : 7);
+          }
+        }
+
+        if (leveledUp) { playMeow(1.08, 0.9); sfx.levelUp(); }
+        else if (isCrit) sfx.critical();
+        else sfx.correct();
+
+        animateHero("lunge", 240);
+        showSpeechBubble(`${toFullWidth(prevQ.left)}×${toFullWidth(prevQ.right)}＝${toFullWidth(prevQ.answer)}だにゃ🐾`, isCrit ? "critical" : "normal");
+
+        if (leveledUp) showCallout(`LEVEL UP! Lv.${state.level}`, "lvl");
+        else if (state.combo >= 2) showCallout(`⚡ ${state.combo} コンボ！`, `combo ${state.combo >= 5 ? "hot" : ""}`);
+
+        let respawned = false;
+        const rawCleared = practiceDone || state.enemies.every(e => e.hp <= 0);
+        if (isSurvival && rawCleared) {
+          state.survivalWave++;
+          state.enemies = makeSquad(false, state.survivalWave);
+          respawned = true;
+        }
+        if (isSurvival) {
+          if (isCrit) {
+            state.survivalTimeMs = Math.min(SURVIVAL_MAX_MS, state.survivalTimeMs + SURVIVAL_FAST_BONUS_MS);
+            showTimeBonusChip(SURVIVAL_FAST_BONUS_MS);
+          }
+          if (!state.survivalSnackReady) {
+            state.survivalSnackStreak = Math.min(SURVIVAL_SNACK_STREAK, state.survivalSnackStreak + 1);
+            if (state.survivalSnackStreak >= SURVIVAL_SNACK_STREAK) state.survivalSnackReady = true;
+          }
+        }
+
+        if (isCrit || practiceDone || respawned) flashStage(practiceDone || respawned);
+
+        const cleared = !isSurvival && rawCleared;
+        const nextT = pickTarget();
+        state.targetId = nextT ? nextT.id : null;
+        state.inputText = "";
+        if (!cleared) state.question = nextQuestion();
+
+        renderBattleHud();
+        renderEnemies(hitIds);
+        renderEquation();
+        renderGaugeSlot();
+
+        if (cleared) {
+          stopBgm();
+          clearInterval(timerInt);
+          sfx.clear();
+          state.locked = true;
+          renderEquation();
+          setTimeout(() => { if (state.screen === "BATTLE") finishGame(true, false); }, 520);
+        } else {
+          setTimeout(() => { if (state.screen === "BATTLE") renderEnemies(); }, 180);
+        }
+      }
+
+      function handleWrong() {
+        sfx.wrong();
+        shakeScreen();
+        animateHero("wobble", 260);
+        state.combo = 0;
+        if (state.mode === "SURVIVAL" && !state.survivalSnackReady) state.survivalSnackStreak = 0;
+        state.locked = true;
+        const ans = state.question.left * state.question.right;
+        document.getElementById("callout-pill").className = "callout-pill";
+        renderBattleHud();
+        renderEquation(true, ans);
+        renderGaugeSlot();
+
+        clearTimeout(wrongTimer);
+        const waitMs = state.mode === "PRACTICE_ORDER" ? PRACTICE_WRONG_MS : WRONG_MS;
+        wrongTimer = setTimeout(() => {
+          if (state.screen !== "BATTLE") return;
+          if (state.mode === "PRACTICE_ORDER") {
+            state.question = { ...state.question, askedAt: performance.now() };
+          } else {
+            state.question = nextQuestion();
+          }
+          state.inputText = "";
+          state.locked = false;
+          renderEquation();
+        }, waitMs);
+      }
+
+      function onSpecial() {
+        unlockAudio();
+        if (state.screen !== "BATTLE" || state.specialGauge < SPECIAL_MAX) return;
+        sfx.special();
+        shakeScreen();
+        flashStage(true);
+        animateHero("special", 320);
+        showCallout("ドカーン！！", "");
+        const dmg = 55 + (state.level - 1) * 14;
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        const hitIds = new Set();
+        for (const e of state.enemies) {
+          if (e.hp <= 0) continue;
+          const raw = Math.max(0, e.hp - dmg);
+          e.hp = isPractice && e.boss ? Math.max(1, raw) : raw;
+          hitIds.add(e.id);
+          const [fx, fy] = SLOT_POS[e.slot];
+          spawnPopup(e.slot, `-${dmg}`, "バースト!", true, true);
+          spawnParticles(fx, fy, e.hp === 0 ? 14 : 8);
+        }
+        state.specialGauge = 0;
+        state.score += 300 + state.level * 50;
+        if (state.score > state.bestScore) state.bestScore = state.score;
+        const nextT = pickTarget();
+        state.targetId = nextT ? nextT.id : null;
+        renderBattleHud();
+        renderEnemies(hitIds);
+        renderGaugeSlot();
+
+        if (state.enemies.every(e => e.hp <= 0)) {
+          stopBgm();
+          clearInterval(timerInt);
+          sfx.clear();
+          state.locked = true;
+          renderEquation();
+          setTimeout(() => { if (state.screen === "BATTLE") finishGame(true, false); }, 520);
+        } else {
+          setTimeout(() => { if (state.screen === "BATTLE") renderEnemies(); }, 200);
+        }
+      }
+
+      function onEatSnack() {
+        unlockAudio();
+        if (state.screen !== "BATTLE" || state.mode !== "SURVIVAL" || !state.survivalSnackReady) return;
+        playMeow(1.12, 1.0);
+        sfx.levelUp();
+        flashStage(true);
+        animateHero("snack", 480);
+        spawnParticles(0.18, 0.54, 18);
+        state.survivalTimeMs = Math.min(SURVIVAL_MAX_MS, state.survivalTimeMs + SURVIVAL_SNACK_BONUS_MS);
+        state.survivalSnackStreak = 0;
+        state.survivalSnackReady = false;
+        showTimeBonusChip(SURVIVAL_SNACK_BONUS_MS);
+        showSpeechBubble("もぐもぐ…おいしいにゃ🐾", "snack");
+        renderBattleHud();
+        renderGaugeSlot();
+      }
+
+      function finishGame(isCleared, playSound = true) {
+        stopLoops();
+        stopBgm();
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isSurvival = state.mode === "SURVIVAL";
+        const bonus = isCleared && !isPractice && !isSurvival ? state.remainingSec * 35 : 0;
+        state.score += bonus;
+        state.bestScore = Math.max(state.bestScore, state.score);
+        const isNewRecord = isSurvival && state.correctCount > state.survivalBest && state.correctCount > 0;
+        if (isSurvival) state.survivalBest = Math.max(state.survivalBest, state.correctCount);
+        savePrefs();
+        if (playSound) { if (isCleared) sfx.clear(); else sfx.levelUp(); }
+
+        const stars = isPractice
+          ? (state.maxCombo >= 7 || state.criticalCount >= 4 ? 3 : 2)
+          : isSurvival
+            ? (state.correctCount >= 25 ? 3 : state.correctCount >= 12 ? 2 : 1)
+            : (isCleared || state.score >= 2800 || state.correctCount >= 18 ? 3 : state.score >= 1300 || state.correctCount >= 9 ? 2 : 1);
+
+        const banner = document.getElementById("result-banner");
+        banner.className = `result-banner ${isCleared ? "" : isSurvival ? "red" : "orange"}`;
+        banner.textContent = isSurvival ? "サバイバル結果" : isPractice ? "れんしゅうクリア！" : isCleared ? "クリア！" : "タイムアップ！";
+
+        const starsEl = document.getElementById("result-stars");
+        starsEl.innerHTML = [1,2,3].map(i => `<span class="${i===2?"big":""} ${i>stars?"dim":""}">⭐</span>`).join("");
+
+        document.getElementById("new-record-chip").classList.toggle("show", isNewRecord);
+        document.getElementById("result-hero-label").textContent = isSurvival ? "とっぱした問題数" : "スコア";
+        document.getElementById("result-hero-val").textContent = isSurvival ? `${state.correctCount}もん` : String(state.score);
+        document.getElementById("result-hero-best").textContent = isSurvival ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
+
+        document.getElementById("stat1-lbl").textContent = isSurvival ? "スコア" : "せいかい";
+        document.getElementById("stat1-val").textContent = isSurvival ? String(state.score) : `${state.correctCount}もん`;
+        document.getElementById("stat2-val").textContent = String(state.maxCombo);
+        document.getElementById("stat3-val").textContent = `Lv.${state.level}`;
+        document.getElementById("stat4-val").textContent = `${state.criticalCount}かい`;
+
+        const nextBtn = document.getElementById("next-table-btn");
+        if (isPractice && state.practiceTable < 9) {
+          nextBtn.style.display = "block";
+          document.getElementById("next-table-label").textContent = `${state.practiceTable + 1}のだん へ`;
+          nextBtn.onclick = () => { state.practiceTable++; startGame(); };
+        } else {
+          nextBtn.style.display = "none";
+        }
+        showScreen("RESULT");
+      }
+
+      // --- Confetti ---
+      let confettiRaf = null;
+      function startConfetti() {
+        cancelAnimationFrame(confettiRaf);
+        const c = document.getElementById("confetti-canvas");
+        c.width = c.clientWidth * devicePixelRatio;
+        c.height = c.clientHeight * devicePixelRatio;
+        const ctx = c.getContext("2d");
+        let phase = 0;
+        function draw() {
+          if (state.screen !== "RESULT") return;
+          const w = c.width, h = c.height;
+          ctx.clearRect(0, 0, w, h);
+          phase = (phase + 0.004) % 1;
+          for (let i = 0; i < 24; i++) {
+            const x = w * (((i * 37) % 100) / 100);
+            const p = (phase + i * 0.13) % 1;
+            const y = -20 + (h + 50) * p;
+            ctx.save();
+            ctx.translate(x, y); ctx.rotate(p * Math.PI * 2 + i);
+            ctx.fillStyle = BURST_COLORS[i % BURST_COLORS.length];
+            ctx.globalAlpha = 0.85;
+            ctx.fillRect(-6 * devicePixelRatio, -3 * devicePixelRatio, 12 * devicePixelRatio, 6 * devicePixelRatio);
+            ctx.restore();
+          }
+          confettiRaf = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      // --- Bindings ---
+      function toggleMute() {
+        unlockAudio();
+        state.isMuted = !state.isMuted;
+        savePrefs();
+        syncBgmMute();
+        if (!state.isMuted) sfx.tap();
+        renderStart();
+      }
+      document.getElementById("start-mute-btn").onclick = toggleMute;
+      document.getElementById("battle-mute-btn").onclick = toggleMute;
+      document.getElementById("start-game-btn").onclick = startGame;
+      document.getElementById("battle-back-btn").onclick = returnToStart;
+      document.getElementById("retry-btn").onclick = startGame;
+      document.getElementById("back-select-btn").onclick = returnToStart;
+      document.getElementById("key-clear").onclick = onClear;
+      document.getElementById("key-submit").onclick = onSubmit;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.onclick = () => {
+          unlockAudio(); sfx.tap();
+          state.mode = btn.dataset.mode;
+          document.getElementById("select-warning").classList.remove("show");
+          renderStart();
+        };
+      });
+      document.querySelectorAll(".key-btn.digit").forEach(btn => {
+        btn.onclick = () => onDigit(Number(btn.dataset.digit));
+      });
+      window.addEventListener("keydown", e => {
+        if (state.screen !== "BATTLE") return;
+        if (e.key >= "0" && e.key <= "9") onDigit(Number(e.key));
+        else if (e.key === "Backspace" || e.key === "Delete") onClear();
+        else if (e.key === "Enter") onSubmit();
+        else if (e.key === " ") {
+          e.preventDefault();
+          if (state.mode === "SURVIVAL") onEatSnack();
+          else onSpecial();
+        }
+      });
+      window.addEventListener("resize", () => {
+        if (state.screen === "BATTLE") resizeStageCanvas();
+      });
+
+      buildMouseSprites();
+      renderStart();
+    })();
+  </script>
+</body>
+</html>

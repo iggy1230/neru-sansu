@@ -1,0 +1,509 @@
+package com.example.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.game.GameEngine
+import com.example.game.GameResult
+import com.example.ui.components.ChunkyArcadeButton
+import com.example.ui.components.NeruCatSprite
+import com.example.ui.theme.ArcadeNumberFontFamily
+import com.example.ui.theme.BurstGold
+import com.example.ui.theme.BurstGoldDark
+import com.example.ui.theme.BurstOrange
+import com.example.ui.theme.BurstOrangeDark
+import com.example.ui.theme.CardBorder
+import com.example.ui.theme.CardWhite
+import com.example.ui.theme.CoralRed
+import com.example.ui.theme.CoralRedDark
+import com.example.ui.theme.DeckCream
+import com.example.ui.theme.GaugeTrack
+import com.example.ui.theme.HeroBlue
+import com.example.ui.theme.HeroBlueDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.InkNavy
+import com.example.ui.theme.MintGreen
+import com.example.ui.theme.MintGreenDark
+import com.example.ui.theme.RoundedJapaneseFontFamily
+import com.example.ui.theme.SkyBottom
+import com.example.ui.theme.SkyMid
+import com.example.ui.theme.SkyTop
+import com.example.ui.theme.SoftGold
+import com.example.ui.theme.SoftLavender
+import com.example.ui.theme.SoftMint
+import com.example.ui.theme.SoftSky
+import kotlinx.coroutines.delay
+
+/**
+ * Celebratory result screen displaying clear/time-up banner, star rating,
+ * score, stats grid, retry button, and return-to-select button.
+ */
+@Composable
+fun ResultScreen(
+    result: GameResult,
+    onRetryClick: () -> Unit,
+    onBackToSelectClick: () -> Unit,
+    onNextTableClick: (Int) -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    BackHandler(onBack = onBackToSelectClick)
+
+    val infinite = rememberInfiniteTransition(label = "result_confetti")
+    val confettiFall by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(5200, easing = LinearEasing)),
+        label = "fall",
+    )
+
+    val bannerScale = remember { Animatable(0.6f) }
+    LaunchedEffect(result) {
+        bannerScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(SkyTop, SkyMid, SkyBottom))),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        // Falling celebratory confetti shapes
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val count = if (result.isCleared || result.isNewRecord) 28 else 16
+            for (i in 0 until count) {
+                val xFrac = ((i * 37) % 100) / 100f
+                val phase = (confettiFall + (i * 0.13f)) % 1f
+                val x = w * xFrac
+                val y = -24f + (h + 60f) * phase
+                val c = GameEngine.BurstColors[i % GameEngine.BurstColors.size]
+                rotate(degrees = phase * 360f + i * 25f, pivot = Offset(x, y)) {
+                    drawRoundRect(
+                        color = c.copy(alpha = 0.85f),
+                        topLeft = Offset(x - 6.dp.toPx(), y - 3.dp.toPx()),
+                        size = Size(12.dp.toPx(), 6.dp.toPx()),
+                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 500.dp)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            // Clear / Timeup / Survival Banner
+            Surface(
+                color = when {
+                    result.isCleared -> BurstGold
+                    result.isSurvival -> CoralRed
+                    else -> BurstOrange
+                },
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier
+                    .scale(bannerScale.value)
+                    .border(4.dp, InkNavy, RoundedCornerShape(28.dp)),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EmojiEvents,
+                        contentDescription = null,
+                        tint = if (result.isCleared) InkNavy else CardWhite,
+                        modifier = Modifier.size(30.dp),
+                    )
+                    Text(
+                        text = when {
+                            result.isSurvival -> stringResource(R.string.survival_result_title)
+                            result.isPractice && result.practiceTable != null ->
+                                stringResource(R.string.practice_clear)
+                            result.isCleared -> stringResource(R.string.result_clear)
+                            else -> stringResource(R.string.result_timeup)
+                        },
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (result.isPractice || result.isSurvival) 24.sp else 30.sp,
+                        color = if (result.isCleared) InkNavy else CardWhite,
+                        modifier = Modifier.testTag("result_title"),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // 1..3 animated stars
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (i in 1..3) {
+                    val lit = i <= result.stars
+                    val s = remember { Animatable(0f) }
+                    LaunchedEffect(result.stars) {
+                        delay(i * 120L)
+                        s.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium))
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = stringResource(R.string.cd_star),
+                        tint = if (lit) BurstGold else CardWhite.copy(alpha = 0.45f),
+                        modifier = Modifier
+                            .size(if (i == 2) 52.dp else 40.dp)
+                            .scale(s.value),
+                    )
+                }
+            }
+
+            // Celebrating pixel cat mascot
+            NeruCatSprite(
+                contentDescription = stringResource(R.string.cd_hero_cat),
+                modifier = Modifier
+                    .size(104.dp)
+                    .offset(y = (kotlin.math.sin(confettiFall * Math.PI * 6.0).toFloat() * 5f).dp)
+                    .testTag("result_hero_cat"),
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Main result card
+            Surface(
+                color = DeckCream,
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(3.dp, InkNavy, RoundedCornerShape(28.dp)),
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    // Big Score display (or Questions Answered display in Survival mode)
+                    Surface(
+                        color = SoftGold,
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(2.5.dp, BurstGoldDark, RoundedCornerShape(20.dp)),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (result.isSurvival && result.isNewRecord) {
+                                Surface(
+                                    color = CoralRed,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .padding(bottom = 4.dp)
+                                        .border(1.5.dp, InkNavy, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.survival_new_record),
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 11.sp,
+                                        color = CardWhite,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                            Text(
+                                text = if (result.isSurvival) {
+                                    stringResource(R.string.survival_result_label)
+                                } else {
+                                    stringResource(R.string.result_score_label)
+                                },
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp,
+                                color = BurstOrangeDark,
+                            )
+                            Text(
+                                text = if (result.isSurvival) {
+                                    stringResource(R.string.unit_questions, result.correctCount)
+                                } else {
+                                    result.score.toString()
+                                },
+                                fontFamily = if (result.isSurvival) RoundedJapaneseFontFamily else ArcadeNumberFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = if (result.isSurvival) 42.sp else 48.sp,
+                                color = InkNavy,
+                                modifier = Modifier.testTag("result_score_text"),
+                            )
+                            Text(
+                                text = if (result.isSurvival) {
+                                    stringResource(R.string.survival_best_format, result.survivalBestQuestions)
+                                } else {
+                                    stringResource(R.string.best_score_format, result.bestScore)
+                                },
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = InkMuted,
+                            )
+                        }
+                    }
+
+                    // 2x2 Stats Grid
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        StatTile(
+                            label = if (result.isSurvival) {
+                                stringResource(R.string.result_score_label)
+                            } else {
+                                stringResource(R.string.result_correct_label)
+                            },
+                            value = if (result.isSurvival) {
+                                result.score.toString()
+                            } else {
+                                stringResource(R.string.unit_questions, result.correctCount)
+                            },
+                            icon = if (result.isSurvival) Icons.Rounded.Star else Icons.Rounded.CheckCircle,
+                            tint = if (result.isSurvival) BurstGoldDark else MintGreenDark,
+                            bg = SoftMint,
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatTile(
+                            label = stringResource(R.string.result_max_combo_label),
+                            value = result.maxCombo.toString(),
+                            icon = Icons.Rounded.Bolt,
+                            tint = BurstOrangeDark,
+                            bg = SoftGold,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        StatTile(
+                            label = stringResource(R.string.result_level_label),
+                            value = stringResource(R.string.level_format, result.level),
+                            icon = Icons.Rounded.TrendingUp,
+                            tint = HeroBlueDark,
+                            bg = SoftSky,
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatTile(
+                            label = stringResource(R.string.result_critical_label),
+                            value = stringResource(R.string.unit_times, result.criticalCount),
+                            icon = Icons.Rounded.FlashOn,
+                            tint = InkNavy,
+                            bg = SoftLavender,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    // Next table button in practice mode (1..8 -> next table)
+                    val nextDan = result.practiceTable?.takeIf { result.isPractice && it in 1..8 }?.plus(1)
+                    if (nextDan != null) {
+                        ChunkyArcadeButton(
+                            onClick = { onNextTableClick(nextDan) },
+                            topColor = HeroBlue,
+                            lipColor = HeroBlueDark,
+                            cornerRadius = 20.dp,
+                            lipDepth = 5.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .testTag("next_table_button"),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.practice_next_table_format, nextDan),
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 20.sp,
+                                color = CardWhite,
+                            )
+                        }
+                    }
+
+                    // Retry button
+                    ChunkyArcadeButton(
+                        onClick = onRetryClick,
+                        topColor = MintGreen,
+                        lipColor = MintGreenDark,
+                        cornerRadius = 20.dp,
+                        lipDepth = 5.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(58.dp)
+                            .testTag("retry_button"),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Replay,
+                                contentDescription = null,
+                                tint = CardWhite,
+                                modifier = Modifier.size(26.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.retry_button),
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 21.sp,
+                                color = CardWhite,
+                            )
+                        }
+                    }
+
+                    // Return to table select button
+                    ChunkyArcadeButton(
+                        onClick = onBackToSelectClick,
+                        topColor = GaugeTrack,
+                        lipColor = CardBorder,
+                        cornerRadius = 18.dp,
+                        lipDepth = 4.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("back_to_select_button"),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Home,
+                                contentDescription = null,
+                                tint = InkNavy,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.back_to_select),
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 17.sp,
+                                color = InkNavy,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatTile(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    tint: Color,
+    bg: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = bg,
+        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.border(2.dp, InkNavy.copy(alpha = 0.25f), RoundedCornerShape(16.dp)),
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = label,
+                fontFamily = RoundedJapaneseFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                color = InkMuted,
+                maxLines = 1,
+            )
+            Text(
+                text = value,
+                fontFamily = RoundedJapaneseFontFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                color = InkNavy,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
+        }
+    }
+}

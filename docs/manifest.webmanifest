@@ -1,0 +1,23 @@
+{
+  "name": "ネル先生の算数教室",
+  "short_name": "ネル算数",
+  "description": "ネル先生と楽しく学ぶ九九バトルゲーム（ぜんぶ・えらぶ・れんしゅう・サバイバル）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#28A9FF",
+  "theme_color": "#28A9FF",
+  "icons": [
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
