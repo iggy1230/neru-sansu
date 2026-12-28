@@ -54,6 +54,54 @@ data class DayStampInfo(
     val isToday: Boolean,
 )
 
+/** Cumulative accuracy stats for a single 1..9 x 1..9 cell. */
+data class CellStat(
+    val correct: Int = 0,
+    val wrong: Int = 0,
+) {
+    val total: Int get() = correct + wrong
+    val accuracy: Float get() = if (total == 0) 0f else correct.toFloat() / total.toFloat()
+}
+
+/** 5-tier mastery bucket for the 9x9 heatmap (matches docs/index.html 1:1). */
+enum class CellMastery(val label: String) {
+    UNTRIED("まだ"),
+    NEEDS_WORK("にがて"),
+    LEARNING("れんしゅう中"),
+    GOOD("バッチリ"),
+    MASTERED("はなまる");
+
+    companion object {
+        fun of(stat: CellStat?, isWeak: Boolean): CellMastery {
+            val c = stat?.correct ?: 0
+            val w = stat?.wrong ?: 0
+            if (isWeak) return NEEDS_WORK
+            if (c == 0 && w == 0) return UNTRIED
+            val acc = if (c + w == 0) 0f else c.toFloat() / (c + w).toFloat()
+            return when {
+                w > 0 && acc < 0.6f -> NEEDS_WORK
+                c >= 5 && acc >= 0.9f -> MASTERED
+                c >= 3 && acc >= 0.8f -> GOOD
+                else -> LEARNING
+            }
+        }
+    }
+}
+
+/** Single entry stored in the device-local Top 10 leaderboard. */
+data class RankingEntry(
+    val id: String,
+    val name: String,
+    val score: Int,
+    val correctCount: Int,
+    val maxCombo: Int,
+    val stars: Int,
+    val tableLabel: String,
+    val dateLabel: String,
+    val titleLabel: String,
+    val timestampMs: Long,
+)
+
 /** Live state for an enemy on the battlefield. */
 data class EnemyState(
     val id: String,
@@ -153,6 +201,8 @@ data class GameResult(
     val updatedTableStars: Int = 0,
     val earnedDailyStamp: Boolean = false,
     val dailyStampStreak: Int = 0,
+    val newRewardsCount: Int = 0,
+    val rankingPosition: Int? = null,
 )
 
 /** Single source of truth for the entire Kuku Burst game UI. */
@@ -166,16 +216,26 @@ data class GameUiState(
     val isMuted: Boolean = false,
     val showKukuReading: Boolean = true,
     val voiceEnabled: Boolean = true,
+    val bgmVolume: Float = 0.30f,
+    val voiceVolume: Float = 1.0f,
     val bestScore: Int = 0,
     val survivalBestQuestions: Int = 0,
     val tableStars: Map<Int, Int> = emptyMap(),
     val weakQuestions: Map<String, Int> = emptyMap(),
+    val cellStats: Map<String, CellStat> = emptyMap(),
     val weakQueue: List<QuizQuestion> = emptyList(),
     val weakTotalCount: Int = 0,
     val stampStreak: Int = 0,
     val stampTotal: Int = 0,
     val stampedToday: Boolean = false,
     val weekStamps: List<DayStampInfo> = emptyList(),
+    val equippedAccessory: NeruAccessory = NeruAccessory.NONE,
+    val equippedTitle: NeruTitle = NeruTitle.BEGINNER,
+    val playerName: String = "",
+    val studentNumber: String = "0001",
+    val scoreRankings: List<RankingEntry> = emptyList(),
+    val survivalRankings: List<RankingEntry> = emptyList(),
+    val latestRankingId: String? = null,
     // Battle state
     val remainingSeconds: Int = GameEngine.ROUND_DURATION_SECONDS,
     val survivalTimeMs: Long = GameEngine.SURVIVAL_MAX_TIME_MS,
@@ -209,6 +269,7 @@ data class GameUiState(
     val isWeakPracticeMode: Boolean get() = mode == GameMode.WEAK_PRACTICE
     val isPracticeLikeMode: Boolean get() = isPracticeMode || isWeakPracticeMode
     val isSurvivalMode: Boolean get() = mode == GameMode.SURVIVAL
+    val hasStudentId: Boolean get() = playerName.isNotBlank()
     val weakQuestionCount: Int get() = weakQuestions.size
     val totalTableStars: Int get() = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
     val activeTables: List<Int>

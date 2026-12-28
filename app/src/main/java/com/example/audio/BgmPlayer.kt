@@ -21,6 +21,16 @@ class BgmPlayer(context: Context) {
     private var activeResId: Int? = null
     private var isAppPaused: Boolean = false
 
+    var volume: Float = DEFAULT_BGM_VOLUME
+        set(value) {
+            val clamped = value.coerceIn(0f, 1f)
+            field = clamped
+            val gain = clamped * MAX_BGM_GAIN
+            mediaPlayer?.let { player ->
+                runCatching { player.setVolume(gain, gain) }
+            }
+        }
+
     var isMuted: Boolean = false
         set(value) {
             field = value
@@ -31,10 +41,10 @@ class BgmPlayer(context: Context) {
             }
         }
 
-    fun play(@RawRes resId: Int, volume: Float = DEFAULT_BGM_VOLUME) {
+    fun play(@RawRes resId: Int) {
         stop()
         activeResId = resId
-        val clampedVolume = volume.coerceIn(0f, 1f)
+        val gain = volume * MAX_BGM_GAIN
         val player = runCatching {
             MediaPlayer.create(
                 appContext,
@@ -47,7 +57,7 @@ class BgmPlayer(context: Context) {
         mediaPlayer = player
         runCatching {
             player.isLooping = true
-            player.setVolume(clampedVolume, clampedVolume)
+            player.setVolume(gain, gain)
             if (!isMuted && !isAppPaused) {
                 player.start()
             }
@@ -104,7 +114,8 @@ class BgmPlayer(context: Context) {
     }
 
     companion object {
-        // Lowered so Neru-sensei's spoken voice and SFX cut through clearly above the hot-mastered BGM.
-        private const val DEFAULT_BGM_VOLUME = 0.15f
+        // Maps 0..1 slider safely to 0..0.50 gain so hot-mastered BGM never overwhelms speech.
+        const val DEFAULT_BGM_VOLUME = 0.30f
+        private const val MAX_BGM_GAIN = 0.50f
     }
 }

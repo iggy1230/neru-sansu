@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.cos
@@ -46,13 +48,16 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     private val sessionWrongMap = linkedMapOf<String, WrongEquation>()
     private var retriedCurrentQuestion = false
     private var sessionWeakClearedCount = 0
+    private var roundStartUnlockedCount = 0
 
     init {
         val muted = _uiState.value.isMuted
         soundPlayer.isMuted = muted
         bgmPlayer.isMuted = muted
+        bgmPlayer.volume = _uiState.value.bgmVolume
         voicePlayer.isMuted = muted
         voicePlayer.isEnabled = _uiState.value.voiceEnabled
+        voicePlayer.volume = _uiState.value.voiceVolume
     }
 
     private fun loadInitialUiState(): GameUiState {
@@ -62,19 +67,69 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val total = prefs.getInt(KEY_STAMP_TOTAL, 0)
         val history = parseStampHistory(prefs.getString(KEY_STAMP_HISTORY, null))
         val effectiveStreak = if (lastDate == today || lastDate == yesterdayDateKey()) rawStreak else 0
+        val bestScore = prefs.getInt(KEY_BEST_SCORE, 0)
+        val survivalBest = prefs.getInt(KEY_SURVIVAL_BEST, 0)
+        val tableStars = parseTableStars(prefs.getString(KEY_TABLE_STARS, null))
+        val totalTableStars = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
+        val savedAccessory = NeruAccessory.fromId(prefs.getString(KEY_EQUIPPED_ACCESSORY, null))
+        val equippedAccessory = if (savedAccessory.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)) {
+            savedAccessory
+        } else {
+            NeruAccessory.NONE
+        }
+        val savedTitle = NeruTitle.fromId(prefs.getString(KEY_EQUIPPED_TITLE, null))
+        val equippedTitle = if (savedTitle.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)) {
+            savedTitle
+        } else {
+            NeruTitle.BEGINNER
+        }
+        val savedName = prefs.getString(KEY_PLAYER_NAME, "").orEmpty().trim()
+        val savedStudentNo = prefs.getString(KEY_STUDENT_NUMBER, null)?.takeIf { it.isNotBlank() }
+            ?: String.format(Locale.US, "%04d", Random.nextInt(1, 9999))
+        if (prefs.getString(KEY_STUDENT_NUMBER, null).isNullOrBlank()) {
+            prefs.edit().putString(KEY_STUDENT_NUMBER, savedStudentNo).apply()
+        }
         return GameUiState(
-            bestScore = prefs.getInt(KEY_BEST_SCORE, 0),
-            survivalBestQuestions = prefs.getInt(KEY_SURVIVAL_BEST, 0),
+            bestScore = bestScore,
+            survivalBestQuestions = survivalBest,
             isMuted = prefs.getBoolean(KEY_MUTED, false),
             showKukuReading = prefs.getBoolean(KEY_SHOW_READING, true),
             voiceEnabled = prefs.getBoolean(KEY_VOICE_ENABLED, true),
-            tableStars = parseTableStars(prefs.getString(KEY_TABLE_STARS, null)),
+            bgmVolume = prefs.getFloat(KEY_BGM_VOLUME, BgmPlayer.DEFAULT_BGM_VOLUME).coerceIn(0f, 1f),
+            voiceVolume = prefs.getFloat(KEY_VOICE_VOLUME, 1.0f).coerceIn(0f, 1f),
+            tableStars = tableStars,
             weakQuestions = parseWeakQuestions(prefs.getString(KEY_WEAK_QUESTIONS, null)),
+            cellStats = parseCellStats(prefs.getString(KEY_CELL_STATS, null)),
             stampStreak = effectiveStreak,
             stampTotal = total,
             stampedToday = lastDate == today,
             weekStamps = buildWeekStamps(history, today),
+            equippedAccessory = equippedAccessory,
+            equippedTitle = equippedTitle,
+            playerName = savedName,
+            studentNumber = savedStudentNo,
+            scoreRankings = parseRankings(prefs.getString(KEY_SCORE_RANKINGS, null)),
+            survivalRankings = parseRankings(prefs.getString(KEY_SURVIVAL_RANKINGS, null)),
         )
+    }
+
+    fun saveStudentProfile(rawName: String) {
+        val cleaned = rawName.trim().take(MAX_PLAYER_NAME_LENGTH)
+        if (cleaned.isEmpty()) return
+        soundPlayer.playLevelUp()
+        val currentNo = _uiState.value.studentNumber.ifBlank {
+            String.format(Locale.US, "%04d", Random.nextInt(1, 9999))
+        }
+        prefs.edit()
+            .putString(KEY_PLAYER_NAME, cleaned)
+            .putString(KEY_STUDENT_NUMBER, currentNo)
+            .apply()
+        _uiState.update {
+            it.copy(
+                playerName = cleaned,
+                studentNumber = currentNo,
+            )
+        }
     }
 
     fun selectMode(mode: GameMode) {
@@ -165,6 +220,48 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(voiceEnabled = next) }
     }
 
+    fun setBgmVolume(volume: Float) {
+        val clamped = volume.coerceIn(0f, 1f)
+        bgmPlayer.volume = clamped
+        prefs.edit().putFloat(KEY_BGM_VOLUME, clamped).apply()
+        _uiState.update { it.copy(bgmVolume = clamped) }
+    }
+
+    fun setVoiceVolume(volume: Float) {
+        val clamped = volume.coerceIn(0f, 1f)
+        voicePlayer.volume = clamped
+        prefs.edit().putFloat(KEY_VOICE_VOLUME, clamped).apply()
+        _uiState.update { it.copy(voiceVolume = clamped) }
+    }
+
+    fun previewVoice() {
+        if (_uiState.value.isMuted || !_uiState.value.voiceEnabled) return
+        voiceDelayJob?.cancel()
+        voicePlayer.playQuestion(3, 6)
+        voiceDelayJob = viewModelScope.launch {
+            delay(850L)
+            if (!_uiState.value.isMuted && _uiState.value.voiceEnabled) {
+                voicePlayer.playAnswer(18)
+            }
+        }
+    }
+
+    fun selectAccessory(accessory: NeruAccessory) {
+        val current = _uiState.value
+        if (!accessory.isUnlocked(current)) return
+        soundPlayer.playTap()
+        prefs.edit().putString(KEY_EQUIPPED_ACCESSORY, accessory.id).apply()
+        _uiState.update { it.copy(equippedAccessory = accessory) }
+    }
+
+    fun selectTitle(title: NeruTitle) {
+        val current = _uiState.value
+        if (!title.isUnlocked(current)) return
+        soundPlayer.playTap()
+        prefs.edit().putString(KEY_EQUIPPED_TITLE, title.id).apply()
+        _uiState.update { it.copy(equippedTitle = title) }
+    }
+
     fun startGame() {
         var current = _uiState.value
         if (current.mode == GameMode.SELECTED_TABLES && current.selectedTables.isEmpty()) {
@@ -187,6 +284,13 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         sessionWrongMap.clear()
         retriedCurrentQuestion = false
         sessionWeakClearedCount = 0
+        roundStartUnlockedCount = NeruRewardHelper.countUnlocked(
+            stampTotal = current.stampTotal,
+            stampStreak = current.stampStreak,
+            totalTableStars = current.totalTableStars,
+            bestScore = current.bestScore,
+            survivalBestQuestions = current.survivalBestQuestions,
+        )
 
         battleStartMs = now
         lastSurvivalTickMs = now
@@ -450,6 +554,11 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             updatedWeakQuestions = nextWeak
             persistWeakQuestions(updatedWeakQuestions)
         }
+        val prevCell = state.cellStats[answeredKey] ?: CellStat()
+        val updatedCellStats = state.cellStats.toMutableMap().apply {
+            put(answeredKey, prevCell.copy(correct = prevCell.correct + 1))
+        }
+        persistCellStats(updatedCellStats)
         retriedCurrentQuestion = false
 
         val updatedEnemies = state.enemies.map { enemy ->
@@ -569,6 +678,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             s.copy(
                 practiceIndex = nextPracticeIndex.coerceAtMost(stepTotal),
                 weakQuestions = updatedWeakQuestions,
+                cellStats = updatedCellStats,
                 survivalTimeMs = nextSurvivalTimeMs,
                 survivalSnackStreak = nextSnackStreak,
                 survivalSnackReady = nextSnackReady,
@@ -650,12 +760,19 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         // Record mistake once per question turn so retries don't double-count
         sessionWrongMap.putIfAbsent(q.key, WrongEquation(q.left, q.right, q.answer))
         var updatedWeakQuestions = state.weakQuestions
+        var updatedCellStats = state.cellStats
         if (!retriedCurrentQuestion) {
             val nextWeak = state.weakQuestions.toMutableMap()
             val prevCount = nextWeak[q.key] ?: 0
             nextWeak[q.key] = (prevCount + 1).coerceAtMost(GameEngine.WEAK_MAX_COUNT)
             updatedWeakQuestions = nextWeak
             persistWeakQuestions(updatedWeakQuestions)
+
+            val prevCell = state.cellStats[q.key] ?: CellStat()
+            updatedCellStats = state.cellStats.toMutableMap().apply {
+                put(q.key, prevCell.copy(wrong = prevCell.wrong + 1))
+            }
+            persistCellStats(updatedCellStats)
         }
         retriedCurrentQuestion = true
 
@@ -663,6 +780,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             s.copy(
                 combo = 0,
                 weakQuestions = updatedWeakQuestions,
+                cellStats = updatedCellStats,
                 survivalSnackStreak = if (s.isSurvivalMode && !s.survivalSnackReady) 0 else s.survivalSnackStreak,
                 isInputLocked = true,
                 shakeTrigger = s.shakeTrigger + 1,
@@ -861,6 +979,90 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val trimmedHistory = nextHistory.sorted().takeLast(21).toSet()
         val nextWeekStamps = buildWeekStamps(trimmedHistory, today)
 
+        val nextTotalStars = (1..9).sumOf { (nextTableStars[it] ?: 0).coerceIn(0, 3) }
+        val nextUnlockedCount = NeruRewardHelper.countUnlocked(
+            stampTotal = nextStampTotal,
+            stampStreak = nextStampStreak,
+            totalTableStars = nextTotalStars,
+            bestScore = best,
+            survivalBestQuestions = nextSurvivalBest,
+        )
+        val newRewardsCount = (nextUnlockedCount - roundStartUnlockedCount).coerceAtLeast(0)
+
+        // Record into Top 10 device-local rankings (battle score & survival rounds)
+        var nextScoreRankings = state.scoreRankings
+        var nextSurvivalRankings = state.survivalRankings
+        var rankingPosition: Int? = null
+        var latestRankingId: String? = null
+        val displayName = state.playerName.ifBlank { "ゲスト" }
+        val nowWall = System.currentTimeMillis()
+        val cal = Calendar.getInstance()
+        val dateLabel = String.format(
+            Locale.US,
+            "%d/%d",
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
+        )
+        if (isSurvival && state.correctCount > 0) {
+            val entry = RankingEntry(
+                id = "${nowWall}_${Random.nextInt(100, 999)}",
+                name = displayName,
+                score = finalScore,
+                correctCount = state.correctCount,
+                maxCombo = state.maxCombo,
+                stars = stars,
+                tableLabel = "サバイバル",
+                dateLabel = dateLabel,
+                titleLabel = state.equippedTitle.label,
+                timestampMs = nowWall,
+            )
+            nextSurvivalRankings = (state.survivalRankings + entry)
+                .sortedWith(
+                    compareByDescending<RankingEntry> { it.correctCount }
+                        .thenByDescending { it.score }
+                        .thenByDescending { it.timestampMs },
+                )
+                .take(MAX_RANKING_ENTRIES)
+            val idx = nextSurvivalRankings.indexOfFirst { it.id == entry.id }
+            if (idx >= 0) {
+                rankingPosition = idx + 1
+                latestRankingId = entry.id
+            }
+        } else if (!isPracticeLike && finalScore > 0) {
+            val tableLbl = when (state.mode) {
+                GameMode.ALL_TABLES -> "ぜんぶ"
+                GameMode.SELECTED_TABLES -> {
+                    val sorted = state.selectedTables.sorted()
+                    if (sorted.size <= 3) "${sorted.joinToString("・")}のだん" else "${sorted.size}つの段"
+                }
+                else -> "ぜんぶ"
+            }
+            val entry = RankingEntry(
+                id = "${nowWall}_${Random.nextInt(100, 999)}",
+                name = displayName,
+                score = finalScore,
+                correctCount = state.correctCount,
+                maxCombo = state.maxCombo,
+                stars = stars,
+                tableLabel = tableLbl,
+                dateLabel = dateLabel,
+                titleLabel = state.equippedTitle.label,
+                timestampMs = nowWall,
+            )
+            nextScoreRankings = (state.scoreRankings + entry)
+                .sortedWith(
+                    compareByDescending<RankingEntry> { it.score }
+                        .thenByDescending { it.correctCount }
+                        .thenByDescending { it.timestampMs },
+                )
+                .take(MAX_RANKING_ENTRIES)
+            val idx = nextScoreRankings.indexOfFirst { it.id == entry.id }
+            if (idx >= 0) {
+                rankingPosition = idx + 1
+                latestRankingId = entry.id
+            }
+        }
+
         prefs.edit()
             .putInt(KEY_BEST_SCORE, best)
             .putInt(KEY_SURVIVAL_BEST, nextSurvivalBest)
@@ -869,6 +1071,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             .putInt(KEY_STAMP_STREAK, nextStampStreak)
             .putInt(KEY_STAMP_TOTAL, nextStampTotal)
             .putString(KEY_STAMP_HISTORY, trimmedHistory.sorted().joinToString(","))
+            .putString(KEY_SCORE_RANKINGS, serializeRankings(nextScoreRankings))
+            .putString(KEY_SURVIVAL_RANKINGS, serializeRankings(nextSurvivalRankings))
             .apply()
 
         val result = GameResult(
@@ -895,6 +1099,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             updatedTableStars = updatedTableStarsValue,
             earnedDailyStamp = earnedDailyStamp,
             dailyStampStreak = nextStampStreak,
+            newRewardsCount = newRewardsCount,
+            rankingPosition = rankingPosition,
         )
 
         _uiState.update { s ->
@@ -908,6 +1114,9 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 stampTotal = nextStampTotal,
                 stampedToday = true,
                 weekStamps = nextWeekStamps,
+                scoreRankings = nextScoreRankings,
+                survivalRankings = nextSurvivalRankings,
+                latestRankingId = latestRankingId,
                 isInputLocked = false,
                 result = result,
             )
@@ -1086,11 +1295,99 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_MUTED = "sound_muted"
         private const val KEY_SHOW_READING = "show_kuku_reading"
         private const val KEY_VOICE_ENABLED = "voice_enabled"
+        private const val KEY_BGM_VOLUME = "bgm_volume"
+        private const val KEY_VOICE_VOLUME = "voice_volume"
         private const val KEY_TABLE_STARS = "table_stars"
         private const val KEY_WEAK_QUESTIONS = "weak_questions"
+        private const val KEY_CELL_STATS = "cell_stats"
         private const val KEY_STAMP_LAST_DATE = "stamp_last_date"
         private const val KEY_STAMP_STREAK = "stamp_streak"
         private const val KEY_STAMP_TOTAL = "stamp_total"
         private const val KEY_STAMP_HISTORY = "stamp_history"
+        private const val KEY_EQUIPPED_ACCESSORY = "equipped_accessory"
+        private const val KEY_EQUIPPED_TITLE = "equipped_title"
+        private const val KEY_PLAYER_NAME = "player_name"
+        private const val KEY_STUDENT_NUMBER = "student_number"
+        private const val KEY_SCORE_RANKINGS = "score_rankings"
+        private const val KEY_SURVIVAL_RANKINGS = "survival_rankings"
+        private const val MAX_RANKING_ENTRIES = 10
+        private const val MAX_PLAYER_NAME_LENGTH = 10
     }
+
+    private fun parseRankings(raw: String?): List<RankingEntry> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    add(
+                        RankingEntry(
+                            id = obj.optString("id", "r_$i"),
+                            name = obj.optString("name", "ゲスト").ifBlank { "ゲスト" },
+                            score = obj.optInt("score", 0),
+                            correctCount = obj.optInt("correctCount", 0),
+                            maxCombo = obj.optInt("maxCombo", 0),
+                            stars = obj.optInt("stars", 1).coerceIn(1, 3),
+                            tableLabel = obj.optString("tableLabel", "ぜんぶ"),
+                            dateLabel = obj.optString("dateLabel", ""),
+                            titleLabel = obj.optString("titleLabel", ""),
+                            timestampMs = obj.optLong("timestampMs", 0L),
+                        ),
+                    )
+                }
+            }.take(MAX_RANKING_ENTRIES)
+        }.getOrDefault(emptyList())
+    }
+
+    private fun serializeRankings(entries: List<RankingEntry>): String {
+        val arr = JSONArray()
+        entries.take(MAX_RANKING_ENTRIES).forEach { e ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", e.id)
+                    put("name", e.name)
+                    put("score", e.score)
+                    put("correctCount", e.correctCount)
+                    put("maxCombo", e.maxCombo)
+                    put("stars", e.stars)
+                    put("tableLabel", e.tableLabel)
+                    put("dateLabel", e.dateLabel)
+                    put("titleLabel", e.titleLabel)
+                    put("timestampMs", e.timestampMs)
+                },
+            )
+        }
+        return arr.toString()
+    }
+
+    private fun persistCellStats(stats: Map<String, CellStat>) {
+        prefs.edit()
+            .putString(KEY_CELL_STATS, serializeCellStats(stats))
+            .apply()
+    }
+
+    private fun parseCellStats(raw: String?): Map<String, CellStat> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return buildMap {
+            raw.split(',').forEach { entry ->
+                val parts = entry.split(':')
+                val key = parts.getOrNull(0)?.trim().orEmpty()
+                val correct = parts.getOrNull(1)?.toIntOrNull() ?: return@forEach
+                val wrong = parts.getOrNull(2)?.toIntOrNull() ?: return@forEach
+                val kParts = key.split('x')
+                val l = kParts.getOrNull(0)?.toIntOrNull()
+                val r = kParts.getOrNull(1)?.toIntOrNull()
+                if (l != null && r != null && l in 1..9 && r in 1..9 && correct >= 0 && wrong >= 0) {
+                    put(key, CellStat(correct = correct, wrong = wrong))
+                }
+            }
+        }
+    }
+
+    private fun serializeCellStats(stats: Map<String, CellStat>): String =
+        stats.entries
+            .filter { it.value.total > 0 }
+            .sortedBy { it.key }
+            .joinToString(",") { "${it.key}:${it.value.correct}:${it.value.wrong}" }
 }

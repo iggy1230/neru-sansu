@@ -12,9 +12,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -38,23 +41,30 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Fastfood
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,9 +89,16 @@ import com.example.game.DayStampInfo
 import com.example.game.EnemyKind
 import com.example.game.GameMode
 import com.example.game.GameUiState
+import com.example.game.NeruAccessory
+import com.example.game.NeruTitle
 import com.example.ui.components.ChunkyArcadeButton
+import com.example.ui.components.DressUpDialog
+import com.example.ui.components.KukuHeatmapDialog
 import com.example.ui.components.MouseSprite
 import com.example.ui.components.NeruCatSprite
+import com.example.ui.components.RankingDialog
+import com.example.ui.components.SettingsDialog
+import com.example.ui.components.StudentIdDialog
 import com.example.ui.theme.ArcadeNumberFontFamily
 import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleDark
@@ -118,6 +135,7 @@ import kotlin.math.sin
  * Start screen with playful logo, cute slime mascots, table mode selector (1..9 all or custom),
  * and chunky Start button.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StartScreen(
     state: GameUiState,
@@ -128,8 +146,20 @@ fun StartScreen(
     onWeakPracticeClick: () -> Unit = {},
     onToggleReading: () -> Unit = {},
     onToggleVoice: () -> Unit = {},
+    onBgmVolumeChange: (Float) -> Unit = {},
+    onVoiceVolumeChange: (Float) -> Unit = {},
+    onPreviewVoice: () -> Unit = {},
+    onSelectAccessory: (NeruAccessory) -> Unit = {},
+    onSelectTitle: (NeruTitle) -> Unit = {},
+    onPracticeTableClick: (Int) -> Unit = {},
+    onSaveStudentName: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showDressUp by rememberSaveable { mutableStateOf(false) }
+    var showHeatmap by rememberSaveable { mutableStateOf(false) }
+    var showRanking by rememberSaveable { mutableStateOf(false) }
+    var showStudentId by rememberSaveable { mutableStateOf(false) }
     val infinite = rememberInfiniteTransition(label = "start_idle")
     val bounce by infinite.animateFloat(
         initialValue = 0f,
@@ -209,62 +239,21 @@ fun StartScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Surface(
-                        onClick = onToggleVoice,
-                        color = if (state.voiceEnabled) SoftPeach else CardWhite.copy(alpha = 0.88f),
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .border(
-                                2.dp,
-                                if (state.voiceEnabled) CoralRed else InkNavy.copy(alpha = 0.45f),
-                                RoundedCornerShape(50),
-                            )
-                            .testTag("start_voice_toggle"),
+                        color = CardWhite.copy(alpha = 0.94f),
+                        shape = CircleShape,
+                        modifier = Modifier.border(2.dp, InkNavy, CircleShape),
                     ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
+                        IconButton(
+                            onClick = { showSettings = true },
+                            modifier = Modifier.testTag("start_settings_button"),
                         ) {
-                            Text(
-                                text = stringResource(
-                                    if (state.voiceEnabled) R.string.voice_toggle_on else R.string.voice_toggle_off,
-                                ),
-                                fontFamily = RoundedJapaneseFontFamily,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 11.5.sp,
-                                color = if (state.voiceEnabled) CoralRedDark else InkMuted,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-
-                    Surface(
-                        onClick = onToggleReading,
-                        color = if (state.showKukuReading) SoftMint else CardWhite.copy(alpha = 0.88f),
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .border(
-                                2.dp,
-                                if (state.showKukuReading) MintGreenDark else InkNavy.copy(alpha = 0.45f),
-                                RoundedCornerShape(50),
-                            )
-                            .testTag("start_reading_toggle"),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (state.showKukuReading) R.string.reading_toggle_on else R.string.reading_toggle_off,
-                                ),
-                                fontFamily = RoundedJapaneseFontFamily,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 11.5.sp,
-                                color = if (state.showKukuReading) MintGreenDark else InkMuted,
-                                maxLines = 1,
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = stringResource(R.string.cd_open_settings),
+                                tint = InkNavy,
                             )
                         }
                     }
@@ -373,9 +362,12 @@ fun StartScreen(
                 )
                 NeruCatSprite(
                     contentDescription = stringResource(R.string.cd_hero_cat),
+                    accessory = state.equippedAccessory,
                     modifier = Modifier
                         .size(100.dp)
                         .offset(y = (sin(bounce + 1.1f) * 5f).dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable { showDressUp = true }
                         .testTag("start_hero_cat"),
                 )
                 MouseSprite(
@@ -385,6 +377,119 @@ fun StartScreen(
                         .size(width = 64.dp, height = 38.dp)
                         .offset(y = (sin(bounce + 2.2f) * 4f).dp - 6.dp),
                 )
+            }
+
+            // Mini Student ID card (tap to view/edit)
+            MiniStudentIdCard(
+                state = state,
+                onClick = { showStudentId = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp, bottom = 6.dp)
+                    .testTag("start_student_id_card"),
+            )
+
+            // Action pills row: Dress-up | Heatmap | Ranking
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+            ) {
+                ChunkyArcadeButton(
+                    onClick = { showDressUp = true },
+                    topColor = BerryPurple,
+                    lipColor = BerryPurpleDark,
+                    cornerRadius = 50.dp,
+                    lipDepth = 3.dp,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("start_dressup_button"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = stringResource(R.string.cd_open_dressup),
+                            tint = CardWhite,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.dressup_button_label),
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.sp,
+                            color = CardWhite,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                ChunkyArcadeButton(
+                    onClick = { showHeatmap = true },
+                    topColor = HeroBlue,
+                    lipColor = HeroBlueDark,
+                    cornerRadius = 50.dp,
+                    lipDepth = 3.dp,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("start_heatmap_button"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.GridOn,
+                            contentDescription = stringResource(R.string.cd_open_heatmap),
+                            tint = CardWhite,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.heatmap_button_label),
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.sp,
+                            color = CardWhite,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                ChunkyArcadeButton(
+                    onClick = { showRanking = true },
+                    topColor = BurstOrange,
+                    lipColor = BurstOrangeDark,
+                    cornerRadius = 50.dp,
+                    lipDepth = 3.dp,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("start_ranking_button"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EmojiEvents,
+                            contentDescription = stringResource(R.string.cd_open_ranking),
+                            tint = CardWhite,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.ranking_button_label),
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.sp,
+                            color = CardWhite,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
 
             // Selection Card Deck
@@ -723,6 +828,161 @@ fun StartScreen(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+
+    if (showSettings) {
+        SettingsDialog(
+            state = state,
+            onDismiss = { showSettings = false },
+            onToggleVoice = onToggleVoice,
+            onToggleReading = onToggleReading,
+            onBgmVolumeChange = onBgmVolumeChange,
+            onVoiceVolumeChange = onVoiceVolumeChange,
+            onPreviewVoice = onPreviewVoice,
+        )
+    }
+
+    if (showDressUp) {
+        DressUpDialog(
+            state = state,
+            onDismiss = { showDressUp = false },
+            onSelectAccessory = onSelectAccessory,
+            onSelectTitle = onSelectTitle,
+        )
+    }
+
+    if (showHeatmap) {
+        KukuHeatmapDialog(
+            state = state,
+            onDismiss = { showHeatmap = false },
+            onPracticeTableClick = onPracticeTableClick,
+        )
+    }
+
+    if (showRanking) {
+        RankingDialog(
+            state = state,
+            onDismiss = { showRanking = false },
+        )
+    }
+
+    val needsInitialId = !state.hasStudentId
+    if (needsInitialId || showStudentId) {
+        StudentIdDialog(
+            state = state,
+            isFirstLaunch = needsInitialId,
+            onSaveName = onSaveStudentName,
+            onDismiss = { showStudentId = false },
+        )
+    }
+}
+
+@Composable
+private fun MiniStudentIdCard(
+    state: GameUiState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        color = CardWhite.copy(alpha = 0.97f),
+        shape = RoundedCornerShape(18.dp),
+        modifier = modifier
+            .border(2.2.dp, InkNavy, RoundedCornerShape(18.dp)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(SoftGold, RoundedCornerShape(11.dp))
+                    .border(1.6.dp, BurstGoldDark, RoundedCornerShape(11.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                NeruCatSprite(
+                    contentDescription = stringResource(R.string.student_id_edit_cd),
+                    accessory = state.equippedAccessory,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Surface(
+                        color = HeroBlue,
+                        shape = RoundedCornerShape(4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.student_id_card_title),
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 9.sp,
+                            color = CardWhite,
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.student_id_no_format, state.studentNumber),
+                        fontFamily = ArcadeNumberFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 9.5.sp,
+                        color = InkMuted,
+                    )
+                }
+                Text(
+                    text = state.playerName.ifBlank { stringResource(R.string.student_id_default_name) },
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.5.sp,
+                    color = InkNavy,
+                    maxLines = 1,
+                )
+            }
+            Surface(
+                color = state.equippedTitle.badgeBg,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .border(1.5.dp, state.equippedTitle.badgeBorder, RoundedCornerShape(50))
+                    .testTag("start_title_badge"),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.WorkspacePremium,
+                        contentDescription = null,
+                        tint = state.equippedTitle.badgeBorder,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = state.equippedTitle.label,
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.sp,
+                        color = InkNavy,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Icon(
+                imageVector = Icons.Rounded.Badge,
+                contentDescription = stringResource(R.string.student_id_edit_cd),
+                tint = InkMuted,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

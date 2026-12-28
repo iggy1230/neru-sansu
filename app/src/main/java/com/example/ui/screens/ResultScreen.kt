@@ -56,6 +56,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -68,6 +72,8 @@ import com.example.R
 import com.example.game.GameEngine
 import com.example.game.GameResult
 import com.example.game.KukuReadingTable
+import com.example.game.NeruAccessory
+import com.example.game.NeruCommentGenerator
 import com.example.ui.components.ChunkyArcadeButton
 import com.example.ui.components.NeruCatSprite
 import com.example.ui.theme.ArcadeNumberFontFamily
@@ -113,6 +119,7 @@ fun ResultScreen(
     onNextTableClick: (Int) -> Unit = {},
     onWeakPracticeClick: () -> Unit = {},
     showKukuReading: Boolean = true,
+    equippedAccessory: NeruAccessory = NeruAccessory.NONE,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onBackToSelectClick)
@@ -239,13 +246,25 @@ fun ResultScreen(
             // Celebrating pixel cat mascot
             NeruCatSprite(
                 contentDescription = stringResource(R.string.cd_hero_cat),
+                accessory = equippedAccessory,
                 modifier = Modifier
                     .size(104.dp)
                     .offset(y = (kotlin.math.sin(confettiFall * Math.PI * 6.0).toFloat() * 5f).dp)
                     .testTag("result_hero_cat"),
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            // Neru-sensei's commentary speech bubble
+            val neruComment = remember(result) { NeruCommentGenerator.build(result) }
+            NeruCommentBubble(
+                mainText = neruComment.main,
+                tipText = neruComment.tip,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+                    .testTag("result_neru_comment"),
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
 
             // Main result card
             Surface(
@@ -327,14 +346,56 @@ fun ResultScreen(
                         }
                     }
 
-                    // Highlight daily paw stamp, new table star, or overcome weak questions
+                    // Highlight ranking, new reward, daily paw stamp, new table star, or overcome weak questions
                     val tableNum = result.updatedTable
-                    if (result.earnedDailyStamp || (result.earnedTableStar && tableNum != null) || result.weakClearedCount > 0) {
+                    val rankPos = result.rankingPosition
+                    if (rankPos != null ||
+                        result.earnedDailyStamp ||
+                        (result.earnedTableStar && tableNum != null) ||
+                        result.weakClearedCount > 0 ||
+                        result.newRewardsCount > 0
+                    ) {
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
+                            if (rankPos != null) {
+                                Surface(
+                                    color = BurstGold,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(2.dp, InkNavy, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.result_ranking_badge_format, rankPos),
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = InkNavy,
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                            .testTag("result_ranking_badge"),
+                                    )
+                                }
+                            }
+                            if (result.newRewardsCount > 0) {
+                                Surface(
+                                    color = SoftLavender,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(2.dp, BerryPurpleDark, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.result_new_reward_format, result.newRewardsCount),
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = BerryPurpleDark,
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                            .testTag("new_reward_badge"),
+                                    )
+                                }
+                            }
                             if (result.earnedDailyStamp) {
                                 Surface(
                                     color = SoftPeach,
@@ -685,6 +746,86 @@ private fun StatTile(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
             )
+        }
+    }
+}
+
+@Composable
+private fun NeruCommentBubble(
+    mainText: String,
+    tipText: String?,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Upward triangle tail pointing at Neru-sensei
+        Canvas(
+            modifier = Modifier
+                .size(width = 22.dp, height = 11.dp)
+                .offset(y = 2.dp),
+        ) {
+            val w = size.width
+            val h = size.height
+            val fillPath = Path().apply {
+                moveTo(0f, h)
+                lineTo(w * 0.5f, 0f)
+                lineTo(w, h)
+                close()
+            }
+            val strokePath = Path().apply {
+                moveTo(0f, h)
+                lineTo(w * 0.5f, 0f)
+                lineTo(w, h)
+            }
+            drawPath(fillPath, CardWhite)
+            drawPath(
+                path = strokePath,
+                color = InkNavy,
+                style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+        Surface(
+            color = CardWhite,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(2.6.dp, InkNavy, RoundedCornerShape(20.dp)),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.neru_comment_label),
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 10.5.sp,
+                    color = BurstOrangeDark,
+                )
+                Text(
+                    text = mainText,
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    color = InkNavy,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 19.sp,
+                )
+                if (tipText != null) {
+                    Text(
+                        text = tipText,
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = CoralRedDark,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 16.sp,
+                    )
+                }
+            }
         }
     }
 }

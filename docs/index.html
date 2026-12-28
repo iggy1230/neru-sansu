@@ -233,11 +233,176 @@
       margin-bottom: -4px;
       z-index: 1;
     }
+    .neru-cat-wrap {
+      position: relative;
+      display: inline-block;
+      padding: 0;
+      border: none;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    .neru-cat-wrap > img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .neru-acc-slot {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .neru-acc-slot > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
     .start-mascots .cat {
       width: 96px;
       height: 96px;
-      object-fit: contain;
+      cursor: pointer;
       animation: floatBob 2.2s ease-in-out infinite;
+    }
+    .start-reward-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+    .start-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid #0284C7;
+      background: #E0F2FE;
+      color: var(--ink-navy);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 rgba(30, 43, 74, 0.14);
+    }
+    /* Mini Student ID card on Start screen */
+    .mini-student-id {
+      width: 100%;
+      max-width: 390px;
+      margin-top: 8px;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 3px 0 rgba(30, 43, 74, 0.16);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.08s ease;
+    }
+    .mini-student-id:active {
+      transform: translateY(2px);
+    }
+    .sid-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--hero-blue-dark);
+      background: var(--soft-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .sid-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sid-top-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .sid-pill-label {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: var(--hero-blue);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .sid-no {
+      font-family: var(--font-num);
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .sid-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .sid-bottom-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sid-mini-title {
+      padding: 2px 8px;
+      font-size: 10px;
+      border-width: 1.5px;
+      box-shadow: none;
+    }
+    .sid-edit-chip {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--hero-blue-dark);
+      background: var(--soft-sky);
+      border: 1.5px solid var(--hero-blue);
+      border-radius: 999px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .start-ranking-btn {
+      height: 44px;
+      min-width: 96px;
+      padding: 0 12px;
+      --btn-radius: 999px;
+      --lip-depth: 3px;
+      --top-color: var(--burst-gold);
+      --lip-color: var(--burst-gold-dark);
+      --btn-text: var(--ink-navy);
+      font-size: 12px;
+    }
+    .start-dressup-btn {
+      height: 44px;
+      min-width: 104px;
+      padding: 0 14px;
+      --btn-radius: 999px;
+      --lip-depth: 3px;
+      --top-color: #9C4DF4;
+      --lip-color: #6F29BD;
+      --btn-text: #FFFFFF;
+      font-size: 12px;
     }
     .start-mascots .mouse {
       width: 62px;
@@ -704,7 +869,6 @@
       position: relative;
       width: 100px;
       height: 100px;
-      object-fit: contain;
       animation: floatBob 2.2s ease-in-out infinite;
     }
     .hero-wrap.lunge {
@@ -1050,33 +1214,824 @@
     .top-right-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
     }
-    .reading-toggle-btn,
-    .voice-toggle-btn {
-      border-radius: 999px;
-      padding: 0 9px;
-      height: 38px;
-      font-size: 11.5px;
+    /* ---------- SETTINGS MODAL ---------- */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(30,43,74,0.48);
+      backdrop-filter: blur(2px);
+    }
+    .settings-backdrop.open { display: flex; }
+    .settings-modal {
+      width: 100%;
+      max-width: 400px;
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 28px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .settings-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
       font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .settings-gear-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--soft-sky);
+      border: 2px solid var(--hero-blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .settings-close-x {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--card-border);
+      background: var(--card-white);
+      color: var(--ink-navy);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .settings-card {
+      background: var(--card-white);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .settings-card.voice { border-color: rgba(255,82,82,0.45); }
+    .settings-card.bgm { border-color: rgba(30,136,255,0.4); }
+    .settings-card.reading { border-color: rgba(23,150,78,0.4); }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .settings-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .settings-sub-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .settings-pct {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      min-width: 38px;
+      text-align: right;
+    }
+    .settings-pct.blue { color: var(--hero-blue-dark); }
+    .settings-preview-btn {
+      background: var(--soft-peach);
+      border: 1.5px solid var(--coral-red);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--coral-red-dark);
       cursor: pointer;
       white-space: nowrap;
     }
-    .reading-toggle-btn {
+    .settings-preview-btn:disabled {
+      background: var(--gauge-track);
+      border-color: var(--card-border);
+      color: rgba(79,96,135,0.5);
+      cursor: default;
+    }
+    .settings-toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: var(--card-border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }
+    .settings-toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--card-white);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.16s ease;
+    }
+    .settings-toggle-switch.on.coral { background: var(--coral-red); }
+    .settings-toggle-switch.on.mint { background: var(--mint-green); }
+    .settings-toggle-switch.on::after { transform: translateX(22px); }
+    .settings-slider {
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      accent-color: var(--hero-blue);
+    }
+    .settings-slider.coral { accent-color: var(--coral-red); }
+    .settings-credit-box {
+      background: rgba(227,252,239,0.55);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 9px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .settings-credit-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .settings-credit-body {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .settings-done-btn {
+      width: 100%;
+      height: 50px;
+    }
+    /* Dress-up / Rewards Modal */
+    .result-mini-badge.purple {
+      background: #F3E8FF;
+      color: #6F29BD;
+      border-color: #6F29BD;
+    }
+    .dressup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 95;
+      backdrop-filter: blur(2px);
+    }
+    .dressup-backdrop.open { display: flex; }
+    .dressup-modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 28px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .dressup-preview-box {
+      background: var(--soft-gold);
+      border: 2.5px solid var(--burst-gold-dark);
+      border-radius: 22px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .dressup-preview-cat {
+      width: 96px;
+      height: 96px;
+    }
+    .dressup-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .dressup-tab-btn {
+      height: 48px;
+      --btn-radius: 16px;
+      --lip-depth: 3px;
+    }
+    .dressup-tab-btn .cap {
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.1;
+      font-size: 12.5px;
+    }
+    .dressup-tab-count {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+    .dressup-acc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .dressup-acc-card {
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 102px;
+      font-family: var(--font-jp);
+      transition: transform 0.08s ease;
+    }
+    .dressup-acc-card:active:not(:disabled) { transform: scale(0.97); }
+    .dressup-acc-card.equipped {
       background: var(--soft-mint);
-      border: 2px solid var(--mint-green-dark);
+      border-width: 2.5px;
+      border-color: var(--mint-green-dark);
+    }
+    .dressup-acc-card.locked {
+      background: rgba(232, 240, 250, 0.72);
+      cursor: default;
+    }
+    .dressup-acc-thumb {
+      width: 52px;
+      height: 52px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dressup-acc-card.locked .dressup-acc-thumb .neru-cat-wrap {
+      opacity: 0.35;
+    }
+    .dressup-lock-dot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .dressup-acc-name {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      line-height: 1.15;
+    }
+    .dressup-acc-card.locked .dressup-acc-name { color: var(--ink-muted); }
+    .dressup-acc-sub {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--burst-orange-dark);
+      line-height: 1.2;
+      text-align: center;
+    }
+    .dressup-acc-card.equipped .dressup-acc-sub { color: var(--mint-green-dark); }
+    .dressup-acc-card.locked .dressup-acc-sub { color: var(--ink-muted); }
+    .dressup-titles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dressup-title-row {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      min-height: 54px;
+      font-family: var(--font-jp);
+    }
+    .dressup-title-row.equipped {
+      background: var(--soft-mint);
+      border-width: 2.5px;
+      border-color: var(--mint-green-dark);
+    }
+    .dressup-title-row.locked {
+      background: rgba(232, 240, 250, 0.72);
+      cursor: default;
+    }
+    .dressup-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    /* 9x9 Mastery Heatmap Modal */
+    .start-heatmap-btn {
+      height: 44px;
+      min-width: 90px;
+      padding: 0 12px;
+      --btn-radius: 999px;
+      --lip-depth: 3px;
+      --top-color: var(--hero-blue);
+      --lip-color: var(--hero-blue-dark);
+      --btn-text: #FFFFFF;
+      font-size: 12px;
+    }
+    .heatmap-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 96;
+      backdrop-filter: blur(2px);
+    }
+    .heatmap-backdrop.open { display: flex; }
+    .heatmap-modal {
+      width: 100%;
+      max-width: 450px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .heatmap-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .heatmap-summary-chip {
+      border-radius: 999px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-align: center;
+      border: 1.6px solid var(--card-border);
+      white-space: nowrap;
+    }
+    .heatmap-summary-chip.mastered { background: var(--soft-mint); border-color: var(--mint-green-dark); color: var(--mint-green-dark); }
+    .heatmap-summary-chip.good { background: var(--soft-gold); border-color: var(--burst-gold-dark); color: var(--burst-orange-dark); }
+    .heatmap-summary-chip.weak { background: var(--soft-peach); border-color: var(--coral-red); color: var(--coral-red-dark); }
+    .heatmap-grid-card {
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 8px 6px;
+    }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: 0.78fr repeat(9, 1fr);
+      gap: 2.5px;
+      align-items: center;
+    }
+    .heatmap-hdr {
+      text-align: center;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      line-height: 1;
+      padding: 2px 0;
+    }
+    .heatmap-hdr.corner { color: var(--hero-blue-dark); font-size: 12px; }
+    .heatmap-hdr.active { color: var(--hero-blue-dark); }
+    .heatmap-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      border: 1px solid rgba(30, 43, 74, 0.16);
+      font-family: var(--font-num);
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+    .heatmap-cell:active { transform: scale(0.92); }
+    .heatmap-cell.selected {
+      border: 2.5px solid var(--ink-navy);
+      z-index: 2;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+    }
+    .hm-UNTRIED { background: var(--gauge-track); border-color: var(--card-border); color: rgba(92, 108, 138, 0.74); }
+    .hm-NEEDS_WORK { background: #FFCDD2; border-color: var(--coral-red); color: var(--coral-red-dark); }
+    .hm-LEARNING { background: #FEF08A; border-color: var(--burst-gold-dark); color: var(--burst-orange-dark); }
+    .hm-GOOD { background: #BBF7D0; border-color: var(--mint-green); color: var(--mint-green-dark); }
+    .hm-MASTERED { background: #34D399; border-color: var(--mint-green-dark); color: #FFFFFF; }
+    .heatmap-detail-card {
+      background: #FFFFFF;
+      border: 2px solid var(--ink-navy);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .heatmap-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .heatmap-detail-eq {
+      font-family: var(--font-num);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      line-height: 1.15;
+    }
+    .heatmap-detail-reading {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--burst-orange-dark);
+    }
+    .heatmap-status-pill {
+      border-radius: 999px;
+      border: 1.8px solid var(--card-border);
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .heatmap-detail-counts {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .heatmap-practice-btn {
+      width: 100%;
+      height: 46px;
+      --btn-radius: 16px;
+      --lip-depth: 4px;
+      font-size: 13.5px;
+    }
+    .heatmap-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .heatmap-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .heatmap-legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(30, 43, 74, 0.25);
+      display: inline-block;
+    }
+    /* Student ID Creation / Edit Modal */
+    .student-id-backdrop,
+    .ranking-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 98;
+      backdrop-filter: blur(2px);
+    }
+    .student-id-backdrop.open,
+    .ranking-backdrop.open { display: flex; }
+    .student-id-modal,
+    .ranking-modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--deck-cream);
+      border: 3px solid var(--ink-navy);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sid-preview-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink-navy);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 0 rgba(30, 43, 74, 0.14);
+    }
+    .sid-preview-stripe {
+      background: var(--hero-blue);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .sid-preview-body {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sid-preview-photo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      border: 2px solid var(--hero-blue-dark);
+      background: var(--soft-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sid-preview-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sid-preview-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+    .sid-preview-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .sid-preview-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .sid-stat-chip {
+      font-size: 10px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 2px 7px;
+      border: 1.5px solid var(--card-border);
+      background: var(--soft-gold);
+      color: var(--burst-orange-dark);
+      white-space: nowrap;
+    }
+    .sid-stat-chip.mint {
+      background: var(--soft-mint);
+      border-color: var(--mint-green-dark);
       color: var(--mint-green-dark);
     }
-    .voice-toggle-btn {
-      background: var(--soft-peach);
-      border: 2px solid var(--coral-red);
-      color: var(--coral-red-dark);
+    .sid-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-    .reading-toggle-btn.off,
-    .voice-toggle-btn.off {
-      background: rgba(255,255,255,0.88);
-      border-color: rgba(30,43,74,0.45);
+    .sid-input-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .sid-name-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink-navy);
+      background: #FFFFFF;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      outline: none;
+    }
+    .sid-name-input:focus {
+      border-color: var(--hero-blue);
+      box-shadow: 0 0 0 3px rgba(30, 136, 255, 0.2);
+    }
+    .sid-name-error {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--coral-red-dark);
+      min-height: 16px;
+    }
+    /* Score Ranking Modal */
+    .ranking-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ranking-tab-btn {
+      height: 44px;
+      font-size: 13px;
+      --btn-radius: 14px;
+      --lip-depth: 3px;
+    }
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rank-row {
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rank-row.latest {
+      border-color: var(--burst-orange);
+      background: #FFF9DB;
+    }
+    .rank-row.top1 { border-color: var(--burst-gold-dark); }
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 2px solid var(--card-border);
+      background: var(--gauge-track);
+      color: var(--ink-navy);
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-badge.r1 { background: var(--burst-gold); border-color: var(--burst-gold-dark); color: var(--ink-navy); }
+    .rank-badge.r2 { background: #CBD5E1; border-color: #475569; color: #1E293B; }
+    .rank-badge.r3 { background: #FDBA74; border-color: #9A3412; color: #431407; }
+    .rank-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rank-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .rank-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-latest-pill {
+      font-size: 9.5px;
+      font-weight: 900;
+      background: var(--burst-orange);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rank-sub {
+      font-size: 10.5px;
+      font-weight: 800;
       color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-score-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rank-score-val {
+      font-family: var(--font-num);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      line-height: 1.05;
+    }
+    .rank-score-unit {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+    .ranking-empty {
+      background: #FFFFFF;
+      border: 2px dashed var(--card-border);
+      border-radius: 18px;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+    .ranking-local-note {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+    .dressup-title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .dressup-title-name {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      line-height: 1.2;
+    }
+    .dressup-title-row.locked .dressup-title-name { color: var(--ink-muted); }
+    .dressup-title-cond {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .dressup-equipped-pill {
+      background: var(--mint-green);
+      color: #FFFFFF;
+      border: 1.5px solid var(--mint-green-dark);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .dressup-locked-txt {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
     .wrong-chip-reading {
       display: block;
@@ -1457,8 +2412,51 @@
       z-index: 2;
       width: 96px;
       height: 96px;
-      object-fit: contain;
       animation: floatBob 1.1s ease-in-out infinite;
+    }
+    .neru-comment-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .neru-comment-tail {
+      width: 22px;
+      height: 11px;
+      margin-bottom: -2px;
+      display: block;
+      z-index: 3;
+    }
+    .neru-comment-box {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2.6px solid var(--ink-navy);
+      border-radius: 20px;
+      padding: 10px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .neru-comment-label {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--burst-orange-dark);
+    }
+    .neru-comment-main {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      line-height: 1.35;
+    }
+    .neru-comment-tip {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--coral-red-dark);
+      line-height: 1.35;
     }
     .result-card {
       position: relative;
@@ -1551,8 +2549,7 @@
       <div class="start-top-bar">
         <div class="best-pill">🏆 <span id="start-best-text">ベスト 0</span></div>
         <div class="top-right-actions">
-          <button id="start-voice-btn" class="voice-toggle-btn" aria-label="ネル先生のこえのオンオフ">こえ ON</button>
-          <button id="start-reading-btn" class="reading-toggle-btn" aria-label="九九のよみ表示のオンオフ">よみ ON</button>
+          <button id="start-settings-btn" class="round-icon-btn" aria-label="せっていをひらく">⚙</button>
           <button id="start-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
         </div>
       </div>
@@ -1562,8 +2559,41 @@
 
       <div class="start-mascots">
         <img id="start-mouse-left" class="mouse left pixel-art" src="./assets/mouse_base.png" alt="ねずみ" />
-        <img class="cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+        <button id="start-cat-btn" class="neru-cat-wrap cat" type="button" aria-label="ネル先生のきせかえをひらく">
+          <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+          <span id="start-cat-acc" class="neru-acc-slot"></span>
+        </button>
         <img id="start-mouse-right" class="mouse right pixel-art" src="./assets/mouse_base.png" alt="ねずみ" />
+      </div>
+      <button id="start-student-id-card" class="mini-student-id" type="button" aria-label="がくせいしょうをみる・へんしゅう">
+        <span class="sid-avatar">
+          <span class="neru-cat-wrap" style="width:40px;height:40px">
+            <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+            <span id="sid-mini-acc" class="neru-acc-slot"></span>
+          </span>
+        </span>
+        <span class="sid-meta">
+          <span class="sid-top-line">
+            <span class="sid-pill-label">がくせいしょう</span>
+            <span id="sid-mini-no" class="sid-no">No. 0001</span>
+          </span>
+          <span id="sid-mini-name" class="sid-name">なまえ</span>
+          <span class="sid-bottom-line">
+            <span id="start-title-badge" class="start-title-badge sid-mini-title">🏅 みならいネコ</span>
+          </span>
+        </span>
+        <span class="sid-edit-chip">✎ へんしゅう</span>
+      </button>
+      <div class="start-reward-row">
+        <button id="start-dressup-btn" class="arcade-btn start-dressup-btn" type="button">
+          <span class="lip"></span><span class="cap">✨ きせかえ</span>
+        </button>
+        <button id="start-heatmap-btn" class="arcade-btn start-heatmap-btn" type="button">
+          <span class="lip"></span><span class="cap">▦ きろく</span>
+        </button>
+        <button id="start-ranking-btn" class="arcade-btn start-ranking-btn" type="button">
+          <span class="lip"></span><span class="cap">🏆 ランキング</span>
+        </button>
       </div>
 
       <div class="deck-card">
@@ -1672,7 +2702,10 @@
             <div id="hero-wrap" class="hero-wrap">
               <div class="hero-shadow"></div>
               <div id="hero-aura" class="hero-aura"></div>
-              <img class="hero-cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+              <div class="neru-cat-wrap hero-cat">
+                <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+                <span id="battle-cat-acc" class="neru-acc-slot"></span>
+              </div>
             </div>
 
             <div id="enemies-layer"></div>
@@ -1743,7 +2776,21 @@
       <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
       <div id="result-banner" class="result-banner">クリア！</div>
       <div id="result-stars" class="result-stars"></div>
-      <img class="result-cat pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+      <div class="neru-cat-wrap result-cat">
+        <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+        <span id="result-cat-acc" class="neru-acc-slot"></span>
+      </div>
+      <div class="neru-comment-wrap" id="result-neru-comment">
+        <svg class="neru-comment-tail" viewBox="0 0 22 11" aria-hidden="true">
+          <path d="M0 11 L11 0 L22 11 Z" fill="#FFFFFF"></path>
+          <path d="M0 11 L11 1 L22 11" fill="none" stroke="#1E2B4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="neru-comment-box">
+          <div class="neru-comment-label">ネル先生のひとこと</div>
+          <div class="neru-comment-main" id="neru-comment-main">おつかれさまだにゃ🐾</div>
+          <div class="neru-comment-tip" id="neru-comment-tip" style="display:none"></div>
+        </div>
+      </div>
       <div class="result-card">
         <div class="result-hero-box">
           <div id="new-record-chip" class="new-record-chip">しんきろく！</div>
@@ -1776,6 +2823,222 @@
         </button>
       </div>
     </section>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-backdrop" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-modal">
+        <div class="settings-head">
+          <div class="settings-title-wrap">
+            <span class="settings-gear-badge" aria-hidden="true">⚙</span>
+            <span id="settings-title">せってい</span>
+          </div>
+          <button id="settings-close-x" class="settings-close-x" aria-label="とじる">×</button>
+        </div>
+
+        <div class="settings-card voice">
+          <div class="settings-row">
+            <span class="settings-label">🗣 ネル先生のこえ</span>
+            <button id="settings-voice-switch" class="settings-toggle-switch on coral" role="switch" aria-checked="true" aria-label="ネル先生のこえ"></button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-sub-label">こえの大きさ</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button id="settings-voice-preview" class="settings-preview-btn">▶ ためし聞き</button>
+              <span id="settings-voice-pct" class="settings-pct">100%</span>
+            </div>
+          </div>
+          <input id="settings-voice-slider" class="settings-slider coral" type="range" min="0" max="100" step="1" value="100" aria-label="こえの大きさ" />
+        </div>
+
+        <div class="settings-card bgm">
+          <div class="settings-row">
+            <span class="settings-label">🎵 おんがく（BGM）の大きさ</span>
+            <span id="settings-bgm-pct" class="settings-pct blue">30%</span>
+          </div>
+          <input id="settings-bgm-slider" class="settings-slider" type="range" min="0" max="100" step="1" value="30" aria-label="おんがくの大きさ" />
+        </div>
+
+        <div class="settings-card reading">
+          <div class="settings-row">
+            <span class="settings-label">あ 九九のよみ表示</span>
+            <button id="settings-reading-switch" class="settings-toggle-switch on mint" role="switch" aria-checked="true" aria-label="九九のよみ表示"></button>
+          </div>
+        </div>
+
+        <div class="settings-credit-box">
+          <span class="settings-credit-title">おんせいクレジット</span>
+          <span class="settings-credit-body">VOICEVOX:ずんだもん(ノーマル)</span>
+        </div>
+
+        <button class="arcade-btn settings-done-btn" id="settings-done-btn" style="--top-color:var(--hero-blue);--lip-color:var(--hero-blue-dark);--btn-text:#fff">
+          <span class="lip"></span><span class="cap">とじる</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- DRESS-UP & TITLES MODAL -->
+    <div id="dressup-backdrop" class="dressup-backdrop" role="dialog" aria-modal="true" aria-labelledby="dressup-title">
+      <div class="dressup-modal">
+        <div class="settings-head">
+          <div class="settings-title-wrap">
+            <span class="settings-gear-badge" style="background:#F3E8FF;border-color:#6F29BD;color:#6F29BD" aria-hidden="true">✨</span>
+            <span id="dressup-title">ネル先生のきせかえ</span>
+          </div>
+          <button id="dressup-close-x" class="settings-close-x" aria-label="とじる">×</button>
+        </div>
+
+        <div class="dressup-preview-box">
+          <div class="neru-cat-wrap dressup-preview-cat">
+            <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生プレビュー" />
+            <span id="dressup-preview-acc" class="neru-acc-slot"></span>
+          </div>
+          <span id="dressup-preview-title" class="start-title-badge">🏅 みならいネコ</span>
+        </div>
+
+        <div class="dressup-tabs">
+          <button id="dressup-tab-acc" class="arcade-btn dressup-tab-btn" type="button">
+            <span class="lip"></span>
+            <span class="cap"><span>アクセサリー</span><span id="dressup-acc-count" class="dressup-tab-count">1 / 7</span></span>
+          </button>
+          <button id="dressup-tab-title" class="arcade-btn dressup-tab-btn" type="button">
+            <span class="lip"></span>
+            <span class="cap"><span>しょうごう</span><span id="dressup-title-count" class="dressup-tab-count">1 / 6</span></span>
+          </button>
+        </div>
+
+        <div id="dressup-acc-grid" class="dressup-acc-grid"></div>
+        <div id="dressup-titles-list" class="dressup-titles-list" style="display:none"></div>
+
+        <button class="arcade-btn settings-done-btn" id="dressup-done-btn" style="--top-color:var(--hero-blue);--lip-color:var(--hero-blue-dark);--btn-text:#fff">
+          <span class="lip"></span><span class="cap">とじる</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 9x9 MASTERY HEATMAP MODAL -->
+    <div id="heatmap-backdrop" class="heatmap-backdrop" role="dialog" aria-modal="true" aria-labelledby="heatmap-title">
+      <div class="heatmap-modal">
+        <div class="settings-head">
+          <div class="settings-title-wrap">
+            <span class="settings-gear-badge" aria-hidden="true">▦</span>
+            <span id="heatmap-title">9×9マスのがんばり表</span>
+          </div>
+          <button id="heatmap-close-x" class="settings-close-x" aria-label="とじる">×</button>
+        </div>
+
+        <div class="heatmap-summary-row">
+          <div id="hm-sum-mastered" class="heatmap-summary-chip mastered">はなまる 0/81</div>
+          <div id="hm-sum-good" class="heatmap-summary-chip good">バッチリ 0</div>
+          <div id="hm-sum-weak" class="heatmap-summary-chip weak">にがて 0</div>
+        </div>
+
+        <div class="heatmap-grid-card">
+          <div id="heatmap-grid" class="heatmap-grid"></div>
+        </div>
+
+        <div class="heatmap-detail-card">
+          <div class="heatmap-detail-top">
+            <div>
+              <div id="hm-detail-eq" class="heatmap-detail-eq">2 × 3 ＝ 6</div>
+              <div id="hm-detail-reading" class="heatmap-detail-reading">にさんが ろく</div>
+            </div>
+            <span id="hm-detail-status" class="heatmap-status-pill hm-UNTRIED">まだ</span>
+          </div>
+          <div id="hm-detail-counts" class="heatmap-detail-counts">まだちょうせんしていないよ</div>
+          <button id="heatmap-practice-btn" class="arcade-btn heatmap-practice-btn" type="button" style="--top-color:var(--hero-blue);--lip-color:var(--hero-blue-dark);--btn-text:#fff">
+            <span class="lip"></span><span class="cap" id="heatmap-practice-label">▶ 2のだんをれんしゅう</span>
+          </button>
+        </div>
+
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-item"><span class="heatmap-legend-dot hm-UNTRIED"></span>まだ</span>
+          <span class="heatmap-legend-item"><span class="heatmap-legend-dot hm-NEEDS_WORK"></span>にがて</span>
+          <span class="heatmap-legend-item"><span class="heatmap-legend-dot hm-LEARNING"></span>れんしゅう中</span>
+          <span class="heatmap-legend-item"><span class="heatmap-legend-dot hm-GOOD"></span>バッチリ</span>
+          <span class="heatmap-legend-item"><span class="heatmap-legend-dot hm-MASTERED"></span>はなまる</span>
+        </div>
+
+        <button class="arcade-btn settings-done-btn" id="heatmap-done-btn" style="--top-color:var(--burst-gold);--lip-color:var(--burst-gold-dark);--btn-text:var(--ink-navy)">
+          <span class="lip"></span><span class="cap">とじる</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STUDENT ID MODAL (first launch & editable preview) -->
+    <div id="student-id-backdrop" class="student-id-backdrop" role="dialog" aria-modal="true" aria-labelledby="sid-dialog-title">
+      <div class="student-id-modal">
+        <div class="settings-head">
+          <div class="settings-title-wrap">
+            <span class="settings-gear-badge" aria-hidden="true">🪪</span>
+            <span id="sid-dialog-title">がくせいしょうを つくろう！</span>
+          </div>
+          <button id="sid-close-x" class="settings-close-x" aria-label="とじる">×</button>
+        </div>
+
+        <div class="sid-preview-card">
+          <div class="sid-preview-stripe">
+            <span>ネル先生の算数教室 がくせいしょう</span>
+            <span id="sid-preview-no">No. 0001</span>
+          </div>
+          <div class="sid-preview-body">
+            <div class="sid-preview-photo">
+              <span class="neru-cat-wrap" style="width:58px;height:58px">
+                <img class="pixel-art" src="./assets/neru_cat.png" alt="ネル先生" />
+                <span id="sid-preview-acc" class="neru-acc-slot"></span>
+              </span>
+            </div>
+            <div class="sid-preview-info">
+              <span class="sid-preview-label">なまえ</span>
+              <div id="sid-preview-name" class="sid-preview-name">きみのなまえ</div>
+              <span id="sid-preview-title" class="start-title-badge sid-mini-title" style="align-self:flex-start">🏅 みならいネコ</span>
+              <div class="sid-preview-stats">
+                <span id="sid-preview-stars" class="sid-stat-chip">★ 0/27</span>
+                <span id="sid-preview-stamps" class="sid-stat-chip mint">スタンプ 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sid-input-wrap">
+          <label for="sid-name-input" class="sid-input-label">なまえ（1〜10もじ・ニックネームOK）</label>
+          <input id="sid-name-input" class="sid-name-input" type="text" maxlength="10" placeholder="例：ねるのすけ" autocomplete="off" />
+          <div id="sid-name-error" class="sid-name-error" role="alert"></div>
+        </div>
+
+        <button class="arcade-btn settings-done-btn" id="sid-save-btn" type="button" style="--top-color:var(--mint-green);--lip-color:var(--mint-green-dark);--btn-text:#fff">
+          <span class="lip"></span><span class="cap" id="sid-save-label">がくせいしょうを つくる！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCORE RANKING MODAL -->
+    <div id="ranking-backdrop" class="ranking-backdrop" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <div class="ranking-modal">
+        <div class="settings-head">
+          <div class="settings-title-wrap">
+            <span class="settings-gear-badge" aria-hidden="true">🏆</span>
+            <span id="ranking-title">スコアランキング</span>
+          </div>
+          <button id="ranking-close-x" class="settings-close-x" aria-label="とじる">×</button>
+        </div>
+
+        <div class="ranking-tabs">
+          <button id="ranking-tab-score" class="arcade-btn ranking-tab-btn" type="button">
+            <span class="lip"></span><span class="cap">スコア</span>
+          </button>
+          <button id="ranking-tab-survival" class="arcade-btn ranking-tab-btn" type="button">
+            <span class="lip"></span><span class="cap">サバイバル</span>
+          </button>
+        </div>
+
+        <div id="ranking-list" class="ranking-list"></div>
+        <div class="ranking-local-note">※この端末の記録 トップ10</div>
+
+        <button class="arcade-btn settings-done-btn" id="ranking-done-btn" type="button" style="--top-color:var(--burst-gold);--lip-color:var(--burst-gold-dark);--btn-text:var(--ink-navy)">
+          <span class="lip"></span><span class="cap">とじる</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1904,20 +3167,85 @@
             isMuted: Boolean(parsed.isMuted),
             showKukuReading: parsed.showKukuReading !== false,
             voiceEnabled: parsed.voiceEnabled !== false,
+            bgmVolume: Number.isFinite(Number(parsed.bgmVolume)) ? clamp(Number(parsed.bgmVolume), 0, 1) : 0.30,
+            voiceVolume: Number.isFinite(Number(parsed.voiceVolume)) ? clamp(Number(parsed.voiceVolume), 0, 1) : 1.0,
             tableStars: sanitizeTableStars(parsed.tableStars),
             weakQuestions: sanitizeWeakMap(parsed.weakQuestions),
+            cellStats: sanitizeCellStats(parsed.cellStats),
             stampLastDate: typeof parsed.stampLastDate === "string" ? parsed.stampLastDate : "",
             stampStreak: Math.max(0, Math.floor(Number(parsed.stampStreak || 0))),
             stampTotal: Math.max(0, Math.floor(Number(parsed.stampTotal || 0))),
             stampHistory: sanitizeStampHistory(parsed.stampHistory),
+            equippedAccessory: typeof parsed.equippedAccessory === "string" ? parsed.equippedAccessory : "NONE",
+            equippedTitle: typeof parsed.equippedTitle === "string" ? parsed.equippedTitle : "BEGINNER",
+            playerName: typeof parsed.playerName === "string" ? parsed.playerName.trim().slice(0, 10) : "",
+            studentNumber: typeof parsed.studentNumber === "string" && /^\d{4}$/.test(parsed.studentNumber) ? parsed.studentNumber : "",
+            scoreRankings: sanitizeRankings(parsed.scoreRankings),
+            survivalRankings: sanitizeRankings(parsed.survivalRankings),
           };
         } catch {
           return {
             bestScore: 0, survivalBest: 0, isMuted: false, showKukuReading: true, voiceEnabled: true,
-            tableStars: {}, weakQuestions: {},
+            bgmVolume: 0.30, voiceVolume: 1.0,
+            tableStars: {}, weakQuestions: {}, cellStats: {},
             stampLastDate: "", stampStreak: 0, stampTotal: 0, stampHistory: [],
+            equippedAccessory: "NONE", equippedTitle: "BEGINNER",
+            playerName: "", studentNumber: "", scoreRankings: [], survivalRankings: [],
           };
         }
+      }
+      function sanitizeRankings(raw) {
+        if (!Array.isArray(raw)) return [];
+        const out = [];
+        for (const it of raw) {
+          if (!it || typeof it !== "object") continue;
+          const id = typeof it.id === "string" ? it.id : "";
+          const name = typeof it.name === "string" ? it.name.trim().slice(0, 10) : "";
+          if (!id || !name) continue;
+          out.push({
+            id,
+            name,
+            score: Math.max(0, Math.floor(Number(it.score || 0))),
+            correctCount: Math.max(0, Math.floor(Number(it.correctCount || 0))),
+            maxCombo: Math.max(0, Math.floor(Number(it.maxCombo || 0))),
+            stars: Math.min(3, Math.max(1, Math.floor(Number(it.stars || 1)))),
+            tableLabel: typeof it.tableLabel === "string" ? it.tableLabel : "",
+            dateLabel: typeof it.dateLabel === "string" ? it.dateLabel : "",
+            titleLabel: typeof it.titleLabel === "string" ? it.titleLabel : "",
+            timestampMs: Math.max(0, Math.floor(Number(it.timestampMs || 0))),
+          });
+        }
+        return out.slice(0, 10);
+      }
+      function sanitizeCellStats(raw) {
+        const out = {};
+        if (!raw || typeof raw !== "object") return out;
+        for (const [k, v] of Object.entries(raw)) {
+          if (!/^[1-9]x[1-9]$/.test(k) || !v || typeof v !== "object") continue;
+          const c = Math.max(0, Math.floor(Number(v.c || 0)));
+          const w = Math.max(0, Math.floor(Number(v.w || 0)));
+          if (c + w > 0) out[k] = { c, w };
+        }
+        return out;
+      }
+      const CELL_MASTERY_LABELS = {
+        UNTRIED: "まだ",
+        NEEDS_WORK: "にがて",
+        LEARNING: "れんしゅう中",
+        GOOD: "バッチリ",
+        MASTERED: "はなまる",
+      };
+      function cellMasteryOf(key) {
+        if ((state.weakQuestions[key] || 0) > 0) return "NEEDS_WORK";
+        const st = state.cellStats[key];
+        const c = st ? st.c : 0;
+        const w = st ? st.w : 0;
+        if (c === 0 && w === 0) return "UNTRIED";
+        const acc = c / (c + w);
+        if (w > 0 && acc < 0.6) return "NEEDS_WORK";
+        if (c >= 5 && acc >= 0.9) return "MASTERED";
+        if (c >= 3 && acc >= 0.8) return "GOOD";
+        return "LEARNING";
       }
       function savePrefs() {
         try {
@@ -1927,14 +3255,74 @@
             isMuted: state.isMuted,
             showKukuReading: state.showKukuReading,
             voiceEnabled: state.voiceEnabled,
+            bgmVolume: state.bgmVolume,
+            voiceVolume: state.voiceVolume,
             tableStars: state.tableStars,
             weakQuestions: state.weakQuestions,
+            cellStats: state.cellStats,
             stampLastDate: state.stampLastDate,
             stampStreak: state.stampStreak,
             stampTotal: state.stampTotal,
             stampHistory: state.stampHistory,
+            equippedAccessory: state.equippedAccessory,
+            equippedTitle: state.equippedTitle,
+            playerName: state.playerName,
+            studentNumber: state.studentNumber,
+            scoreRankings: state.scoreRankings,
+            survivalRankings: state.survivalRankings,
           }));
         } catch {}
+      }
+
+      // --- Dress-up Accessories & Titles (matches NeruRewards.kt 1:1) ---
+      const NERU_ACCESSORIES = [
+        { id: "NONE", label: "なし", cond: "いつものネル先生", check: () => true },
+        { id: "RIBBON", label: "ぴんくリボン", cond: "スタンプ 1こ", check: m => m.stampTotal >= 1 },
+        { id: "GLASSES", label: "せんせいメガネ", cond: "段の★ 3こ", check: m => m.totalStars >= 3 },
+        { id: "SPROUT", label: "わかばマーク", cond: "れんぞく 2日", check: m => m.stampStreak >= 2 },
+        { id: "STAR_SHADES", label: "スターサングラス", cond: "スコア1500 / サバイバル10もん", check: m => m.bestScore >= 1500 || m.survivalBest >= 10 },
+        { id: "CROWN", label: "おうかん", cond: "段の★ 12こ", check: m => m.totalStars >= 12 },
+        { id: "MASTER_HAT", label: "まほうのぼうし", cond: "ぜんぶの段 ★3マスター", check: m => m.totalStars >= 27 },
+      ];
+      const NERU_TITLES = [
+        { id: "BEGINNER", label: "みならいネコ", cond: "はじめからつかえるよ", bg: "#E0F2FE", border: "#0284C7", check: () => true },
+        { id: "DAILY", label: "コツコツ名人", cond: "スタンプ 3こ", bg: "#FFE4E6", border: "#E11D48", check: m => m.stampTotal >= 3 },
+        { id: "STAR_HUNTER", label: "ほしあつめ", cond: "段の★ 9こ", bg: "#FEF3C7", border: "#D97706", check: m => m.totalStars >= 9 },
+        { id: "COMBO", label: "スピードにゃんこ", cond: "スコア2000 / サバイバル12もん", bg: "#DCFCE7", border: "#059669", check: m => m.bestScore >= 2000 || m.survivalBest >= 12 },
+        { id: "STREAK", label: "まいにちマスター", cond: "れんぞく 5日", bg: "#F3E8FF", border: "#7C3AED", check: m => m.stampStreak >= 5 },
+        { id: "KING", label: "くくマスター", cond: "ぜんぶの段 ★3マスター", bg: "#FEF08A", border: "#B45309", check: m => m.totalStars >= 27 },
+      ];
+      function starPathPoints(cx, cy, outerR, innerR) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + i * (Math.PI / 5);
+          const r = i % 2 === 0 ? outerR : innerR;
+          pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+        }
+        return pts.join(" ");
+      }
+      function neruAccessorySvg(id) {
+        switch (id) {
+          case "RIBBON":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(18 69 20)" stroke="#1F2937" stroke-width="2.3" stroke-linejoin="round"><path d="M68 22 L62 31 L67 28 L69 22 Z" fill="#DB2777"/><path d="M70 22 L76 31 L71 28 L69 22 Z" fill="#DB2777"/><path d="M69 20 C58 8 53 25 69 20 Z" fill="#FF69B4"/><path d="M69 20 C80 8 85 25 69 20 Z" fill="#FF69B4"/><circle cx="61.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="76.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="69" cy="20" r="4.6" fill="#DB2777"/></g></svg>`;
+          case "GLASSES":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="rgba(255,255,255,0.22)"><circle cx="33" cy="49" r="11.5"/><circle cx="67" cy="49" r="11.5"/></g><g fill="none" stroke-linecap="round"><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#1F2937" stroke-width="3.8"/><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#FFD54F" stroke-width="2"/><line x1="16" y1="44" x2="22" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><line x1="84" y1="44" x2="78" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><circle cx="33" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="33" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><circle cx="67" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="67" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><line x1="26.5" y1="44" x2="30" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/><line x1="60.5" y1="44" x2="64" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/></g></svg>`;
+          case "SPROUT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M50 21 Q48 13 50 9" stroke="#1F2937" stroke-width="4.8"/><path d="M50 21 Q48 13 50 9" stroke="#059669" stroke-width="2.6"/></g><g fill="#34D399" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"><path d="M50 12 C41 2 31 9 39 15 C43 18 48 15 50 12 Z"/><path d="M50 12 C59 2 69 9 61 15 C57 18 52 15 50 12 Z"/></g><g stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"><line x1="42" y1="9.5" x2="46" y2="11.5"/><line x1="58" y1="9.5" x2="54" y2="11.5"/></g></svg>`;
+          case "STAR_SHADES": {
+            const lo = starPathPoints(33, 49, 16.5, 8.8);
+            const li = starPathPoints(33, 49, 11.9, 6.3);
+            const ro = starPathPoints(67, 49, 16.5, 8.8);
+            const ri = starPathPoints(67, 49, 11.9, 6.3);
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="42" y1="47" x2="58" y2="47" stroke="#1F2937" stroke-width="4.2" stroke-linecap="round"/><line x1="42" y1="47" x2="58" y2="47" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/><polygon points="${lo}" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><polygon points="${li}" fill="#1E293B"/><polygon points="${ro}" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><polygon points="${ri}" fill="#1E293B"/><line x1="27.4" y1="46.7" x2="31.7" y2="43.4" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><line x1="61.4" y1="46.7" x2="65.7" y2="43.4" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/></svg>`;
+          }
+          case "CROWN":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M33 22 L31 8 L42 14 L50 3 L58 14 L69 8 L67 22 Z" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><rect x="33" y="17.5" width="34" height="5.2" rx="2" fill="#D97706" stroke="#1F2937" stroke-width="2.2"/><circle cx="31" cy="7.5" r="2.4" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="50" cy="3" r="2.7" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="69" cy="7.5" r="2.4" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="50" cy="20" r="2.5" fill="#EF4444"/><circle cx="40" cy="20" r="1.9" fill="#38BDF8"/><circle cx="60" cy="20" r="1.9" fill="#38BDF8"/></svg>`;
+          case "MASTER_HAT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M31 20 Q38 5 57 2 Q58 10 69 20 Z" fill="#7C3AED" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><rect x="31.5" y="15.5" width="37" height="4.8" rx="2" fill="#FFD54F" stroke="#1F2937" stroke-width="2"/><ellipse cx="50" cy="21" rx="30" ry="4.5" fill="#4C1D95" stroke="#1F2937" stroke-width="2.6"/><circle cx="45" cy="11.5" r="2.1" fill="#FFD54F"/><circle cx="54" cy="9.5" r="1.5" fill="#FFD54F"/><circle cx="57" cy="3.5" r="1.3" fill="rgba(255,255,255,0.85)"/></svg>`;
+          default:
+            return "";
+        }
       }
 
       // --- Sprite Recoloring (matches MouseSpriteFactory.kt) ---
@@ -2035,11 +3423,18 @@
       // --- Audio (Web Audio SFX + Cat Meow + Looping BGM) ---
       let audioCtx = null;
       let catBuffer = null;
+      const MAX_BGM_GAIN = 0.50;
       const bgmBattle = new Audio("./assets/bgm_battle.mp3");
       const bgmPractice = new Audio("./assets/bgm_practice.mp3");
-      bgmBattle.loop = true; bgmBattle.volume = 0.15; bgmBattle.preload = "auto";
-      bgmPractice.loop = true; bgmPractice.volume = 0.15; bgmPractice.preload = "auto";
+      bgmBattle.loop = true; bgmBattle.volume = 0.30 * MAX_BGM_GAIN; bgmBattle.preload = "auto";
+      bgmPractice.loop = true; bgmPractice.volume = 0.30 * MAX_BGM_GAIN; bgmPractice.preload = "auto";
       let activeBgm = null;
+
+      function applyBgmVolume() {
+        const gain = clamp(state.bgmVolume, 0, 1) * MAX_BGM_GAIN;
+        bgmBattle.volume = gain;
+        bgmPractice.volume = gain;
+      }
 
       // --- Neru-sensei Voice Clips (all 81 questions + 36 answers bundled) ---
       const AVAILABLE_Q_VOICES = new Set();
@@ -2097,11 +3492,12 @@
       function playVoiceKey(key) {
         if (state.isMuted || !state.voiceEnabled) return false;
         stopVoice();
+        const vol = clamp(state.voiceVolume, 0, 1);
         if (audioCtx && voiceBuffers.has(key)) {
           const src = audioCtx.createBufferSource();
           src.buffer = voiceBuffers.get(key);
           const gain = audioCtx.createGain();
-          gain.gain.value = 1.0;
+          gain.gain.value = vol;
           src.connect(gain); gain.connect(audioCtx.destination);
           activeVoiceSrc = src;
           src.onended = () => { if (activeVoiceSrc === src) activeVoiceSrc = null; };
@@ -2111,7 +3507,7 @@
         if (AVAILABLE_Q_VOICES.has(key) || AVAILABLE_ANS_VOICES.has(key)) {
           if (audioCtx) loadVoiceBuffer(key);
           const el = new Audio(`./assets/voice/${key}.mp3`);
-          el.volume = 1.0;
+          el.volume = vol;
           activeVoiceEl = el;
           el.onended = () => { if (activeVoiceEl === el) activeVoiceEl = null; };
           el.play().catch(() => {});
@@ -2299,12 +3695,23 @@
         isMuted: prefs.isMuted,
         showKukuReading: prefs.showKukuReading,
         voiceEnabled: prefs.voiceEnabled,
+        bgmVolume: prefs.bgmVolume,
+        voiceVolume: prefs.voiceVolume,
         tableStars: prefs.tableStars,
         weakQuestions: prefs.weakQuestions,
+        cellStats: prefs.cellStats,
         stampLastDate: prefs.stampLastDate,
         stampStreak: prefs.stampStreak,
         stampTotal: prefs.stampTotal,
         stampHistory: prefs.stampHistory,
+        equippedAccessory: prefs.equippedAccessory,
+        equippedTitle: prefs.equippedTitle,
+        playerName: prefs.playerName,
+        studentNumber: prefs.studentNumber || String(Math.floor(1 + Math.random() * 9999)).padStart(4, "0"),
+        scoreRankings: prefs.scoreRankings,
+        survivalRankings: prefs.survivalRankings,
+        latestRankingId: null,
+        roundStartUnlockedCount: 0,
         weakQueue: [],
         weakTotalCount: 0,
         sessionWrongMap: new Map(),
@@ -2414,14 +3821,10 @@
         bestEl.textContent = state.mode === "SURVIVAL" ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
         document.getElementById("start-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
         document.getElementById("start-mute-btn").classList.toggle("muted", state.isMuted);
-        const vBtn = document.getElementById("start-voice-btn");
-        vBtn.textContent = state.voiceEnabled ? "こえ ON" : "こえ OFF";
-        vBtn.classList.toggle("off", !state.voiceEnabled);
-        const rBtn = document.getElementById("start-reading-btn");
-        rBtn.textContent = state.showKukuReading ? "よみ ON" : "よみ OFF";
-        rBtn.classList.toggle("off", !state.showKukuReading);
         document.getElementById("battle-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
         document.getElementById("battle-mute-btn").classList.toggle("muted", state.isMuted);
+        syncSettingsUi();
+        syncNeruAppearance();
 
         const modeStyles = {
           ALL_TABLES: ["#FF7A1A", "#D45200"],
@@ -2918,6 +4321,8 @@
         state.sessionWrongMap = new Map();
         state.retriedCurrent = false;
         state.sessionWeakCleared = 0;
+        state.roundStartUnlockedCount = countUnlockedRewards();
+        syncNeruAppearance();
         state.battleStartMs = now;
         state.lastTickMs = now;
         state.practiceIndex = 0;
@@ -3077,6 +4482,9 @@
           }
           savePrefs();
         }
+        const prevCellC = state.cellStats[qKey] || { c: 0, w: 0 };
+        state.cellStats[qKey] = { c: prevCellC.c + 1, w: prevCellC.w };
+        savePrefs();
         state.retriedCurrent = false;
 
         const hitIds = new Set();
@@ -3180,6 +4588,8 @@
         }
         if (!state.retriedCurrent) {
           state.weakQuestions[qKey] = Math.min(WEAK_MAX_COUNT, (state.weakQuestions[qKey] || 0) + 1);
+          const prevCellW = state.cellStats[qKey] || { c: 0, w: 0 };
+          state.cellStats[qKey] = { c: prevCellW.c, w: prevCellW.w + 1 };
           savePrefs();
         }
         state.retriedCurrent = true;
@@ -3323,7 +4733,52 @@
         state.stampTotal = nextStampTotal;
         state.stampHistory = Array.from(historySet).sort().slice(-21);
 
+        const newRewardsCount = Math.max(0, countUnlockedRewards() - state.roundStartUnlockedCount);
+        // Record Top 10 device-local ranking (exclude practice & weak practice)
+        let rankingPosition = null;
+        let nextLatestId = null;
+        if (!isPracticeLikeMode && (isSurvival ? state.correctCount > 0 : state.score > 0)) {
+          const nowDate = new Date();
+          const entryId = `r_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+          const displayName = (state.playerName || "").trim() || "なまえ";
+          const tableLabel = isSurvival
+            ? "サバイバル"
+            : state.mode === "ALL_TABLES"
+              ? "ぜんぶ"
+              : `${Array.from(state.selectedTables).sort((a, b) => a - b).join(",")}のだん`;
+          const dateLabel = `${nowDate.getMonth() + 1}/${nowDate.getDate()}`;
+          const titleLabel = getEquippedTitleObj().label;
+          const entry = {
+            id: entryId,
+            name: displayName,
+            score: state.score,
+            correctCount: state.correctCount,
+            maxCombo: state.maxCombo,
+            stars,
+            tableLabel,
+            dateLabel,
+            titleLabel,
+            timestampMs: Date.now(),
+          };
+          if (isSurvival) {
+            const merged = [...state.survivalRankings, entry]
+              .sort((a, b) => b.correctCount - a.correctCount || b.score - a.score || b.timestampMs - a.timestampMs)
+              .slice(0, 10);
+            const idx = merged.findIndex(r => r.id === entryId);
+            if (idx >= 0) { rankingPosition = idx + 1; nextLatestId = entryId; }
+            state.survivalRankings = merged;
+          } else {
+            const merged = [...state.scoreRankings, entry]
+              .sort((a, b) => b.score - a.score || b.correctCount - a.correctCount || b.timestampMs - a.timestampMs)
+              .slice(0, 10);
+            const idx = merged.findIndex(r => r.id === entryId);
+            if (idx >= 0) { rankingPosition = idx + 1; nextLatestId = entryId; }
+            state.scoreRankings = merged;
+          }
+        }
+        state.latestRankingId = nextLatestId;
         savePrefs();
+        syncNeruAppearance();
 
         const banner = document.getElementById("result-banner");
         banner.className = `result-banner ${isWeak ? "purple" : isCleared ? "" : isSurvival ? "red" : "orange"}`;
@@ -3339,6 +4794,18 @@
 
         const badgesRow = document.getElementById("result-badges-row");
         badgesRow.innerHTML = "";
+        if (rankingPosition !== null) {
+          const b = document.createElement("span");
+          b.className = "result-mini-badge gold";
+          b.textContent = `🏆 ランキング ${rankingPosition}い！`;
+          badgesRow.appendChild(b);
+        }
+        if (newRewardsCount > 0) {
+          const b = document.createElement("span");
+          b.className = "result-mini-badge purple";
+          b.textContent = `ごほうび GET！ (+${newRewardsCount})`;
+          badgesRow.appendChild(b);
+        }
         if (earnedDailyStamp) {
           const b = document.createElement("span");
           b.className = "result-mini-badge coral";
@@ -3358,6 +4825,52 @@
           badgesRow.appendChild(b);
         }
         badgesRow.classList.toggle("show", badgesRow.children.length > 0);
+
+        const wrongList = Array.from(state.sessionWrongMap.values());
+        let neruMain;
+        if (isSurvival && isNewRecord) {
+          neruMain = "しんきろく たっせい！とってもすごいスピードにゃ🐾";
+        } else if (newRewardsCount > 0) {
+          neruMain = "ごほうびゲットだにゃ！きせかえも見てみるにゃ🐾";
+        } else if (earnedTableStar && updatedStars >= 3 && targetTable !== null) {
+          neruMain = `${targetTable}のだん マスターおめでとうだにゃ！つぎの段もバッチリにゃ🐾`;
+        } else if (isWeak && state.sessionWeakCleared > 0) {
+          neruMain = `にがてを ${state.sessionWeakCleared}もん こくふく！よくがんばったにゃ🐾`;
+        } else if (isWeak) {
+          neruMain = "にがてに むきあって えらいにゃ！またちょっとずつ やるにゃ🐾";
+        } else if (isPractice && wrongList.length === 0) {
+          neruMain = `${state.practiceTable}のだん ノーミス！かんぺきだにゃ🐾`;
+        } else if (isPractice) {
+          neruMain = `${state.practiceTable}のだん さいごまでえらいにゃ！すぐおぼえるにゃ🐾`;
+        } else if (isSurvival && state.correctCount >= 25) {
+          neruMain = `${state.correctCount}もん とっぱ！もうくくマスターきゅうだにゃ🐾`;
+        } else if (isSurvival && state.correctCount >= 12) {
+          neruMain = `${state.correctCount}もん せいかい！おやつパワーもバッチリだったにゃ🐾`;
+        } else if (isSurvival) {
+          neruMain = "いいちょうしだにゃ！つぎはもっとたくさん いけるにゃ🐾";
+        } else if (stars >= 3 && wrongList.length === 0) {
+          neruMain = "ぜんもんせいかい＆ほし3つ！てんさいだにゃ🐾";
+        } else if (stars >= 3) {
+          neruMain = "ほし3つおめでとう！とってもはやかったにゃ🐾";
+        } else if (stars === 2 && isCleared) {
+          neruMain = "クリアおめでとう！そのちょうしで ほし3つねらうにゃ🐾";
+        } else if (stars === 2) {
+          neruMain = "たくさんせいかいできたにゃ！あとすこしでクリアだにゃ🐾";
+        } else if (state.correctCount === 0) {
+          neruMain = "だいじょうぶだにゃ！まずはれんしゅうモードから やるにゃ🐾";
+        } else {
+          neruMain = "おつかれさまだにゃ！もういっかい あそべばもっとできるようになるにゃ🐾";
+        }
+        document.getElementById("neru-comment-main").textContent = neruMain;
+        const tipEl = document.getElementById("neru-comment-tip");
+        if (wrongList.length > 0) {
+          const fw = wrongList[0];
+          tipEl.textContent = `「${fw.left}×${fw.right}＝${fw.answer}」をおぼえておくといいにゃ！`;
+          tipEl.style.display = "block";
+        } else {
+          tipEl.textContent = "";
+          tipEl.style.display = "none";
+        }
 
         document.getElementById("stat1-lbl").textContent = isSurvival ? "スコア" : "せいかい";
         document.getElementById("stat1-val").textContent = isSurvival ? String(state.score) : `${state.correctCount}もん`;
@@ -3441,21 +4954,306 @@
         if (!state.isMuted) sfx.tap();
         renderStart();
       }
-      document.getElementById("start-voice-btn").onclick = () => {
+      function syncSettingsUi() {
+        const vSw = document.getElementById("settings-voice-switch");
+        vSw.classList.toggle("on", state.voiceEnabled);
+        vSw.setAttribute("aria-checked", String(state.voiceEnabled));
+        const rSw = document.getElementById("settings-reading-switch");
+        rSw.classList.toggle("on", state.showKukuReading);
+        rSw.setAttribute("aria-checked", String(state.showKukuReading));
+        const vPct = Math.round(state.voiceVolume * 100);
+        const bPct = Math.round(state.bgmVolume * 100);
+        document.getElementById("settings-voice-pct").textContent = `${vPct}%`;
+        document.getElementById("settings-bgm-pct").textContent = `${bPct}%`;
+        const vSl = document.getElementById("settings-voice-slider");
+        vSl.value = String(vPct);
+        vSl.disabled = !state.voiceEnabled;
+        document.getElementById("settings-bgm-slider").value = String(bPct);
+        document.getElementById("settings-voice-preview").disabled = !state.voiceEnabled || state.isMuted;
+      }
+      function openSettings() {
+        unlockAudio();
+        sfx.tap();
+        syncSettingsUi();
+        document.getElementById("settings-backdrop").classList.add("open");
+      }
+      function closeSettings() {
+        sfx.tap();
+        document.getElementById("settings-backdrop").classList.remove("open");
+      }
+      function previewVoice() {
+        unlockAudio();
+        if (state.isMuted || !state.voiceEnabled) return;
+        playVoiceKey("q_3x6");
+        voiceTimer = setTimeout(() => {
+          voiceTimer = null;
+          if (!state.isMuted && state.voiceEnabled) playVoiceKey("ans_18");
+        }, 850);
+      }
+
+      document.getElementById("start-settings-btn").onclick = openSettings;
+      document.getElementById("settings-close-x").onclick = closeSettings;
+      document.getElementById("settings-done-btn").onclick = closeSettings;
+      document.getElementById("settings-backdrop").addEventListener("click", e => {
+        if (e.target.id === "settings-backdrop") closeSettings();
+      });
+      document.getElementById("settings-voice-switch").onclick = () => {
         unlockAudio();
         state.voiceEnabled = !state.voiceEnabled;
         if (!state.voiceEnabled) stopVoice();
         savePrefs();
         sfx.tap();
-        renderStart();
+        syncSettingsUi();
       };
-      document.getElementById("start-reading-btn").onclick = () => {
+      document.getElementById("settings-reading-switch").onclick = () => {
         unlockAudio();
         state.showKukuReading = !state.showKukuReading;
         savePrefs();
         sfx.tap();
-        renderStart();
+        syncSettingsUi();
       };
+      document.getElementById("settings-voice-slider").addEventListener("input", e => {
+        state.voiceVolume = clamp(Number(e.target.value) / 100, 0, 1);
+        savePrefs();
+        syncSettingsUi();
+      });
+      document.getElementById("settings-bgm-slider").addEventListener("input", e => {
+        state.bgmVolume = clamp(Number(e.target.value) / 100, 0, 1);
+        applyBgmVolume();
+        savePrefs();
+        syncSettingsUi();
+      });
+      document.getElementById("settings-voice-preview").onclick = previewVoice;
+
+      // --- Dress-up & Titles Helpers + Events ---
+      let dressUpTab = "ACC";
+      function rewardMetrics() {
+        return {
+          stampTotal: state.stampTotal,
+          stampStreak: state.stampStreak,
+          totalStars: getTotalStars(),
+          bestScore: state.bestScore,
+          survivalBest: state.survivalBest,
+        };
+      }
+      function countUnlockedRewards() {
+        const m = rewardMetrics();
+        return NERU_ACCESSORIES.filter(a => a.check(m)).length + NERU_TITLES.filter(t => t.check(m)).length;
+      }
+      function getEquippedAccessoryObj() {
+        const m = rewardMetrics();
+        const found = NERU_ACCESSORIES.find(a => a.id === state.equippedAccessory);
+        return found && found.check(m) ? found : NERU_ACCESSORIES[0];
+      }
+      function getEquippedTitleObj() {
+        const m = rewardMetrics();
+        const found = NERU_TITLES.find(t => t.id === state.equippedTitle);
+        return found && found.check(m) ? found : NERU_TITLES[0];
+      }
+      function syncNeruAppearance() {
+        const acc = getEquippedAccessoryObj();
+        const title = getEquippedTitleObj();
+        state.equippedAccessory = acc.id;
+        state.equippedTitle = title.id;
+        const svg = neruAccessorySvg(acc.id);
+        ["start-cat-acc", "battle-cat-acc", "result-cat-acc", "dressup-preview-acc", "sid-mini-acc", "sid-preview-acc"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = svg;
+        });
+        ["start-title-badge", "dressup-preview-title", "sid-preview-title"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = `🏅 ${title.label}`;
+            el.style.background = title.bg;
+            el.style.borderColor = title.border;
+          }
+        });
+        const miniNo = document.getElementById("sid-mini-no");
+        if (miniNo) miniNo.textContent = `No. ${state.studentNumber}`;
+        const miniName = document.getElementById("sid-mini-name");
+        if (miniName) miniName.textContent = state.playerName || "なまえをいれてね";
+        const prevNo = document.getElementById("sid-preview-no");
+        if (prevNo) prevNo.textContent = `No. ${state.studentNumber}`;
+        const prevStars = document.getElementById("sid-preview-stars");
+        if (prevStars) prevStars.textContent = `★ ${getTotalStars()}/27`;
+        const prevStamps = document.getElementById("sid-preview-stamps");
+        if (prevStamps) prevStamps.textContent = `スタンプ ${state.stampTotal}`;
+      }
+      function renderDressUpModal() {
+        const m = rewardMetrics();
+        syncNeruAppearance();
+        const accUnlocked = NERU_ACCESSORIES.filter(a => a.check(m)).length;
+        const titleUnlocked = NERU_TITLES.filter(t => t.check(m)).length;
+        document.getElementById("dressup-acc-count").textContent = `${accUnlocked} / ${NERU_ACCESSORIES.length}`;
+        document.getElementById("dressup-title-count").textContent = `${titleUnlocked} / ${NERU_TITLES.length}`;
+
+        const tabAcc = document.getElementById("dressup-tab-acc");
+        const tabTitle = document.getElementById("dressup-tab-title");
+        tabAcc.style.setProperty("--top-color", dressUpTab === "ACC" ? "#9C4DF4" : "var(--gauge-track)");
+        tabAcc.style.setProperty("--lip-color", dressUpTab === "ACC" ? "#6F29BD" : "var(--card-border)");
+        tabAcc.style.setProperty("--btn-text", dressUpTab === "ACC" ? "#FFFFFF" : "var(--ink-navy)");
+        tabTitle.style.setProperty("--top-color", dressUpTab === "TITLE" ? "var(--hero-blue)" : "var(--gauge-track)");
+        tabTitle.style.setProperty("--lip-color", dressUpTab === "TITLE" ? "var(--hero-blue-dark)" : "var(--card-border)");
+        tabTitle.style.setProperty("--btn-text", dressUpTab === "TITLE" ? "#FFFFFF" : "var(--ink-navy)");
+
+        const accGrid = document.getElementById("dressup-acc-grid");
+        const titlesList = document.getElementById("dressup-titles-list");
+        accGrid.style.display = dressUpTab === "ACC" ? "grid" : "none";
+        titlesList.style.display = dressUpTab === "TITLE" ? "flex" : "none";
+
+        accGrid.innerHTML = "";
+        NERU_ACCESSORIES.forEach(acc => {
+          const unlocked = acc.check(m);
+          const equipped = state.equippedAccessory === acc.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `dressup-acc-card${equipped ? " equipped" : unlocked ? "" : " locked"}`;
+          btn.disabled = !unlocked;
+          btn.innerHTML = `<span class="dressup-acc-thumb"><span class="neru-cat-wrap" style="width:50px;height:50px"><img class="pixel-art" src="./assets/neru_cat.png" alt="${acc.label}" /><span class="neru-acc-slot">${neruAccessorySvg(acc.id)}</span></span>${unlocked ? "" : `<span class="dressup-lock-dot" aria-hidden="true">🔒</span>`}</span><span class="dressup-acc-name">${acc.label}</span><span class="dressup-acc-sub">${equipped ? "✓ そうび中" : acc.cond}</span>`;
+          if (unlocked) {
+            btn.onclick = () => {
+              unlockAudio(); sfx.tap();
+              state.equippedAccessory = acc.id;
+              savePrefs();
+              renderDressUpModal();
+            };
+          }
+          accGrid.appendChild(btn);
+        });
+
+        titlesList.innerHTML = "";
+        NERU_TITLES.forEach(title => {
+          const unlocked = title.check(m);
+          const equipped = state.equippedTitle === title.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `dressup-title-row${equipped ? " equipped" : unlocked ? "" : " locked"}`;
+          btn.disabled = !unlocked;
+          btn.innerHTML = `<span class="dressup-title-left"><span class="dressup-title-icon" style="background:${unlocked ? title.bg : "var(--gauge-track)"};border-color:${unlocked ? title.border : "var(--card-border)"}">${unlocked ? "🏅" : "🔒"}</span><span><span class="dressup-title-name" style="display:block">${title.label}</span><span class="dressup-title-cond" style="display:block">${title.cond}</span></span></span>${equipped ? `<span class="dressup-equipped-pill">そうび中</span>` : unlocked ? "" : `<span class="dressup-locked-txt">まだ</span>`}`;
+          if (unlocked) {
+            btn.onclick = () => {
+              unlockAudio(); sfx.tap();
+              state.equippedTitle = title.id;
+              savePrefs();
+              renderDressUpModal();
+            };
+          }
+          titlesList.appendChild(btn);
+        });
+      }
+      function openDressUp() {
+        unlockAudio(); sfx.tap();
+        renderDressUpModal();
+        document.getElementById("dressup-backdrop").classList.add("open");
+      }
+      function closeDressUp() {
+        sfx.tap();
+        document.getElementById("dressup-backdrop").classList.remove("open");
+      }
+      document.getElementById("start-dressup-btn").onclick = openDressUp;
+      document.getElementById("start-cat-btn").onclick = openDressUp;
+      document.getElementById("dressup-close-x").onclick = closeDressUp;
+      document.getElementById("dressup-done-btn").onclick = closeDressUp;
+      document.getElementById("dressup-backdrop").addEventListener("click", e => {
+        if (e.target.id === "dressup-backdrop") closeDressUp();
+      });
+      document.getElementById("dressup-tab-acc").onclick = () => {
+        sfx.tap(); dressUpTab = "ACC"; renderDressUpModal();
+      };
+      document.getElementById("dressup-tab-title").onclick = () => {
+        sfx.tap(); dressUpTab = "TITLE"; renderDressUpModal();
+      };
+
+      // --- 9x9 Mastery Heatmap Helpers + Events ---
+      let hmRow = 2;
+      let hmCol = 3;
+      function renderHeatmapModal() {
+        let mastered = 0, good = 0, weak = 0;
+        const gridEl = document.getElementById("heatmap-grid");
+        gridEl.innerHTML = "";
+        const corner = document.createElement("div");
+        corner.className = "heatmap-hdr corner";
+        corner.textContent = "×";
+        gridEl.appendChild(corner);
+        for (let c = 1; c <= 9; c++) {
+          const h = document.createElement("div");
+          h.className = `heatmap-hdr${c === hmCol ? " active" : ""}`;
+          h.textContent = String(c);
+          gridEl.appendChild(h);
+        }
+        for (let r = 1; r <= 9; r++) {
+          const rh = document.createElement("div");
+          rh.className = `heatmap-hdr${r === hmRow ? " active" : ""}`;
+          rh.textContent = String(r);
+          gridEl.appendChild(rh);
+          for (let c = 1; c <= 9; c++) {
+            const key = `${r}x${c}`;
+            const m = cellMasteryOf(key);
+            if (m === "MASTERED") mastered++;
+            else if (m === "GOOD") good++;
+            else if (m === "NEEDS_WORK") weak++;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `heatmap-cell hm-${m}${r === hmRow && c === hmCol ? " selected" : ""}`;
+            btn.textContent = String(r * c);
+            btn.setAttribute("aria-label", `${r}かける${c}は${r * c} ${CELL_MASTERY_LABELS[m]}`);
+            btn.onclick = () => {
+              sfx.tap();
+              hmRow = r;
+              hmCol = c;
+              renderHeatmapModal();
+            };
+            gridEl.appendChild(btn);
+          }
+        }
+        document.getElementById("hm-sum-mastered").textContent = `はなまる ${mastered}/81`;
+        document.getElementById("hm-sum-good").textContent = `バッチリ ${good}`;
+        document.getElementById("hm-sum-weak").textContent = `にがて ${weak}`;
+
+        const selKey = `${hmRow}x${hmCol}`;
+        const selM = cellMasteryOf(selKey);
+        const selSt = state.cellStats[selKey];
+        document.getElementById("hm-detail-eq").textContent = `${hmRow} × ${hmCol} ＝ ${hmRow * hmCol}`;
+        const rdEl = document.getElementById("hm-detail-reading");
+        const rd = state.showKukuReading ? getKukuReading(hmRow, hmCol) : null;
+        rdEl.textContent = rd ? rd.full : "";
+        rdEl.style.display = rd ? "block" : "none";
+        const stEl = document.getElementById("hm-detail-status");
+        stEl.className = `heatmap-status-pill hm-${selM}`;
+        stEl.textContent = CELL_MASTERY_LABELS[selM];
+        const cntEl = document.getElementById("hm-detail-counts");
+        if (selSt && selSt.c + selSt.w > 0) {
+          const pct = Math.round((selSt.c / (selSt.c + selSt.w)) * 100);
+          cntEl.textContent = `せいかい ${selSt.c}回 ・ まちがい ${selSt.w}回（せいかい率 ${pct}%）`;
+        } else {
+          cntEl.textContent = "まだちょうせんしていないよ";
+        }
+        document.getElementById("heatmap-practice-label").textContent = `▶ ${hmRow}のだんをれんしゅう`;
+      }
+      function openHeatmap() {
+        unlockAudio(); sfx.tap();
+        renderHeatmapModal();
+        document.getElementById("heatmap-backdrop").classList.add("open");
+      }
+      function closeHeatmap() {
+        sfx.tap();
+        document.getElementById("heatmap-backdrop").classList.remove("open");
+      }
+      document.getElementById("start-heatmap-btn").onclick = openHeatmap;
+      document.getElementById("heatmap-close-x").onclick = closeHeatmap;
+      document.getElementById("heatmap-done-btn").onclick = closeHeatmap;
+      document.getElementById("heatmap-backdrop").addEventListener("click", e => {
+        if (e.target.id === "heatmap-backdrop") closeHeatmap();
+      });
+      document.getElementById("heatmap-practice-btn").onclick = () => {
+        closeHeatmap();
+        state.mode = "PRACTICE_ORDER";
+        state.practiceTable = hmRow;
+        startGame();
+      };
+
+      applyBgmVolume();
+      syncNeruAppearance();
       document.getElementById("start-mute-btn").onclick = toggleMute;
       document.getElementById("battle-mute-btn").onclick = toggleMute;
       document.getElementById("start-weak-btn").onclick = startWeakPractice;
@@ -3499,8 +5297,181 @@
         if (state.screen === "BATTLE") resizeStageCanvas();
       });
 
+      // --- Student ID & Score Ranking Helpers + Events ---
+      let sidIsFirstLaunch = false;
+      let rankingTab = "SCORE";
+      function updateSidPreviewName() {
+        const inputEl = document.getElementById("sid-name-input");
+        const prevName = document.getElementById("sid-preview-name");
+        const val = (inputEl.value || "").trim();
+        prevName.textContent = val || "きみのなまえ";
+      }
+      function openStudentId(firstLaunch = false) {
+        sidIsFirstLaunch = Boolean(firstLaunch);
+        if (!firstLaunch) { unlockAudio(); sfx.tap(); }
+        syncNeruAppearance();
+        document.getElementById("sid-dialog-title").textContent = firstLaunch
+          ? "がくせいしょうを つくろう！"
+          : "がくせいしょうの へんしゅう";
+        document.getElementById("sid-save-label").textContent = firstLaunch
+          ? "がくせいしょうを つくる！"
+          : "このなまえで ほぞん";
+        document.getElementById("sid-close-x").style.display = firstLaunch ? "none" : "flex";
+        const inputEl = document.getElementById("sid-name-input");
+        inputEl.value = state.playerName || "";
+        document.getElementById("sid-name-error").textContent = "";
+        updateSidPreviewName();
+        document.getElementById("student-id-backdrop").classList.add("open");
+        if (!firstLaunch) setTimeout(() => inputEl.focus(), 60);
+      }
+      function closeStudentId() {
+        if (sidIsFirstLaunch) return;
+        sfx.tap();
+        document.getElementById("student-id-backdrop").classList.remove("open");
+      }
+      function saveStudentProfile() {
+        const inputEl = document.getElementById("sid-name-input");
+        const errEl = document.getElementById("sid-name-error");
+        const cleaned = (inputEl.value || "").trim().slice(0, 10);
+        if (!cleaned) {
+          errEl.textContent = "なまえを 1もじ いじょう いれてね！";
+          return;
+        }
+        errEl.textContent = "";
+        unlockAudio(); sfx.tap();
+        state.playerName = cleaned;
+        savePrefs();
+        syncNeruAppearance();
+        sidIsFirstLaunch = false;
+        document.getElementById("student-id-backdrop").classList.remove("open");
+      }
+      document.getElementById("start-student-id-card").onclick = () => openStudentId(false);
+      document.getElementById("sid-close-x").onclick = closeStudentId;
+      document.getElementById("sid-save-btn").onclick = saveStudentProfile;
+      document.getElementById("sid-name-input").addEventListener("input", () => {
+        document.getElementById("sid-name-error").textContent = "";
+        updateSidPreviewName();
+      });
+      document.getElementById("sid-name-input").addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); saveStudentProfile(); }
+      });
+      document.getElementById("student-id-backdrop").addEventListener("click", e => {
+        if (e.target.id === "student-id-backdrop" && !sidIsFirstLaunch) closeStudentId();
+      });
+
+      function renderRankingModal() {
+        const isSurv = rankingTab === "SURVIVAL";
+        const tabScore = document.getElementById("ranking-tab-score");
+        const tabSurv = document.getElementById("ranking-tab-survival");
+        tabScore.style.setProperty("--top-color", !isSurv ? "var(--burst-orange)" : "var(--gauge-track)");
+        tabScore.style.setProperty("--lip-color", !isSurv ? "var(--burst-orange-dark)" : "var(--card-border)");
+        tabScore.style.setProperty("--btn-text", !isSurv ? "#FFFFFF" : "var(--ink-navy)");
+        tabSurv.style.setProperty("--top-color", isSurv ? "var(--coral-red)" : "var(--gauge-track)");
+        tabSurv.style.setProperty("--lip-color", isSurv ? "var(--coral-red-dark)" : "var(--card-border)");
+        tabSurv.style.setProperty("--btn-text", isSurv ? "#FFFFFF" : "var(--ink-navy)");
+
+        const listEl = document.getElementById("ranking-list");
+        listEl.innerHTML = "";
+        const entries = isSurv ? state.survivalRankings : state.scoreRankings;
+        if (!entries || entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "ranking-empty";
+          const img = document.createElement("img");
+          img.src = "./assets/neru_cat.png";
+          img.alt = "ネル先生";
+          img.className = "pixel-art";
+          img.style.width = "64px";
+          img.style.height = "64px";
+          const txt = document.createElement("div");
+          txt.textContent = isSurv
+            ? "まだサバイバルのきろくがないにゃ！\n1かいいじょう あそぶと のるよ🐾"
+            : "まだスコアのきろくがないにゃ！\nバトルであそぶと のるよ🐾";
+          txt.style.whiteSpace = "pre-line";
+          empty.appendChild(img);
+          empty.appendChild(txt);
+          listEl.appendChild(empty);
+          return;
+        }
+        entries.forEach((entry, i) => {
+          const rank = i + 1;
+          const isLatest = entry.id && entry.id === state.latestRankingId;
+          const row = document.createElement("div");
+          row.className = `rank-row${isLatest ? " latest" : ""}${rank === 1 ? " top1" : ""}`;
+
+          const badge = document.createElement("div");
+          badge.className = `rank-badge${rank <= 3 ? ` r${rank}` : ""}`;
+          badge.textContent = String(rank);
+
+          const mid = document.createElement("div");
+          mid.className = "rank-mid";
+
+          const nameRow = document.createElement("div");
+          nameRow.className = "rank-name-row";
+          const nameEl = document.createElement("span");
+          nameEl.className = "rank-name";
+          nameEl.textContent = entry.name || "なまえ";
+          nameRow.appendChild(nameEl);
+          if (isLatest) {
+            const pill = document.createElement("span");
+            pill.className = "rank-latest-pill";
+            pill.textContent = "こんかい";
+            nameRow.appendChild(pill);
+          }
+
+          const sub = document.createElement("div");
+          sub.className = "rank-sub";
+          const subParts = [];
+          if (entry.tableLabel) subParts.push(entry.tableLabel);
+          if (entry.maxCombo > 0) subParts.push(`${entry.maxCombo}コンボ`);
+          if (entry.dateLabel) subParts.push(entry.dateLabel);
+          sub.textContent = subParts.join(" ・ ");
+
+          mid.appendChild(nameRow);
+          mid.appendChild(sub);
+
+          const scoreCol = document.createElement("div");
+          scoreCol.className = "rank-score-col";
+          const val = document.createElement("div");
+          val.className = "rank-score-val";
+          val.textContent = isSurv ? `${entry.correctCount}` : `${entry.score}`;
+          const unit = document.createElement("div");
+          unit.className = "rank-score-unit";
+          unit.textContent = isSurv ? "もん" : "てん";
+          scoreCol.appendChild(val);
+          scoreCol.appendChild(unit);
+
+          row.appendChild(badge);
+          row.appendChild(mid);
+          row.appendChild(scoreCol);
+          listEl.appendChild(row);
+        });
+      }
+      function openRanking() {
+        unlockAudio(); sfx.tap();
+        renderRankingModal();
+        document.getElementById("ranking-backdrop").classList.add("open");
+      }
+      function closeRanking() {
+        sfx.tap();
+        document.getElementById("ranking-backdrop").classList.remove("open");
+      }
+      document.getElementById("start-ranking-btn").onclick = openRanking;
+      document.getElementById("ranking-close-x").onclick = closeRanking;
+      document.getElementById("ranking-done-btn").onclick = closeRanking;
+      document.getElementById("ranking-backdrop").addEventListener("click", e => {
+        if (e.target.id === "ranking-backdrop") closeRanking();
+      });
+      document.getElementById("ranking-tab-score").onclick = () => {
+        sfx.tap(); rankingTab = "SCORE"; renderRankingModal();
+      };
+      document.getElementById("ranking-tab-survival").onclick = () => {
+        sfx.tap(); rankingTab = "SURVIVAL"; renderRankingModal();
+      };
+
       buildMouseSprites();
       renderStart();
+      if (!prefs.studentNumber) savePrefs();
+      if (!state.playerName) openStudentId(true);
     })();
   </script>
 </body>

@@ -40,6 +40,9 @@ class KukuVoicePlayer(context: Context) {
         }
 
     @Volatile
+    var volume: Float = 1.0f
+
+    @Volatile
     var isEnabled: Boolean = true
         set(value) {
             field = value
@@ -123,8 +126,9 @@ class KukuVoicePlayer(context: Context) {
     private fun playLoaded(soundId: Int): Boolean {
         if (!loadedIds.contains(soundId)) return false
         stopAll()
+        val vol = volume.coerceIn(0f, 1f)
         val streamId = runCatching {
-            soundPool.play(soundId, 1.0f, 1.0f, 2, 0, 1.0f)
+            soundPool.play(soundId, vol, vol, 2, 0, 1.0f)
         }.getOrDefault(0)
         if (streamId != 0) {
             activeStreamId = streamId

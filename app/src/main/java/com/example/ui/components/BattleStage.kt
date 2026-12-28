@@ -320,6 +320,7 @@ fun BattleStage(
                     feedback = state.feedback,
                     isSpecialReady = state.isSpecialReady,
                     bobDp = (sin(bobPhase) * 4f).dp,
+                    accessory = state.equippedAccessory,
                     modifier = Modifier
                         .size(116.dp)
                         .offset(
@@ -1315,6 +1316,7 @@ private fun HeroCatActor(
     feedback: AnswerFeedback,
     isSpecialReady: Boolean,
     bobDp: Dp,
+    accessory: com.example.game.NeruAccessory = com.example.game.NeruAccessory.NONE,
     modifier: Modifier = Modifier,
 ) {
     val lungeX = remember { Animatable(0f) }
@@ -1415,6 +1417,7 @@ private fun HeroCatActor(
 
         NeruCatSprite(
             contentDescription = stringResource(R.string.cd_hero_cat),
+            accessory = accessory,
             modifier = Modifier
                 .size(104.dp)
                 .rotate(tiltDeg.value)

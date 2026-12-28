@@ -60,6 +60,13 @@ class MainActivity : ComponentActivity() {
                                 onWeakPracticeClick = viewModel::startWeakPractice,
                                 onToggleReading = viewModel::toggleKukuReading,
                                 onToggleVoice = viewModel::toggleVoice,
+                                onBgmVolumeChange = viewModel::setBgmVolume,
+                                onVoiceVolumeChange = viewModel::setVoiceVolume,
+                                onPreviewVoice = viewModel::previewVoice,
+                                onSelectAccessory = viewModel::selectAccessory,
+                                onSelectTitle = viewModel::selectTitle,
+                                onPracticeTableClick = viewModel::startPracticeTable,
+                                onSaveStudentName = viewModel::saveStudentProfile,
                             )
                         }
 
@@ -86,6 +93,7 @@ class MainActivity : ComponentActivity() {
                                     onNextTableClick = viewModel::startPracticeTable,
                                     onWeakPracticeClick = viewModel::startWeakPractice,
                                     showKukuReading = state.showKukuReading,
+                                    equippedAccessory = state.equippedAccessory,
                                 )
                             } else {
                                 StartScreen(
@@ -97,6 +105,13 @@ class MainActivity : ComponentActivity() {
                                     onWeakPracticeClick = viewModel::startWeakPractice,
                                     onToggleReading = viewModel::toggleKukuReading,
                                     onToggleVoice = viewModel::toggleVoice,
+                                    onBgmVolumeChange = viewModel::setBgmVolume,
+                                    onVoiceVolumeChange = viewModel::setVoiceVolume,
+                                    onPreviewVoice = viewModel::previewVoice,
+                                    onSelectAccessory = viewModel::selectAccessory,
+                                    onSelectTitle = viewModel::selectTitle,
+                                    onPracticeTableClick = viewModel::startPracticeTable,
+                                    onSaveStudentName = viewModel::saveStudentProfile,
                                 )
                             }
                         }
