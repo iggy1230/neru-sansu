@@ -1512,6 +1512,7 @@
       font-weight: 900;
       color: var(--ink-navy);
       line-height: 1.15;
+      text-align: center;
     }
     .dressup-acc-card.locked .dressup-acc-name { color: var(--ink-muted); }
     .dressup-acc-sub {
@@ -2898,11 +2899,11 @@
         <div class="dressup-tabs">
           <button id="dressup-tab-acc" class="arcade-btn dressup-tab-btn" type="button">
             <span class="lip"></span>
-            <span class="cap"><span>アクセサリー</span><span id="dressup-acc-count" class="dressup-tab-count">1 / 7</span></span>
+            <span class="cap"><span>アクセサリー</span><span id="dressup-acc-count" class="dressup-tab-count">1 / 27</span></span>
           </button>
           <button id="dressup-tab-title" class="arcade-btn dressup-tab-btn" type="button">
             <span class="lip"></span>
-            <span class="cap"><span>しょうごう</span><span id="dressup-title-count" class="dressup-tab-count">1 / 6</span></span>
+            <span class="cap"><span>しょうごう</span><span id="dressup-title-count" class="dressup-tab-count">1 / 26</span></span>
           </button>
         </div>
 
@@ -3274,22 +3275,62 @@
         } catch {}
       }
 
-      // --- Dress-up Accessories & Titles (matches NeruRewards.kt 1:1) ---
+      // --- Dress-up Accessories & Titles (matches NeruRewards.kt 1:1, 27 acc / 26 titles) ---
       const NERU_ACCESSORIES = [
         { id: "NONE", label: "なし", cond: "いつものネル先生", check: () => true },
         { id: "RIBBON", label: "ぴんくリボン", cond: "スタンプ 1こ", check: m => m.stampTotal >= 1 },
-        { id: "GLASSES", label: "せんせいメガネ", cond: "段の★ 3こ", check: m => m.totalStars >= 3 },
+        { id: "FLOWER_PIN", label: "おはなかざり", cond: "段の★ 1こ", check: m => m.totalStars >= 1 },
+        { id: "BOW_TIE", label: "ちょうネクタイ", cond: "段の★ 2こ", check: m => m.totalStars >= 2 },
+        { id: "BLUE_RIBBON", label: "あおいリボン", cond: "スコア300 / サバイバル2もん", check: m => m.bestScore >= 300 || m.survivalBest >= 2 },
+        { id: "CAT_BELL", label: "きんのすず", cond: "スタンプ 2こ", check: m => m.stampTotal >= 2 },
         { id: "SPROUT", label: "わかばマーク", cond: "れんぞく 2日", check: m => m.stampStreak >= 2 },
+        { id: "GLASSES", label: "せんせいメガネ", cond: "段の★ 3こ", check: m => m.totalStars >= 3 },
+        { id: "BANDANA", label: "あかいバンダナ", cond: "スコア600 / サバイバル4もん", check: m => m.bestScore >= 600 || m.survivalBest >= 4 },
+        { id: "BERET", label: "ベレーぼう", cond: "段の★ 5こ", check: m => m.totalStars >= 5 },
+        { id: "STRAW_HAT", label: "むぎわらぼうし", cond: "れんぞく 3日", check: m => m.stampStreak >= 3 },
+        { id: "HEART_SHADES", label: "ハートサングラス", cond: "スコア900 / サバイバル6もん", check: m => m.bestScore >= 900 || m.survivalBest >= 6 },
+        { id: "LEAF_HAT", label: "はっぱのかさ", cond: "段の★ 6こ", check: m => m.totalStars >= 6 },
+        { id: "HALO", label: "てんしのわ", cond: "スタンプ 4こ", check: m => m.stampTotal >= 4 },
+        { id: "CAP", label: "やきゅうぼう", cond: "スコア1200 / サバイバル8もん", check: m => m.bestScore >= 1200 || m.survivalBest >= 8 },
+        { id: "MONOCLE", label: "モノクル", cond: "段の★ 8こ", check: m => m.totalStars >= 8 },
+        { id: "BUNNY_EARS", label: "うさみみバンド", cond: "スタンプ 5こ", check: m => m.stampTotal >= 5 },
         { id: "STAR_SHADES", label: "スターサングラス", cond: "スコア1500 / サバイバル10もん", check: m => m.bestScore >= 1500 || m.survivalBest >= 10 },
+        { id: "GRAD_CAP", label: "そつぎょうぼう", cond: "段の★ 10こ", check: m => m.totalStars >= 10 },
+        { id: "HEADPHONES", label: "ヘッドホン", cond: "スコア1800 / サバイバル12もん", check: m => m.bestScore >= 1800 || m.survivalBest >= 12 },
         { id: "CROWN", label: "おうかん", cond: "段の★ 12こ", check: m => m.totalStars >= 12 },
+        { id: "CHEF_HAT", label: "コックぼう", cond: "スタンプ 7こ", check: m => m.stampTotal >= 7 },
+        { id: "NINJA_SCARF", label: "にんじゃマフラー", cond: "れんぞく 7日", check: m => m.stampStreak >= 7 },
+        { id: "PIRATE_HAT", label: "かいぞくぼうし", cond: "スコア2400 / サバイバル16もん", check: m => m.bestScore >= 2400 || m.survivalBest >= 16 },
+        { id: "TIARA", label: "プリンセスティアラ", cond: "段の★ 15こ", check: m => m.totalStars >= 15 },
+        { id: "STAR_CROWN", label: "ほしのかんむり", cond: "段の★ 21こ", check: m => m.totalStars >= 21 },
         { id: "MASTER_HAT", label: "まほうのぼうし", cond: "ぜんぶの段 ★3マスター", check: m => m.totalStars >= 27 },
       ];
       const NERU_TITLES = [
         { id: "BEGINNER", label: "みならいネコ", cond: "はじめからつかえるよ", bg: "#E0F2FE", border: "#0284C7", check: () => true },
+        { id: "FIRST_STEP", label: "はじめの一歩", cond: "スタンプ 1こ", bg: "#FCE7F3", border: "#DB2777", check: m => m.stampTotal >= 1 },
+        { id: "STAR_ROOKIE", label: "ほしのみつけや", cond: "段の★ 1こ", bg: "#FEF9C3", border: "#CA8A04", check: m => m.totalStars >= 1 },
+        { id: "CHALLENGER", label: "チャレンジャー", cond: "スコア300 / サバイバル2もん", bg: "#FFEDD5", border: "#EA580C", check: m => m.bestScore >= 300 || m.survivalBest >= 2 },
+        { id: "TWO_DAYS", label: "ふつかぼうず卒業", cond: "れんぞく 2日", bg: "#ECFCCB", border: "#65A30D", check: m => m.stampStreak >= 2 },
+        { id: "MATH_BUDDY", label: "さんすうのともだち", cond: "段の★ 3こ", bg: "#CCFBF1", border: "#0D9488", check: m => m.totalStars >= 3 },
         { id: "DAILY", label: "コツコツ名人", cond: "スタンプ 3こ", bg: "#FFE4E6", border: "#E11D48", check: m => m.stampTotal >= 3 },
+        { id: "QUICK_PAW", label: "はやうちニャン", cond: "スコア800 / サバイバル5もん", bg: "#DBEAFE", border: "#2563EB", check: m => m.bestScore >= 800 || m.survivalBest >= 5 },
+        { id: "THREE_DAYS", label: "3日つづいたよ", cond: "れんぞく 3日", bg: "#D1FAE5", border: "#059669", check: m => m.stampStreak >= 3 },
+        { id: "KUKU_STUDENT", label: "ネルせんせいの弟子", cond: "段の★ 5こ", bg: "#EDE9FE", border: "#7C3AED", check: m => m.totalStars >= 5 },
+        { id: "SCORE_STAR", label: "スコアスター", cond: "スコア1200 / サバイバル8もん", bg: "#FEF3C7", border: "#D97706", check: m => m.bestScore >= 1200 || m.survivalBest >= 8 },
+        { id: "STAMP_FAN", label: "スタンプコレクター", cond: "スタンプ 5こ", bg: "#FFE4E6", border: "#F43F5E", check: m => m.stampTotal >= 5 },
         { id: "STAR_HUNTER", label: "ほしあつめ", cond: "段の★ 9こ", bg: "#FEF3C7", border: "#D97706", check: m => m.totalStars >= 9 },
+        { id: "SURVIVOR", label: "サバイバルたんけんたい", cond: "サバイバル 10もん", bg: "#FEE2E2", border: "#DC2626", check: m => m.survivalBest >= 10 },
+        { id: "HALF_WAY", label: "はんぶんクリア！", cond: "段の★ 12こ", bg: "#CFFAFE", border: "#0891B2", check: m => m.totalStars >= 12 },
         { id: "COMBO", label: "スピードにゃんこ", cond: "スコア2000 / サバイバル12もん", bg: "#DCFCE7", border: "#059669", check: m => m.bestScore >= 2000 || m.survivalBest >= 12 },
         { id: "STREAK", label: "まいにちマスター", cond: "れんぞく 5日", bg: "#F3E8FF", border: "#7C3AED", check: m => m.stampStreak >= 5 },
+        { id: "WEEK_HERO", label: "1しゅうかんヒーロー", cond: "れんぞく 7日", bg: "#FCE7F3", border: "#BE185D", check: m => m.stampStreak >= 7 },
+        { id: "SPEED_ACE", label: "けいさんエース", cond: "スコア2500 / サバイバル15もん", bg: "#E0E7FF", border: "#4F46E5", check: m => m.bestScore >= 2500 || m.survivalBest >= 15 },
+        { id: "STAMP_EXPERT", label: "スタンプ達人", cond: "スタンプ 10こ", bg: "#CCFBF1", border: "#0F766E", check: m => m.stampTotal >= 10 },
+        { id: "STAR_CAPTAIN", label: "ほしぞらキャプテン", cond: "段の★ 15こ", bg: "#DBEAFE", border: "#1D4ED8", check: m => m.totalStars >= 15 },
+        { id: "SUPER_CAT", label: "スーパーにゃんこ", cond: "スコア3200 / サバイバル20もん", bg: "#FFEDD5", border: "#C2410C", check: m => m.bestScore >= 3200 || m.survivalBest >= 20 },
+        { id: "STAR_KNIGHT", label: "くくのきし", cond: "段の★ 18こ", bg: "#E2E8F0", border: "#475569", check: m => m.totalStars >= 18 },
+        { id: "STAMP_LEGEND", label: "スタンプでんせつ", cond: "スタンプ 14こ", bg: "#F3E8FF", border: "#6B21A8", check: m => m.stampTotal >= 14 },
+        { id: "LEGEND_CAT", label: "でんせつの大てんさい", cond: "スコア4000 / サバイバル25もん / ★24", bg: "#FEF08A", border: "#CA8A04", check: m => m.bestScore >= 4000 || m.survivalBest >= 25 || m.totalStars >= 24 },
         { id: "KING", label: "くくマスター", cond: "ぜんぶの段 ★3マスター", bg: "#FEF08A", border: "#B45309", check: m => m.totalStars >= 27 },
       ];
       function starPathPoints(cx, cy, outerR, innerR) {
@@ -3305,10 +3346,42 @@
         switch (id) {
           case "RIBBON":
             return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(18 69 20)" stroke="#1F2937" stroke-width="2.3" stroke-linejoin="round"><path d="M68 22 L62 31 L67 28 L69 22 Z" fill="#DB2777"/><path d="M70 22 L76 31 L71 28 L69 22 Z" fill="#DB2777"/><path d="M69 20 C58 8 53 25 69 20 Z" fill="#FF69B4"/><path d="M69 20 C80 8 85 25 69 20 Z" fill="#FF69B4"/><circle cx="61.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="76.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="69" cy="20" r="4.6" fill="#DB2777"/></g></svg>`;
-          case "GLASSES":
-            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="rgba(255,255,255,0.22)"><circle cx="33" cy="49" r="11.5"/><circle cx="67" cy="49" r="11.5"/></g><g fill="none" stroke-linecap="round"><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#1F2937" stroke-width="3.8"/><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#FFD54F" stroke-width="2"/><line x1="16" y1="44" x2="22" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><line x1="84" y1="44" x2="78" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><circle cx="33" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="33" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><circle cx="67" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="67" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><line x1="26.5" y1="44" x2="30" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/><line x1="60.5" y1="44" x2="64" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/></g></svg>`;
+          case "FLOWER_PIN": {
+            let petals = "";
+            for (let i = 0; i < 5; i++) {
+              const a = -Math.PI / 2 + i * (2 * Math.PI / 5);
+              petals += `<circle cx="${(70 + Math.cos(a) * 6.2).toFixed(1)}" cy="${(21 + Math.sin(a) * 6.2).toFixed(1)}" r="4.6" fill="#FF9EC7" stroke="#1F2937" stroke-width="2"/>`;
+            }
+            return `<svg viewBox="0 0 100 100" aria-hidden="true">${petals}<circle cx="70" cy="21" r="4.2" fill="#FFD54F" stroke="#1F2937" stroke-width="2"/></svg>`;
+          }
+          case "BOW_TIE":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 82 L33 74 L33 90 Z" fill="#EF4444" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 82 L67 74 L67 90 Z" fill="#EF4444" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><rect x="45.5" y="77" width="9" height="10" rx="2.5" fill="#B91C1C" stroke="#1F2937" stroke-width="2.2"/></svg>`;
+          case "BLUE_RIBBON":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-18 31 20)" stroke="#1F2937" stroke-width="2.3" stroke-linejoin="round"><path d="M30 22 L24 31 L29 28 L31 22 Z" fill="#0284C7"/><path d="M32 22 L38 31 L33 28 L31 22 Z" fill="#0284C7"/><path d="M31 20 C20 8 15 25 31 20 Z" fill="#38BDF8"/><path d="M31 20 C42 8 47 25 31 20 Z" fill="#38BDF8"/><circle cx="23.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="38.5" cy="17" r="2" fill="rgba(255,255,255,0.75)" stroke="none"/><circle cx="31" cy="20" r="4.6" fill="#0284C7"/></g></svg>`;
+          case "CAT_BELL":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="26" y1="77" x2="74" y2="77" stroke="#1F2937" stroke-width="7.6" stroke-linecap="round"/><line x1="26" y1="77" x2="74" y2="77" stroke="#EF4444" stroke-width="4.2" stroke-linecap="round"/><circle cx="50" cy="85" r="8.2" fill="#FFD54F" stroke="#1F2937" stroke-width="2.2"/><line x1="43" y1="85" x2="57" y2="85" stroke="#D97706" stroke-width="1.8"/><circle cx="50" cy="88.5" r="2.1" fill="#1F2937"/><line x1="50" y1="88.5" x2="50" y2="92.5" stroke="#1F2937" stroke-width="1.9" stroke-linecap="round"/><circle cx="46.8" cy="81.5" r="1.8" fill="rgba(255,255,255,0.85)"/></svg>`;
           case "SPROUT":
             return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M50 21 Q48 13 50 9" stroke="#1F2937" stroke-width="4.8"/><path d="M50 21 Q48 13 50 9" stroke="#059669" stroke-width="2.6"/></g><g fill="#34D399" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"><path d="M50 12 C41 2 31 9 39 15 C43 18 48 15 50 12 Z"/><path d="M50 12 C59 2 69 9 61 15 C57 18 52 15 50 12 Z"/></g><g stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"><line x1="42" y1="9.5" x2="46" y2="11.5"/><line x1="58" y1="9.5" x2="54" y2="11.5"/></g></svg>`;
+          case "GLASSES":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="rgba(255,255,255,0.22)"><circle cx="33" cy="49" r="11.5"/><circle cx="67" cy="49" r="11.5"/></g><g fill="none" stroke-linecap="round"><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#1F2937" stroke-width="3.8"/><line x1="44.5" y1="47.5" x2="55.5" y2="47.5" stroke="#FFD54F" stroke-width="2"/><line x1="16" y1="44" x2="22" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><line x1="84" y1="44" x2="78" y2="47.5" stroke="#1F2937" stroke-width="3.2"/><circle cx="33" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="33" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><circle cx="67" cy="49" r="11.5" stroke="#1F2937" stroke-width="3.8"/><circle cx="67" cy="49" r="11.5" stroke="#FFD54F" stroke-width="2"/><line x1="26.5" y1="44" x2="30" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/><line x1="60.5" y1="44" x2="64" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2"/></g></svg>`;
+          case "BANDANA":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M74 29 L90 24 L86 33 Z" fill="#B91C1C" stroke="#1F2937" stroke-width="2" stroke-linejoin="round"/><path d="M74 31 L89 37 L80 40 Z" fill="#EF4444" stroke="#1F2937" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="25" width="62" height="8.5" rx="4" fill="#EF4444" stroke="#1F2937" stroke-width="2.3"/><circle cx="50" cy="29.2" r="3" fill="#FFD54F" stroke="#1F2937" stroke-width="1.4"/></svg>`;
+          case "BERET":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-12 48 17)"><line x1="48" y1="8" x2="48" y2="3.5" stroke="#1F2937" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="49" cy="15" rx="28" ry="9" fill="#2DD4BF" stroke="#1F2937" stroke-width="2.4"/><rect x="27" y="19.5" width="44" height="5.2" rx="2.6" fill="#0F766E" stroke="#1F2937" stroke-width="2"/><ellipse cx="38" cy="11.2" rx="8" ry="2.2" fill="rgba(255,255,255,0.45)"/></g></svg>`;
+          case "STRAW_HAT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 20 Q31 5 50 5 Q69 5 70 20 Z" fill="#FDE047" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"/><rect x="30" y="15.5" width="40" height="4.8" rx="1.5" fill="#EF4444" stroke="#1F2937" stroke-width="1.8"/><ellipse cx="50" cy="22.5" rx="34" ry="4.5" fill="#CA8A04" stroke="#1F2937" stroke-width="2.4"/><ellipse cx="50" cy="21.6" rx="32" ry="3.4" fill="#FDE047"/></svg>`;
+          case "HEART_SHADES":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="43" y1="47" x2="57" y2="47" stroke="#1F2937" stroke-width="3.8" stroke-linecap="round"/><line x1="43" y1="47" x2="57" y2="47" stroke="#FF9EC7" stroke-width="1.8" stroke-linecap="round"/><path d="M33 61.5 C15 51.2 17.5 35.6 33 44.8 C48.5 35.6 51 51.2 33 61.5 Z" fill="#EC4899" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><path d="M67 61.5 C49 51.2 51.5 35.6 67 44.8 C82.5 35.6 85 51.2 67 61.5 Z" fill="#EC4899" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><circle cx="27.8" cy="45.8" r="2.3" fill="rgba(255,255,255,0.7)"/><circle cx="61.8" cy="45.8" r="2.3" fill="rgba(255,255,255,0.7)"/></svg>`;
+          case "LEAF_HAT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50" y1="10" x2="54" y2="3" stroke="#1F2937" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="10" x2="54" y2="3" stroke="#059669" stroke-width="2" stroke-linecap="round"/><path d="M22 20 Q50 -2 78 20 Q50 27 22 20 Z" fill="#34D399" stroke="#1F2937" stroke-width="2.3" stroke-linejoin="round"/><line x1="50" y1="9" x2="50" y2="22" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/><line x1="50" y1="15" x2="36" y2="18" stroke="#059669" stroke-width="1.4" stroke-linecap="round"/><line x1="50" y1="15" x2="64" y2="18" stroke="#059669" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+          case "HALO":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="7.5" rx="26" ry="6.5" fill="rgba(255,213,79,0.35)"/><ellipse cx="50" cy="7.8" rx="22" ry="4.2" fill="none" stroke="#1F2937" stroke-width="5.2"/><ellipse cx="50" cy="7.8" rx="22" ry="4.2" fill="none" stroke="#FFD54F" stroke-width="2.8"/><circle cx="36" cy="5.2" r="1.7" fill="rgba(255,255,255,0.9)"/><circle cx="63" cy="4.5" r="1.2" fill="rgba(255,255,255,0.9)"/></svg>`;
+          case "CAP":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 21 Q28 4 50 4 Q72 4 74 21 Z" fill="#FB923C" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="4" r="2.6" fill="#FFD54F" stroke="#1F2937" stroke-width="1.7"/><path d="M34 21 Q62 18 84 24 Q62 28 32 24 Z" fill="#EA580C" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="13" r="4.2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.5"/></svg>`;
+          case "MONOCLE":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="67" cy="49" r="12" fill="rgba(255,255,255,0.25)"/><path d="M79 52 Q85 68 78 80" fill="none" stroke="#1F2937" stroke-width="3.2" stroke-linecap="round"/><path d="M79 52 Q85 68 78 80" fill="none" stroke="#FFD54F" stroke-width="1.6" stroke-linecap="round"/><circle cx="67" cy="49" r="12" fill="none" stroke="#1F2937" stroke-width="4.2"/><circle cx="67" cy="49" r="12" fill="none" stroke="#FFD54F" stroke-width="2.2"/><line x1="60.5" y1="44" x2="64.5" y2="40.5" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round"/></svg>`;
+          case "BUNNY_EARS":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-12 36 20)"><ellipse cx="36" cy="10" rx="7" ry="12" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.3"/><ellipse cx="36" cy="10.5" rx="3.5" ry="8" fill="#FF9EC7"/></g><g transform="rotate(12 64 20)"><ellipse cx="64" cy="10" rx="7" ry="12" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.3"/><ellipse cx="64" cy="10.5" rx="3.5" ry="8" fill="#FF9EC7"/></g><rect x="27" y="19" width="46" height="4.5" rx="2.2" fill="#EC4899" stroke="#1F2937" stroke-width="1.8"/></svg>`;
           case "STAR_SHADES": {
             const lo = starPathPoints(33, 49, 16.5, 8.8);
             const li = starPathPoints(33, 49, 11.9, 6.3);
@@ -3316,8 +3389,24 @@
             const ri = starPathPoints(67, 49, 11.9, 6.3);
             return `<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="42" y1="47" x2="58" y2="47" stroke="#1F2937" stroke-width="4.2" stroke-linecap="round"/><line x1="42" y1="47" x2="58" y2="47" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/><polygon points="${lo}" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><polygon points="${li}" fill="#1E293B"/><polygon points="${ro}" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><polygon points="${ri}" fill="#1E293B"/><line x1="27.4" y1="46.7" x2="31.7" y2="43.4" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/><line x1="61.4" y1="46.7" x2="65.7" y2="43.4" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/></svg>`;
           }
+          case "GRAD_CAP":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="32" y="15" width="36" height="9" rx="2.5" fill="#334155" stroke="#1F2937" stroke-width="2.2"/><polygon points="50,3 82,12 50,21 18,12" fill="#334155" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><polyline points="50,12 76,15 77,29" fill="none" stroke="#1F2937" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="50,12 76,15 77,29" fill="none" stroke="#FFD54F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="12" r="2.4" fill="#FFD54F"/></svg>`;
+          case "HEADPHONES":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 49 C14 2 86 2 86 49" fill="none" stroke="#1F2937" stroke-width="7.4" stroke-linecap="round"/><path d="M14 49 C14 2 86 2 86 49" fill="none" stroke="#38BDF8" stroke-width="3.8" stroke-linecap="round"/><rect x="6" y="38" width="14" height="24" rx="6" fill="#0284C7" stroke="#1F2937" stroke-width="2.3"/><rect x="80" y="38" width="14" height="24" rx="6" fill="#0284C7" stroke="#1F2937" stroke-width="2.3"/><circle cx="13" cy="50" r="3" fill="#38BDF8"/><circle cx="87" cy="50" r="3" fill="#38BDF8"/></svg>`;
           case "CROWN":
             return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M33 22 L31 8 L42 14 L50 3 L58 14 L69 8 L67 22 Z" fill="#FFD54F" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><rect x="33" y="17.5" width="34" height="5.2" rx="2" fill="#D97706" stroke="#1F2937" stroke-width="2.2"/><circle cx="31" cy="7.5" r="2.4" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="50" cy="3" r="2.7" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="69" cy="7.5" r="2.4" fill="#FFD54F" stroke="#1F2937" stroke-width="1.8"/><circle cx="50" cy="20" r="2.5" fill="#EF4444"/><circle cx="40" cy="20" r="1.9" fill="#38BDF8"/><circle cx="60" cy="20" r="1.9" fill="#38BDF8"/></svg>`;
+          case "CHEF_HAT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#FFFFFF" stroke="#1F2937" stroke-width="2.2"><circle cx="36" cy="12" r="10.5"/><circle cx="64" cy="12" r="10.5"/><circle cx="50" cy="8" r="12"/></g><g fill="#FFFFFF"><circle cx="36" cy="12" r="9.4"/><circle cx="64" cy="12" r="9.4"/><circle cx="50" cy="8" r="10.9"/></g><rect x="31" y="15.5" width="38" height="8.5" rx="2.5" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.2"/></svg>`;
+          case "NINJA_SCARF":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M66 79 L95 72 L88 84 L96 93 L65 87 Z" fill="#B91C1C" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/><rect x="24" y="75" width="52" height="11" rx="5" fill="#EF4444" stroke="#1F2937" stroke-width="2.2"/><line x1="30" y1="78.5" x2="58" y2="78.5" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+          case "PIRATE_HAT":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22 Q32 2 50 3 Q68 2 86 22 Q50 28 14 22 Z" fill="#1E3A8A" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 21 Q50 25.5 81 21" fill="none" stroke="#FFD54F" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="13.5" r="4.8" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.4"/><circle cx="48.3" cy="13" r="1.1" fill="#1F2937"/><circle cx="51.7" cy="13" r="1.1" fill="#1F2937"/></svg>`;
+          case "TIARA":
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 22 L35 12 L43 17 L50 5 L57 17 L65 12 L70 22 Z" fill="#E2E8F0" stroke="#1F2937" stroke-width="2.1" stroke-linejoin="round"/><circle cx="50" cy="16" r="3" fill="#EC4899"/><circle cx="38" cy="18.5" r="2" fill="#FF9EC7"/><circle cx="62" cy="18.5" r="2" fill="#FF9EC7"/><circle cx="50" cy="5" r="1.6" fill="#FFFFFF"/></svg>`;
+          case "STAR_CROWN": {
+            const st = starPathPoints(50, 12, 5.2, 2.3);
+            return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 22 L28 7 L41 13 L50 2 L59 13 L72 7 L70 22 Z" fill="#4338CA" stroke="#1F2937" stroke-width="2.4" stroke-linejoin="round"/><rect x="30" y="17.5" width="40" height="5.2" rx="2" fill="#312E81" stroke="#1F2937" stroke-width="2"/><polygon points="${st}" fill="#FFD54F"/><circle cx="28" cy="7" r="2.4" fill="#FFD54F"/><circle cx="50" cy="2" r="2.8" fill="#FFD54F"/><circle cx="72" cy="7" r="2.4" fill="#FFD54F"/><circle cx="39" cy="20" r="1.8" fill="#38BDF8"/><circle cx="61" cy="20" r="1.8" fill="#38BDF8"/></svg>`;
+          }
           case "MASTER_HAT":
             return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M31 20 Q38 5 57 2 Q58 10 69 20 Z" fill="#7C3AED" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round"/><rect x="31.5" y="15.5" width="37" height="4.8" rx="2" fill="#FFD54F" stroke="#1F2937" stroke-width="2"/><ellipse cx="50" cy="21" rx="30" ry="4.5" fill="#4C1D95" stroke="#1F2937" stroke-width="2.6"/><circle cx="45" cy="11.5" r="2.1" fill="#FFD54F"/><circle cx="54" cy="9.5" r="1.5" fill="#FFD54F"/><circle cx="57" cy="3.5" r="1.3" fill="rgba(255,255,255,0.85)"/></svg>`;
           default:

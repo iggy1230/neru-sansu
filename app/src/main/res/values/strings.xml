@@ -158,4 +158,23 @@
     <string name="ranking_latest_badge">こんかい</string>
     <string name="ranking_close">とじる</string>
     <string name="result_ranking_badge_format">ランキング %1$dい！</string>
+    <string name="parental_gate_title">ほごしゃかくにん</string>
+    <string name="parental_gate_desc">おとなのかたが こたえを いれてね</string>
+    <string name="parental_gate_placeholder">すうじをにゅうりょく</string>
+    <string name="parental_gate_wrong">こたえがちがうよ。もういちどためしてね</string>
+    <string name="parental_gate_confirm">かくにん</string>
+    <string name="unlock_pack_title">ぜんぶ解放パック</string>
+    <string name="unlock_pack_subtitle">広告なし・1回かいの買い切り</string>
+    <string name="unlock_pack_paid_heading">買い切りで解放されるもの</string>
+    <string name="unlock_pack_feat_tables">4〜9のだんの解放（れんしゅう・えらぶ）</string>
+    <string name="unlock_pack_feat_modes">「ぜんぶ」「サバイバル」「にがて特訓」</string>
+    <string name="unlock_pack_feat_ranking">ランキング記録へのチャレンジ</string>
+    <string name="unlock_pack_feat_rewards">きせかえ・しょうごう全種類へのチャレンジ</string>
+    <string name="unlock_pack_free_heading">無料でおためしできること</string>
+    <string name="unlock_pack_free_body">1〜3のだんの「れんしゅう」「えらぶ」・がくせいしょう・肉球スタンプ・基本のきせかえ・9×9がんばり表</string>
+    <string name="unlock_pack_dev_notice">ただいまテスト開発中のため、全機能を開放しています。Google Play公開前に課金処理（購入を復元を含む）を接続します。</string>
+    <string name="unlock_pack_short_badge">パック</string>
+    <string name="unlock_pack_locked_cd">ぜんぶ解放パックでつかえます</string>
+    <string name="settings_dev_free_label">テスト用：無料おためし版を試す</string>
+    <string name="settings_dev_free_desc">OFFのときは開発用の全開放状態です</string>
 </resources>

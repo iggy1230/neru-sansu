@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Settings
@@ -87,15 +88,18 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.game.DayStampInfo
 import com.example.game.EnemyKind
+import com.example.game.AppEntitlements
 import com.example.game.GameMode
 import com.example.game.GameUiState
 import com.example.game.NeruAccessory
 import com.example.game.NeruTitle
 import com.example.ui.components.ChunkyArcadeButton
 import com.example.ui.components.DressUpDialog
+import com.example.ui.components.FullUnlockDialog
 import com.example.ui.components.KukuHeatmapDialog
 import com.example.ui.components.MouseSprite
 import com.example.ui.components.NeruCatSprite
+import com.example.ui.components.ParentalGateDialog
 import com.example.ui.components.RankingDialog
 import com.example.ui.components.SettingsDialog
 import com.example.ui.components.StudentIdDialog
@@ -153,6 +157,7 @@ fun StartScreen(
     onSelectTitle: (NeruTitle) -> Unit = {},
     onPracticeTableClick: (Int) -> Unit = {},
     onSaveStudentName: (String) -> Unit = {},
+    onToggleDevSimulateFreeMode: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -160,6 +165,8 @@ fun StartScreen(
     var showHeatmap by rememberSaveable { mutableStateOf(false) }
     var showRanking by rememberSaveable { mutableStateOf(false) }
     var showStudentId by rememberSaveable { mutableStateOf(false) }
+    var showParentalGate by rememberSaveable { mutableStateOf(false) }
+    var showFullUnlock by rememberSaveable { mutableStateOf(false) }
     val infinite = rememberInfiniteTransition(label = "start_idle")
     val bounce by infinite.animateFloat(
         initialValue = 0f,
@@ -459,10 +466,13 @@ fun StartScreen(
                         )
                     }
                 }
+                val rankingUnlocked = AppEntitlements.isRankingUnlocked(state.hasFullAccess)
                 ChunkyArcadeButton(
-                    onClick = { showRanking = true },
-                    topColor = BurstOrange,
-                    lipColor = BurstOrangeDark,
+                    onClick = {
+                        if (rankingUnlocked) showRanking = true else showParentalGate = true
+                    },
+                    topColor = if (rankingUnlocked) BurstOrange else GaugeTrack,
+                    lipColor = if (rankingUnlocked) BurstOrangeDark else CardBorder,
                     cornerRadius = 50.dp,
                     lipDepth = 3.dp,
                     modifier = Modifier
@@ -475,9 +485,11 @@ fun StartScreen(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.EmojiEvents,
-                            contentDescription = stringResource(R.string.cd_open_ranking),
-                            tint = CardWhite,
+                            imageVector = if (rankingUnlocked) Icons.Rounded.EmojiEvents else Icons.Rounded.Lock,
+                            contentDescription = stringResource(
+                                if (rankingUnlocked) R.string.cd_open_ranking else R.string.unlock_pack_locked_cd,
+                            ),
+                            tint = if (rankingUnlocked) CardWhite else InkMuted,
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
@@ -485,7 +497,7 @@ fun StartScreen(
                             fontFamily = RoundedJapaneseFontFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 11.sp,
-                            color = CardWhite,
+                            color = if (rankingUnlocked) CardWhite else InkNavy,
                             maxLines = 1,
                         )
                     }
@@ -510,13 +522,16 @@ fun StartScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            val allUnlocked = AppEntitlements.isModeUnlocked(GameMode.ALL_TABLES, state.hasFullAccess)
                             ModeChipButton(
                                 label = "ぜんぶ",
                                 selected = state.mode == GameMode.ALL_TABLES,
-                                icon = Icons.Rounded.GridView,
+                                icon = if (allUnlocked) Icons.Rounded.GridView else Icons.Rounded.Lock,
                                 selectedTop = BurstOrange,
                                 selectedLip = BurstOrangeDark,
-                                onClick = { onSelectMode(GameMode.ALL_TABLES) },
+                                onClick = {
+                                    if (allUnlocked) onSelectMode(GameMode.ALL_TABLES) else showParentalGate = true
+                                },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("mode_all_button"),
@@ -548,13 +563,16 @@ fun StartScreen(
                                     .weight(1f)
                                     .testTag("mode_practice_button"),
                             )
+                            val survUnlocked = AppEntitlements.isModeUnlocked(GameMode.SURVIVAL, state.hasFullAccess)
                             ModeChipButton(
                                 label = stringResource(R.string.mode_survival),
                                 selected = state.mode == GameMode.SURVIVAL,
-                                icon = Icons.Rounded.LocalFireDepartment,
+                                icon = if (survUnlocked) Icons.Rounded.LocalFireDepartment else Icons.Rounded.Lock,
                                 selectedTop = CoralRed,
                                 selectedLip = CoralRedDark,
-                                onClick = { onSelectMode(GameMode.SURVIVAL) },
+                                onClick = {
+                                    if (survUnlocked) onSelectMode(GameMode.SURVIVAL) else showParentalGate = true
+                                },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("mode_survival_button"),
@@ -613,31 +631,37 @@ fun StartScreen(
                                     for (col in 1..3) {
                                         val dan = row * 3 + col
                                         val danStars = (state.tableStars[dan] ?: 0).coerceIn(0, 3)
-                                        val isSelected = when (state.mode) {
+                                        val danUnlocked = AppEntitlements.isTableUnlocked(dan, state.hasFullAccess)
+                                        val isSelected = danUnlocked && when (state.mode) {
                                             GameMode.ALL_TABLES, GameMode.SURVIVAL, GameMode.WEAK_PRACTICE -> true
                                             GameMode.SELECTED_TABLES -> state.selectedTables.contains(dan)
                                             GameMode.PRACTICE_ORDER -> state.practiceTable == dan
                                         }
                                         val activeTop = when {
+                                            !danUnlocked -> GaugeTrack
                                             state.mode == GameMode.ALL_TABLES -> HeroBlue.copy(alpha = 0.88f)
                                             state.mode == GameMode.PRACTICE_ORDER && isSelected -> HeroBlue
                                             isSelected -> BurstGold
                                             else -> CardWhite
                                         }
                                         val activeLip = when {
+                                            !danUnlocked -> CardBorder
                                             state.mode == GameMode.ALL_TABLES -> HeroBlueDark
                                             state.mode == GameMode.PRACTICE_ORDER && isSelected -> HeroBlueDark
                                             isSelected -> BurstGoldDark
                                             else -> CardBorder
                                         }
                                         val textColor = when {
+                                            !danUnlocked -> InkMuted
                                             state.mode == GameMode.ALL_TABLES -> CardWhite
                                             state.mode == GameMode.PRACTICE_ORDER && isSelected -> CardWhite
                                             isSelected -> InkNavy
                                             else -> InkMuted
                                         }
-                                        val isBlueBg = state.mode == GameMode.ALL_TABLES ||
-                                            (state.mode == GameMode.PRACTICE_ORDER && isSelected)
+                                        val isBlueBg = danUnlocked && (
+                                            state.mode == GameMode.ALL_TABLES ||
+                                                (state.mode == GameMode.PRACTICE_ORDER && isSelected)
+                                            )
                                         val litStarColor = when {
                                             isBlueBg -> BurstGold
                                             isSelected -> BurstOrangeDark
@@ -650,7 +674,9 @@ fun StartScreen(
                                         }
 
                                         ChunkyArcadeButton(
-                                            onClick = { onToggleTable(dan) },
+                                            onClick = {
+                                                if (danUnlocked) onToggleTable(dan) else showParentalGate = true
+                                            },
                                             topColor = activeTop,
                                             lipColor = activeLip,
                                             cornerRadius = 16.dp,
@@ -668,6 +694,15 @@ fun StartScreen(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
+                                                    if (!danUnlocked) {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Lock,
+                                                            contentDescription = stringResource(R.string.unlock_pack_locked_cd),
+                                                            tint = InkMuted,
+                                                            modifier = Modifier.size(13.dp),
+                                                        )
+                                                        Spacer(modifier = Modifier.width(2.dp))
+                                                    }
                                                     Text(
                                                         text = dan.toString(),
                                                         fontFamily = ArcadeNumberFontFamily,
@@ -733,10 +768,13 @@ fun StartScreen(
 
                     // Weak-question training shortcut when mistakes are recorded
                     if (state.weakQuestionCount > 0) {
+                        val weakUnlocked = AppEntitlements.isWeakPracticeUnlocked(state.hasFullAccess)
                         ChunkyArcadeButton(
-                            onClick = onWeakPracticeClick,
-                            topColor = BerryPurple,
-                            lipColor = BerryPurpleDark,
+                            onClick = {
+                                if (weakUnlocked) onWeakPracticeClick() else showParentalGate = true
+                            },
+                            topColor = if (weakUnlocked) BerryPurple else GaugeTrack,
+                            lipColor = if (weakUnlocked) BerryPurpleDark else CardBorder,
                             cornerRadius = 18.dp,
                             lipDepth = 4.dp,
                             modifier = Modifier
@@ -749,9 +787,11 @@ fun StartScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Psychology,
-                                    contentDescription = stringResource(R.string.cd_weak_practice),
-                                    tint = CardWhite,
+                                    imageVector = if (weakUnlocked) Icons.Rounded.Psychology else Icons.Rounded.Lock,
+                                    contentDescription = stringResource(
+                                        if (weakUnlocked) R.string.cd_weak_practice else R.string.unlock_pack_locked_cd,
+                                    ),
+                                    tint = if (weakUnlocked) CardWhite else InkMuted,
                                     modifier = Modifier.size(22.dp),
                                 )
                                 Text(
@@ -759,7 +799,7 @@ fun StartScreen(
                                     fontFamily = RoundedJapaneseFontFamily,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 15.sp,
-                                    color = CardWhite,
+                                    color = if (weakUnlocked) CardWhite else InkNavy,
                                 )
                             }
                         }
@@ -840,6 +880,7 @@ fun StartScreen(
             onBgmVolumeChange = onBgmVolumeChange,
             onVoiceVolumeChange = onVoiceVolumeChange,
             onPreviewVoice = onPreviewVoice,
+            onToggleDevSimulateFreeMode = onToggleDevSimulateFreeMode,
         )
     }
 
@@ -849,6 +890,7 @@ fun StartScreen(
             onDismiss = { showDressUp = false },
             onSelectAccessory = onSelectAccessory,
             onSelectTitle = onSelectTitle,
+            onRequestUpgrade = { showParentalGate = true },
         )
     }
 
@@ -857,6 +899,7 @@ fun StartScreen(
             state = state,
             onDismiss = { showHeatmap = false },
             onPracticeTableClick = onPracticeTableClick,
+            onRequestUpgrade = { showParentalGate = true },
         )
     }
 
@@ -864,6 +907,22 @@ fun StartScreen(
         RankingDialog(
             state = state,
             onDismiss = { showRanking = false },
+        )
+    }
+
+    if (showParentalGate) {
+        ParentalGateDialog(
+            onPassed = {
+                showParentalGate = false
+                showFullUnlock = true
+            },
+            onDismiss = { showParentalGate = false },
+        )
+    }
+
+    if (showFullUnlock) {
+        FullUnlockDialog(
+            onDismiss = { showFullUnlock = false },
         )
     }
 

@@ -68,10 +68,30 @@ fun NeruCatSprite(
                 when (accessory) {
                     NeruAccessory.NONE -> Unit
                     NeruAccessory.RIBBON -> drawPinkRibbon()
-                    NeruAccessory.GLASSES -> drawTeacherGlasses()
+                    NeruAccessory.FLOWER_PIN -> drawFlowerPin()
+                    NeruAccessory.BOW_TIE -> drawBowTie()
+                    NeruAccessory.BLUE_RIBBON -> drawBlueRibbon()
+                    NeruAccessory.CAT_BELL -> drawCatBell()
                     NeruAccessory.SPROUT -> drawSprout()
+                    NeruAccessory.GLASSES -> drawTeacherGlasses()
+                    NeruAccessory.BANDANA -> drawBandana()
+                    NeruAccessory.BERET -> drawBeret()
+                    NeruAccessory.STRAW_HAT -> drawStrawHat()
+                    NeruAccessory.HEART_SHADES -> drawHeartShades()
+                    NeruAccessory.LEAF_HAT -> drawLeafHat()
+                    NeruAccessory.HALO -> drawHalo()
+                    NeruAccessory.CAP -> drawCap()
+                    NeruAccessory.MONOCLE -> drawMonocle()
+                    NeruAccessory.BUNNY_EARS -> drawBunnyEars()
                     NeruAccessory.STAR_SHADES -> drawStarShades()
+                    NeruAccessory.GRAD_CAP -> drawGradCap()
+                    NeruAccessory.HEADPHONES -> drawHeadphones()
                     NeruAccessory.CROWN -> drawCrown()
+                    NeruAccessory.CHEF_HAT -> drawChefHat()
+                    NeruAccessory.NINJA_SCARF -> drawNinjaScarf()
+                    NeruAccessory.PIRATE_HAT -> drawPirateHat()
+                    NeruAccessory.TIARA -> drawTiara()
+                    NeruAccessory.STAR_CROWN -> drawStarCrown()
                     NeruAccessory.MASTER_HAT -> drawMasterHat()
                 }
             }
@@ -79,7 +99,7 @@ fun NeruCatSprite(
     }
 }
 
-private fun DrawScope.px(v: Float): Float = size.minDimension * (v / 100f)
+internal fun DrawScope.px(v: Float): Float = size.minDimension * (v / 100f)
 
 private fun DrawScope.drawPinkRibbon() {
     val strokeW = px(2.3f).coerceAtLeast(1.4f)

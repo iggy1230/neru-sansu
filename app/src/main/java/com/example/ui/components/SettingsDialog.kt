@@ -45,7 +45,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.game.AppEntitlements
 import com.example.game.GameUiState
+import com.example.ui.theme.BurstGoldDark
+import com.example.ui.theme.BurstOrange
 import com.example.ui.theme.CardBorder
 import com.example.ui.theme.CardWhite
 import com.example.ui.theme.CoralRed
@@ -59,6 +62,7 @@ import com.example.ui.theme.InkNavy
 import com.example.ui.theme.MintGreen
 import com.example.ui.theme.MintGreenDark
 import com.example.ui.theme.RoundedJapaneseFontFamily
+import com.example.ui.theme.SoftGold
 import com.example.ui.theme.SoftMint
 import com.example.ui.theme.SoftPeach
 import com.example.ui.theme.SoftSky
@@ -77,6 +81,7 @@ fun SettingsDialog(
     onBgmVolumeChange: (Float) -> Unit,
     onVoiceVolumeChange: (Float) -> Unit,
     onPreviewVoice: () -> Unit,
+    onToggleDevSimulateFreeMode: () -> Unit = {},
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -386,6 +391,45 @@ fun SettingsDialog(
                             fontSize = 12.5.sp,
                             color = InkNavy,
                         )
+                    }
+                }
+
+                // Dev test switch to preview the Free Trial vs Full Unlock Pack experience
+                if (AppEntitlements.DEV_FORCE_FULL_UNLOCK) {
+                    SettingsSectionCard(borderColor = BurstGoldDark.copy(alpha = 0.65f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                Text(
+                                    text = stringResource(R.string.settings_dev_free_label),
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.5.sp,
+                                    color = InkNavy,
+                                )
+                                Text(
+                                    text = stringResource(R.string.settings_dev_free_desc),
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp,
+                                    color = InkMuted,
+                                )
+                            }
+                            Switch(
+                                checked = state.devSimulateFreeMode,
+                                onCheckedChange = { onToggleDevSimulateFreeMode() },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = CardWhite,
+                                    checkedTrackColor = BurstOrange,
+                                    uncheckedThumbColor = CardWhite,
+                                    uncheckedTrackColor = CardBorder,
+                                ),
+                                modifier = Modifier.testTag("settings_dev_free_switch"),
+                            )
+                        }
                     }
                 }
 

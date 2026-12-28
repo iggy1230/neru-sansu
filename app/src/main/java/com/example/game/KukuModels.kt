@@ -236,6 +236,8 @@ data class GameUiState(
     val scoreRankings: List<RankingEntry> = emptyList(),
     val survivalRankings: List<RankingEntry> = emptyList(),
     val latestRankingId: String? = null,
+    val isFullUnlocked: Boolean = AppEntitlements.DEV_FORCE_FULL_UNLOCK,
+    val devSimulateFreeMode: Boolean = false,
     // Battle state
     val remainingSeconds: Int = GameEngine.ROUND_DURATION_SECONDS,
     val survivalTimeMs: Long = GameEngine.SURVIVAL_MAX_TIME_MS,
@@ -269,6 +271,7 @@ data class GameUiState(
     val isWeakPracticeMode: Boolean get() = mode == GameMode.WEAK_PRACTICE
     val isPracticeLikeMode: Boolean get() = isPracticeMode || isWeakPracticeMode
     val isSurvivalMode: Boolean get() = mode == GameMode.SURVIVAL
+    val hasFullAccess: Boolean get() = isFullUnlocked && !devSimulateFreeMode
     val hasStudentId: Boolean get() = playerName.isNotBlank()
     val weakQuestionCount: Int get() = weakQuestions.size
     val totalTableStars: Int get() = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }

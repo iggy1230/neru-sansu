@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
                                 onSelectTitle = viewModel::selectTitle,
                                 onPracticeTableClick = viewModel::startPracticeTable,
                                 onSaveStudentName = viewModel::saveStudentProfile,
+                                onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
                             )
                         }
 
@@ -112,6 +113,7 @@ class MainActivity : ComponentActivity() {
                                     onSelectTitle = viewModel::selectTitle,
                                     onPracticeTableClick = viewModel::startPracticeTable,
                                     onSaveStudentName = viewModel::saveStudentProfile,
+                                    onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
                                 )
                             }
                         }
