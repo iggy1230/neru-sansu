@@ -300,24 +300,78 @@
       color: var(--hero-blue-dark);
     }
 
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .table-header-row .hint-text {
+      text-align: left;
+      flex: 1;
+      font-size: 11.5px;
+      margin: 0;
+    }
+    .stars-total-pill {
+      background: var(--soft-gold);
+      border: 1.5px solid var(--burst-gold-dark);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--burst-orange-dark);
+      white-space: nowrap;
+    }
+
     .table-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     .table-btn {
-      height: 52px;
+      height: 60px;
       --lip: 4px;
       --radius: 16px;
     }
+    .table-btn .cap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1.05;
+    }
+    .table-btn .btn-top-line {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
     .table-btn .num {
       font-family: var(--font-num);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
     }
     .table-btn .unit {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
+    }
+    .table-stars-row {
+      display: flex;
+      gap: 2px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .table-stars-row .s-unlit { opacity: 0.28; }
+    .weak-btn {
+      width: 100%;
+      height: 48px;
+      --lip: 4px;
+      --radius: 18px;
+      --top-color: #9C4DF4;
+      --lip-color: #6F29BD;
+      --btn-text: #FFFFFF;
+      font-size: 15px;
     }
 
     .warning-banner {
@@ -455,6 +509,12 @@
     }
     .hud-pill.practice {
       border-color: var(--hero-blue);
+      font-family: var(--font-num);
+      font-size: 16px;
+    }
+    .hud-pill.weak {
+      border-color: #9C4DF4;
+      color: #6F29BD;
       font-family: var(--font-num);
       font-size: 16px;
     }
@@ -687,13 +747,23 @@
       background: var(--card-white);
       border: 3px solid var(--ink-navy);
       border-radius: 20px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       font-size: clamp(16px, 4.8vw, 19px);
       font-weight: 900;
       color: var(--ink-navy);
       white-space: nowrap;
+      text-align: center;
       box-shadow: 0 3px 0 rgba(30,43,74,0.12);
     }
+    .speech-reading {
+      display: none;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--hero-blue);
+      margin-top: 1px;
+    }
+    .speech-reading.show { display: block; }
+    .speech-bubble.critical .speech-reading { color: var(--burst-orange-dark); }
     .speech-bubble.critical .speech-body {
       background: var(--soft-gold);
       border-color: var(--burst-orange-dark);
@@ -955,9 +1025,56 @@
       color: var(--coral-red-dark);
     }
     .wrong-box .retry-hint {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       color: var(--ink-muted);
+    }
+    .wrong-reading {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--burst-orange-dark);
+    }
+    .wrong-reading.show { display: block; }
+    .reading-hint-line {
+      display: none;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--hero-blue-dark);
+      margin-top: -2px;
+      margin-bottom: 2px;
+    }
+    .reading-hint-line.show { display: block; }
+    .reading-hint-line.weak { color: #9C4DF4; }
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reading-toggle-btn {
+      background: var(--soft-mint);
+      border: 2px solid var(--mint-green-dark);
+      border-radius: 999px;
+      padding: 0 12px;
+      height: 40px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--mint-green-dark);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reading-toggle-btn.off {
+      background: rgba(255,255,255,0.88);
+      border-color: rgba(30,43,74,0.45);
+      color: var(--ink-muted);
+    }
+    .wrong-chip-reading {
+      display: block;
+      font-family: var(--font-jp);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--burst-orange-dark);
     }
 
     .crit-row {
@@ -1135,6 +1252,186 @@
       background: var(--coral-red);
       color: var(--card-white);
     }
+    .result-banner.purple {
+      background: #9C4DF4;
+      color: var(--card-white);
+    }
+    .result-badges-row {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .result-badges-row.show { display: flex; }
+    .result-mini-badge {
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 2px solid var(--ink-navy);
+    }
+    .result-mini-badge.gold {
+      background: var(--burst-gold);
+      color: var(--ink-navy);
+    }
+    .result-mini-badge.mint {
+      background: var(--soft-mint);
+      border-color: var(--mint-green-dark);
+      color: var(--mint-green-dark);
+    }
+    .result-mini-badge.coral {
+      background: var(--soft-peach);
+      border-color: var(--coral-red);
+      color: var(--coral-red-dark);
+    }
+    /* ---------- DAILY PAW STAMP CARD ---------- */
+    .stamp-card {
+      width: 100%;
+      max-width: 440px;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.96);
+      border: 3px solid var(--ink-navy);
+      border-radius: 24px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stamp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stamp-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .stamp-streak-pill {
+      background: var(--gauge-track);
+      border: 1.5px solid var(--card-border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .stamp-streak-pill.active {
+      background: var(--soft-gold);
+      border-color: var(--burst-gold-dark);
+      color: var(--burst-orange-dark);
+    }
+    .stamp-week-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .stamp-day {
+      background: rgba(230,236,247,0.7);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .stamp-day.stamped {
+      background: var(--soft-peach);
+      border-color: var(--coral-red);
+    }
+    .stamp-day.today {
+      border-width: 2.2px;
+    }
+    .stamp-day.today:not(.stamped) {
+      background: var(--soft-gold);
+      border-color: var(--burst-orange);
+    }
+    .stamp-day-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+    .stamp-day.today .stamp-day-label {
+      color: var(--ink-navy);
+    }
+    .stamp-paw-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+    .stamp-day.stamped .stamp-paw-circle {
+      background: var(--card-white);
+    }
+    .stamp-paw-svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .stamp-paw-svg.header {
+      width: 18px;
+      height: 18px;
+    }
+    .stamp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .stamp-status {
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .stamp-status.done {
+      color: var(--mint-green-dark);
+    }
+    .stamp-total {
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+    }
+    .wrong-review-card {
+      display: none;
+      background: var(--soft-peach);
+      border: 2px solid rgba(255,82,82,0.7);
+      border-radius: 18px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .wrong-review-card.show { display: block; }
+    .wrong-review-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--coral-red-dark);
+      margin-bottom: 6px;
+    }
+    .wrong-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .wrong-chip {
+      background: var(--card-white);
+      border: 1.5px solid rgba(255,82,82,0.6);
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-family: var(--font-num);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-navy);
+    }
     .result-stars {
       position: relative;
       z-index: 2;
@@ -1244,7 +1541,10 @@
     <section id="screen-start" class="screen active">
       <div class="start-top-bar">
         <div class="best-pill">🏆 <span id="start-best-text">ベスト 0</span></div>
-        <button id="start-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
+        <div class="top-right-actions">
+          <button id="start-reading-btn" class="reading-toggle-btn" aria-label="九九のよみ表示のオンオフ">よみ ON</button>
+          <button id="start-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
+        </div>
       </div>
 
       <div class="subtitle-chip">✨ さんすうバトル</div>
@@ -1273,7 +1573,10 @@
         </div>
 
         <div id="table-section">
-          <p id="mode-hint" class="hint-text">ぜんぶのだん (81もん)</p>
+          <div class="table-header-row">
+            <p id="mode-hint" class="hint-text">ぜんぶのだん (81もん)</p>
+            <span id="stars-total-pill" class="stars-total-pill">★ 0 / 27</span>
+          </div>
           <div style="height:6px"></div>
           <div id="table-grid" class="table-grid"></div>
           <div style="height:6px"></div>
@@ -1290,9 +1593,34 @@
           </div>
         </div>
 
+        <button class="arcade-btn weak-btn" id="start-weak-btn" style="display:none">
+          <span class="lip"></span><span class="cap" id="start-weak-label">🧠 にがて特訓（あと0もん）</span>
+        </button>
+
         <button class="arcade-btn start-btn" id="start-game-btn">
           <span class="lip"></span><span class="cap" id="start-btn-label">▶ スタート！</span>
         </button>
+      </div>
+
+      <div class="stamp-card" id="daily-stamp-card" aria-label="きょうの肉球スタンプ">
+        <div class="stamp-header">
+          <div class="stamp-title-wrap">
+            <svg class="stamp-paw-svg header" viewBox="0 0 100 100" aria-hidden="true">
+              <ellipse cx="19.5" cy="39" rx="9.5" ry="13" fill="#FF5252"></ellipse>
+              <ellipse cx="38.5" cy="22" rx="9.5" ry="14" fill="#FF5252"></ellipse>
+              <ellipse cx="61.5" cy="22" rx="9.5" ry="14" fill="#FF5252"></ellipse>
+              <ellipse cx="80.5" cy="39" rx="9.5" ry="13" fill="#FF5252"></ellipse>
+              <ellipse cx="50" cy="66" rx="28" ry="22" fill="#FF5252"></ellipse>
+            </svg>
+            <span>きょうの肉球スタンプ</span>
+          </div>
+          <span class="stamp-streak-pill" id="stamp-streak-pill">れんぞく 0日</span>
+        </div>
+        <div class="stamp-week-row" id="stamp-week-row"></div>
+        <div class="stamp-footer">
+          <span class="stamp-status" id="stamp-status-text">1かいあそぶとスタンプがたまるよ</span>
+          <span class="stamp-total" id="stamp-total-text">スタンプ 0こ</span>
+        </div>
       </div>
     </section>
 
@@ -1342,7 +1670,10 @@
             <canvas id="particle-canvas" class="particle-canvas"></canvas>
 
             <div id="speech-bubble" class="speech-bubble">
-              <div class="speech-body" id="speech-text">２×３＝６だにゃ🐾</div>
+              <div class="speech-body">
+                <div id="speech-text">２×３＝６だにゃ🐾</div>
+                <div id="speech-reading" class="speech-reading"></div>
+              </div>
               <svg class="speech-tail" viewBox="0 0 20 14" aria-hidden="true">
                 <path id="speech-tail-fill" d="M0 0 L8.5 12.5 L20 0 Z" fill="#FFFFFF"></path>
                 <path id="speech-tail-stroke" d="M0 1 L8.5 12.5 L20 1" fill="none" stroke="#1E2B4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -1361,8 +1692,10 @@
             <span id="eq-text" class="eq-text">2 × 3 =</span>
             <div id="eq-input" class="eq-input">?</div>
           </div>
+          <div id="reading-hint-line" class="reading-hint-line"></div>
           <div id="wrong-box" class="wrong-box">
             <div id="wrong-ans" class="ans">おしい！ こたえは 6</div>
+            <div id="wrong-reading" class="wrong-reading"></div>
             <div id="wrong-retry" class="retry-hint" style="display:none">もういちど入力してみよう！</div>
           </div>
           <div id="crit-row" class="crit-row active">
@@ -1408,12 +1741,20 @@
           <div id="result-hero-val" class="result-hero-val">0</div>
           <div id="result-hero-best" class="result-hero-best">ベスト 0</div>
         </div>
+        <div class="result-badges-row" id="result-badges-row"></div>
         <div class="stats-grid">
           <div class="stat-tile" style="background:var(--soft-mint)"><div class="lbl" id="stat1-lbl">せいかい</div><div class="val" id="stat1-val">0もん</div></div>
           <div class="stat-tile" style="background:var(--soft-gold)"><div class="lbl">最大コンボ</div><div class="val" id="stat2-val">0</div></div>
           <div class="stat-tile" style="background:var(--soft-sky)"><div class="lbl">レベル</div><div class="val" id="stat3-val">Lv.1</div></div>
           <div class="stat-tile" style="background:var(--soft-lavender)"><div class="lbl">クリティカル</div><div class="val" id="stat4-val">0かい</div></div>
         </div>
+        <div class="wrong-review-card" id="wrong-review-card">
+          <div class="wrong-review-title">今回まちがえた問題</div>
+          <div class="wrong-chips-wrap" id="wrong-chips-wrap"></div>
+        </div>
+        <button class="arcade-btn result-action-btn" id="result-weak-btn" style="display:none;--top-color:#9C4DF4;--lip-color:#6F29BD;--btn-text:#fff;font-size:17px">
+          <span class="lip"></span><span class="cap" id="result-weak-label">🧠 にがて特訓（あと0もん）</span>
+        </button>
         <button class="arcade-btn result-action-btn" id="next-table-btn" style="display:none;--top-color:var(--hero-blue);--lip-color:var(--hero-blue-dark);--btn-text:#fff">
           <span class="lip"></span><span class="cap" id="next-table-label">3のだん へ</span>
         </button>
@@ -1451,7 +1792,99 @@
         [0.88, 0.58],
       ];
 
+      const WEAK_MAX_QUEUE = 9;
+      const WEAK_MAX_COUNT = 9;
+
       // --- Storage ---
+      function sanitizeTableStars(raw) {
+        const out = {};
+        if (raw && typeof raw === "object") {
+          for (let d = 1; d <= 9; d++) {
+            const v = Number(raw[d] || 0);
+            if (v >= 1 && v <= 3) out[d] = Math.floor(v);
+          }
+        }
+        return out;
+      }
+      function sanitizeWeakMap(raw) {
+        const out = {};
+        if (raw && typeof raw === "object") {
+          for (const [k, v] of Object.entries(raw)) {
+            const m = /^([1-9])x([1-9])$/.exec(k);
+            const n = Math.min(WEAK_MAX_COUNT, Math.floor(Number(v || 0)));
+            if (m && n > 0) out[k] = n;
+          }
+        }
+        return out;
+      }
+      const KUKU_READINGS = [
+        [["いんいちが","いち"],["いんにが","に"],["いんさんが","さん"],["いんしが","し"],["いんごが","ご"],["いんろくが","ろく"],["いんしちが","しち"],["いんはちが","はち"],["いんくが","く"]],
+        [["にいちが","に"],["ににんが","し"],["にさんが","ろく"],["にしが","はち"],["にご","じゅう"],["にろく","じゅうに"],["にしち","じゅうし"],["にはち","じゅうろく"],["にく","じゅうはち"]],
+        [["さんいちが","さん"],["さんにが","ろく"],["さざんが","く"],["さんし","じゅうに"],["さんご","じゅうご"],["さぶろく","じゅうはち"],["さんしち","にじゅういち"],["さんぱ","にじゅうし"],["さんく","にじゅうしち"]],
+        [["しいちが","し"],["しにが","はち"],["しさん","じゅうに"],["しし","じゅうろく"],["しご","にじゅう"],["しろく","にじゅうし"],["ししち","にじゅうはち"],["しは","さんじゅうに"],["しく","さんじゅうろく"]],
+        [["ごいちが","ご"],["ごに","じゅう"],["ごさん","じゅうご"],["ごし","にじゅう"],["ごご","にじゅうご"],["ごろく","さんじゅう"],["ごしち","さんじゅうご"],["ごは","しじゅう"],["ごく","しじゅうご"]],
+        [["ろくいちが","ろく"],["ろくに","じゅうに"],["ろくさん","じゅうはち"],["ろくし","にじゅうし"],["ろくご","さんじゅう"],["ろくろく","さんじゅうろく"],["ろくしち","しじゅうに"],["ろくは","しじゅうはち"],["ろっく","ごじゅうし"]],
+        [["しちいちが","しち"],["しちに","じゅうし"],["しちさん","にじゅういち"],["しちし","にじゅうはち"],["しちご","さんじゅうご"],["しちろく","しじゅうに"],["しちしち","しじゅうく"],["しちは","ごじゅうろく"],["しちく","ろくじゅうさん"]],
+        [["はちいちが","はち"],["はちに","じゅうろく"],["はちさん","にじゅうし"],["はちし","さんじゅうに"],["はちご","しじゅう"],["はちろく","しじゅうはち"],["はちしち","ごじゅうろく"],["はっぱ","ろくじゅうし"],["はっく","しちじゅうに"]],
+        [["くいちが","く"],["くに","じゅうはち"],["くさん","にじゅうしち"],["くし","さんじゅうろく"],["くご","しじゅうご"],["くろく","ごじゅうし"],["くしち","ろくじゅうさん"],["くは","しちじゅうに"],["くく","はちじゅういち"]],
+      ];
+      function getKukuReading(l, r) {
+        if (l < 1 || l > 9 || r < 1 || r > 9) return null;
+        const pair = KUKU_READINGS[l - 1][r - 1];
+        return { chant: pair[0], answer: pair[1], full: `${pair[0]} ${pair[1]}`, hint: `${pair[0]} …` };
+      }
+
+      const WEEK_LABELS = ["月", "火", "水", "木", "金", "土", "日"];
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      function todayDateKey() {
+        return formatDateKey(new Date());
+      }
+      function yesterdayDateKey() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return formatDateKey(d);
+      }
+      function sanitizeStampHistory(raw) {
+        if (!Array.isArray(raw)) return [];
+        const valid = new Set();
+        for (const item of raw) {
+          if (typeof item === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item)) valid.add(item);
+        }
+        return Array.from(valid).sort().slice(-21);
+      }
+      function buildWeekStamps(historyArr, today) {
+        const historySet = new Set(historyArr);
+        const now = new Date();
+        const offsetFromMonday = (now.getDay() + 6) % 7;
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offsetFromMonday);
+        const out = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+          const key = formatDateKey(d);
+          out.push({
+            dateKey: key,
+            dayLabel: WEEK_LABELS[i],
+            isStamped: historySet.has(key),
+            isToday: key === today,
+          });
+        }
+        return out;
+      }
+      function pawSvgHtml(fillColor) {
+        return `<svg class="stamp-paw-svg" viewBox="0 0 100 100" aria-hidden="true">` +
+          `<ellipse cx="19.5" cy="39" rx="9.5" ry="13" fill="${fillColor}"></ellipse>` +
+          `<ellipse cx="38.5" cy="22" rx="9.5" ry="14" fill="${fillColor}"></ellipse>` +
+          `<ellipse cx="61.5" cy="22" rx="9.5" ry="14" fill="${fillColor}"></ellipse>` +
+          `<ellipse cx="80.5" cy="39" rx="9.5" ry="13" fill="${fillColor}"></ellipse>` +
+          `<ellipse cx="50" cy="66" rx="28" ry="22" fill="${fillColor}"></ellipse>` +
+          `</svg>`;
+      }
+
       function loadPrefs() {
         try {
           const parsed = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
@@ -1459,9 +1892,20 @@
             bestScore: Number(parsed.bestScore || 0),
             survivalBest: Number(parsed.survivalBest || 0),
             isMuted: Boolean(parsed.isMuted),
+            showKukuReading: parsed.showKukuReading !== false,
+            tableStars: sanitizeTableStars(parsed.tableStars),
+            weakQuestions: sanitizeWeakMap(parsed.weakQuestions),
+            stampLastDate: typeof parsed.stampLastDate === "string" ? parsed.stampLastDate : "",
+            stampStreak: Math.max(0, Math.floor(Number(parsed.stampStreak || 0))),
+            stampTotal: Math.max(0, Math.floor(Number(parsed.stampTotal || 0))),
+            stampHistory: sanitizeStampHistory(parsed.stampHistory),
           };
         } catch {
-          return { bestScore: 0, survivalBest: 0, isMuted: false };
+          return {
+            bestScore: 0, survivalBest: 0, isMuted: false, showKukuReading: true,
+            tableStars: {}, weakQuestions: {},
+            stampLastDate: "", stampStreak: 0, stampTotal: 0, stampHistory: [],
+          };
         }
       }
       function savePrefs() {
@@ -1470,6 +1914,13 @@
             bestScore: state.bestScore,
             survivalBest: state.survivalBest,
             isMuted: state.isMuted,
+            showKukuReading: state.showKukuReading,
+            tableStars: state.tableStars,
+            weakQuestions: state.weakQuestions,
+            stampLastDate: state.stampLastDate,
+            stampStreak: state.stampStreak,
+            stampTotal: state.stampTotal,
+            stampHistory: state.stampHistory,
           }));
         } catch {}
       }
@@ -1720,6 +2171,18 @@
         bestScore: prefs.bestScore,
         survivalBest: prefs.survivalBest,
         isMuted: prefs.isMuted,
+        showKukuReading: prefs.showKukuReading,
+        tableStars: prefs.tableStars,
+        weakQuestions: prefs.weakQuestions,
+        stampLastDate: prefs.stampLastDate,
+        stampStreak: prefs.stampStreak,
+        stampTotal: prefs.stampTotal,
+        stampHistory: prefs.stampHistory,
+        weakQueue: [],
+        weakTotalCount: 0,
+        sessionWrongMap: new Map(),
+        retriedCurrent: false,
+        sessionWeakCleared: 0,
         remainingSec: ROUND_SECONDS,
         survivalTimeMs: SURVIVAL_MAX_MS,
         survivalSnackStreak: 0,
@@ -1754,8 +2217,23 @@
 
       // --- Helpers ---
       const toFullWidth = n => String(n).replace(/[0-9]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0));
+      const getTotalStars = () => {
+        let s = 0;
+        for (let d = 1; d <= 9; d++) s += Math.min(3, Math.max(0, state.tableStars[d] || 0));
+        return s;
+      };
+      const buildWeakQueue = (nowMs) => Object.entries(state.weakQuestions)
+        .filter(([, c]) => c > 0)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, WEAK_MAX_QUEUE)
+        .map(([k]) => {
+          const [l, r] = k.split("x").map(Number);
+          return { left: l, right: r, askedAt: nowMs };
+        });
+      const stepTotal = () => state.mode === "WEAK_PRACTICE" ? Math.max(1, state.weakTotalCount) : PRACTICE_TOTAL;
+      const isPracticeLike = () => state.mode === "PRACTICE_ORDER" || state.mode === "WEAK_PRACTICE";
       const activeTables = () => {
-        if (state.mode === "ALL_TABLES" || state.mode === "SURVIVAL") return [1,2,3,4,5,6,7,8,9];
+        if (state.mode === "ALL_TABLES" || state.mode === "SURVIVAL" || state.mode === "WEAK_PRACTICE") return [1,2,3,4,5,6,7,8,9];
         if (state.mode === "PRACTICE_ORDER") return [state.practiceTable];
         return Array.from(state.selectedTables).sort((a,b)=>a-b);
       };
@@ -1809,6 +2287,9 @@
         bestEl.textContent = state.mode === "SURVIVAL" ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
         document.getElementById("start-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
         document.getElementById("start-mute-btn").classList.toggle("muted", state.isMuted);
+        const rBtn = document.getElementById("start-reading-btn");
+        rBtn.textContent = state.showKukuReading ? "よみ ON" : "よみ OFF";
+        rBtn.classList.toggle("off", !state.showKukuReading);
         document.getElementById("battle-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
         document.getElementById("battle-mute-btn").classList.toggle("muted", state.isMuted);
 
@@ -1837,6 +2318,7 @@
         hint.textContent = isPractice
           ? "えらんだ段を ×1〜×9 のじゅんばんでれんしゅう！"
           : state.mode === "ALL_TABLES" ? "ぜんぶのだん (81もん)" : "あそぶ段をえらんでね（いくつでもOK）";
+        document.getElementById("stars-total-pill").textContent = `★ ${getTotalStars()} / 27`;
 
         const grid = document.getElementById("table-grid");
         grid.innerHTML = "";
@@ -1844,14 +2326,19 @@
           const btn = document.createElement("button");
           btn.className = "arcade-btn table-btn";
           const sel = state.mode === "ALL_TABLES" || (isPractice ? state.practiceTable === dan : state.selectedTables.has(dan));
-          let top = "#FFFFFF", lip = "#D7E4F5", txt = "#4F6087";
-          if (state.mode === "ALL_TABLES") { top = "rgba(30,136,255,0.9)"; lip = "#0E5EC2"; txt = "#FFFFFF"; }
-          else if (isPractice && sel) { top = "#1E88FF"; lip = "#0E5EC2"; txt = "#FFFFFF"; }
-          else if (sel) { top = "#FFC928"; lip = "#E09900"; txt = "#1E2B4A"; }
+          const danStars = Math.min(3, Math.max(0, state.tableStars[dan] || 0));
+          let top = "#FFFFFF", lip = "#D7E4F5", txt = "#4F6087", litCol = "#F08C00", unlitCol = "rgba(79,96,135,0.28)";
+          if (state.mode === "ALL_TABLES") { top = "rgba(30,136,255,0.9)"; lip = "#0E5EC2"; txt = "#FFFFFF"; litCol = "#FFD43B"; unlitCol = "rgba(255,255,255,0.38)"; }
+          else if (isPractice && sel) { top = "#1E88FF"; lip = "#0E5EC2"; txt = "#FFFFFF"; litCol = "#FFD43B"; unlitCol = "rgba(255,255,255,0.38)"; }
+          else if (sel) { top = "#FFC928"; lip = "#E09900"; txt = "#1E2B4A"; litCol = "#D9480F"; unlitCol = "rgba(30,43,74,0.22)"; }
           btn.style.setProperty("--top-color", top);
           btn.style.setProperty("--lip-color", lip);
           btn.style.setProperty("--btn-text", txt);
-          btn.innerHTML = `<span class="lip"></span><span class="cap"><span class="num">${dan}</span><span class="unit">のだん</span></span>`;
+          let starHtml = "";
+          for (let s = 1; s <= 3; s++) {
+            starHtml += `<span style="color:${s <= danStars ? litCol : unlitCol}">★</span>`;
+          }
+          btn.innerHTML = `<span class="lip"></span><span class="cap"><span class="btn-top-line"><span class="num">${dan}</span><span class="unit">のだん</span></span><span class="table-stars-row" aria-label="${dan}のだん ほし${danStars}こ">${starHtml}</span></span>`;
           btn.onclick = () => {
             unlockAudio(); sfx.tap();
             document.getElementById("select-warning").classList.remove("show");
@@ -1866,6 +2353,15 @@
           grid.appendChild(btn);
         }
 
+        const weakCount = Object.keys(state.weakQuestions).length;
+        const weakBtn = document.getElementById("start-weak-btn");
+        if (weakCount > 0) {
+          weakBtn.style.display = "block";
+          document.getElementById("start-weak-label").textContent = `🧠 にがて特訓（あと${weakCount}もん）`;
+        } else {
+          weakBtn.style.display = "none";
+        }
+
         const startBtn = document.getElementById("start-game-btn");
         const startLbl = document.getElementById("start-btn-label");
         if (isSurvival) {
@@ -1878,6 +2374,37 @@
           startLbl.textContent = isPractice ? "▶ れんしゅう開始！" : "▶ スタート！";
         }
         startBtn.style.setProperty("--btn-text", "#FFFFFF");
+
+        renderStampCard();
+      }
+
+      function renderStampCard() {
+        const today = todayDateKey();
+        const yesterday = yesterdayDateKey();
+        const effectiveStreak = (state.stampLastDate === today || state.stampLastDate === yesterday) ? state.stampStreak : 0;
+        const stampedToday = state.stampLastDate === today;
+        const weekStamps = buildWeekStamps(state.stampHistory, today);
+
+        const streakPill = document.getElementById("stamp-streak-pill");
+        streakPill.textContent = `れんぞく ${effectiveStreak}日`;
+        streakPill.classList.toggle("active", effectiveStreak > 0);
+
+        const weekRow = document.getElementById("stamp-week-row");
+        weekRow.innerHTML = "";
+        for (const day of weekStamps) {
+          const cell = document.createElement("div");
+          cell.className = `stamp-day${day.isStamped ? " stamped" : ""}${day.isToday ? " today" : ""}`;
+          cell.setAttribute("aria-label", `${day.dayLabel}曜日 ${day.isStamped ? "肉球スタンプ ゲット済み" : "肉球スタンプ まだ"}`);
+          const pawColor = day.isStamped ? "#FF5252" : "rgba(79,96,135,0.2)";
+          cell.innerHTML = `<span class="stamp-day-label">${day.dayLabel}</span><div class="stamp-paw-circle">${pawSvgHtml(pawColor)}</div>`;
+          weekRow.appendChild(cell);
+        }
+
+        const statusEl = document.getElementById("stamp-status-text");
+        statusEl.textContent = stampedToday ? "きょうはゲットずみ！" : "1かいあそぶとスタンプがたまるよ";
+        statusEl.classList.toggle("done", stampedToday);
+
+        document.getElementById("stamp-total-text").textContent = `スタンプ ${state.stampTotal}こ`;
       }
 
       // --- Render Stage Background ---
@@ -2031,12 +2558,15 @@
         }
       }
 
-      function showSpeechBubble(text, mode = "normal") {
+      function showSpeechBubble(text, mode = "normal", readingText = "") {
         const b = document.getElementById("speech-bubble");
         const t = document.getElementById("speech-text");
+        const sr = document.getElementById("speech-reading");
         const tf = document.getElementById("speech-tail-fill");
         const ts = document.getElementById("speech-tail-stroke");
         t.textContent = text;
+        sr.textContent = readingText || "";
+        sr.classList.toggle("show", Boolean(readingText));
         b.className = `speech-bubble ${mode}`;
         const fill = mode === "snack" ? "#E3FCEF" : mode === "critical" ? "#FFF7D6" : "#FFFFFF";
         const stroke = mode === "snack" ? "#17964E" : mode === "critical" ? "#D45200" : "#1E2B4A";
@@ -2091,9 +2621,15 @@
         const modePill = document.getElementById("hud-mode-pill");
         const isSurvival = state.mode === "SURVIVAL";
         const isPractice = state.mode === "PRACTICE_ORDER";
+        const isWeak = state.mode === "WEAK_PRACTICE";
         if (isSurvival) {
           modePill.className = "hud-pill survival";
           modePill.innerHTML = `🔥 第${state.correctCount + 1}もん`;
+        } else if (isWeak) {
+          modePill.className = "hud-pill weak";
+          const total = stepTotal();
+          const step = Math.min(total, state.practiceIndex + 1);
+          modePill.innerHTML = `🧠 ${step} / ${total}`;
         } else if (isPractice) {
           modePill.className = "hud-pill practice";
           const step = Math.min(PRACTICE_TOTAL, state.practiceIndex + 1);
@@ -2126,7 +2662,10 @@
           const alive = state.enemies.filter(e => e.hp > 0).length;
           gLeft.textContent = "👑 くくキング";
           gFill.className = "hp-fill";
-          if (isPractice) {
+          if (isWeak) {
+            gRight.style.color = "#9C4DF4";
+            gRight.textContent = `にがて特訓 ・ のこり ${Math.max(0, stepTotal() - state.practiceIndex)}もん`;
+          } else if (isPractice) {
             gRight.style.color = "var(--hero-blue)";
             gRight.textContent = `×1〜×9 ・ のこり ${Math.max(0, PRACTICE_TOTAL - state.practiceIndex)}もん`;
           } else {
@@ -2143,13 +2682,15 @@
         const card = document.getElementById("equation-card");
         card.classList.toggle("wrong", isWrong);
         const steps = document.getElementById("practice-steps");
-        if (state.mode === "PRACTICE_ORDER") {
+        const isWeak = state.mode === "WEAK_PRACTICE";
+        if (isPracticeLike()) {
+          const total = stepTotal();
           steps.classList.add("show");
           steps.innerHTML = "";
-          for (let i = 0; i < PRACTICE_TOTAL; i++) {
+          for (let i = 0; i < total; i++) {
             const d = document.createElement("div");
             d.className = `step-pill ${i < state.practiceIndex ? "done" : i === state.practiceIndex ? "current" : ""}`;
-            d.textContent = `×${i + 1}`;
+            d.textContent = isWeak ? `${i + 1}` : `×${i + 1}`;
             steps.appendChild(d);
           }
         } else {
@@ -2158,14 +2699,24 @@
 
         document.getElementById("eq-main").style.display = isWrong ? "none" : "flex";
         document.getElementById("wrong-box").style.display = isWrong ? "flex" : "none";
+        const hintEl = document.getElementById("reading-hint-line");
+        const wrEl = document.getElementById("wrong-reading");
         if (isWrong) {
+          hintEl.classList.remove("show");
           document.getElementById("wrong-ans").textContent = `おしい！ こたえは ${wrongAns}`;
-          document.getElementById("wrong-retry").style.display = state.mode === "PRACTICE_ORDER" ? "block" : "none";
+          const rd = state.showKukuReading ? getKukuReading(state.question.left, state.question.right) : null;
+          wrEl.textContent = rd ? rd.full : "";
+          wrEl.classList.toggle("show", Boolean(rd));
+          document.getElementById("wrong-retry").style.display = isPracticeLike() ? "block" : "none";
         } else {
+          wrEl.classList.remove("show");
           document.getElementById("eq-text").textContent = `${state.question.left} × ${state.question.right} =`;
           const inp = document.getElementById("eq-input");
           inp.textContent = state.inputText || "?";
           inp.classList.toggle("filled", state.inputText.length > 0);
+          const rd = (state.showKukuReading && isPracticeLike()) ? getKukuReading(state.question.left, state.question.right) : null;
+          hintEl.textContent = rd ? rd.hint : "";
+          hintEl.className = `reading-hint-line ${rd ? "show" : ""} ${isWeak ? "weak" : ""}`;
         }
 
         document.getElementById("key-clear").disabled = state.locked || state.inputText.length === 0;
@@ -2205,6 +2756,13 @@
         timerInt = null; tickInt = null; wrongTimer = null; bgRaf = null;
       }
 
+      function startWeakPractice() {
+        const q = buildWeakQueue(performance.now());
+        if (q.length === 0) return;
+        state.mode = "WEAK_PRACTICE";
+        startGame();
+      }
+
       function startGame() {
         unlockAudio();
         if (state.mode === "SELECTED_TABLES" && state.selectedTables.size === 0) {
@@ -2212,11 +2770,23 @@
           document.getElementById("select-warning").classList.add("show");
           return;
         }
+        const now = performance.now();
+        if (state.mode === "WEAK_PRACTICE") {
+          state.weakQueue = buildWeakQueue(now);
+          state.weakTotalCount = state.weakQueue.length;
+          if (state.weakQueue.length === 0) state.mode = "ALL_TABLES";
+        } else {
+          state.weakQueue = [];
+          state.weakTotalCount = 0;
+        }
         sfx.levelUp();
         stopLoops();
-        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isWeak = state.mode === "WEAK_PRACTICE";
+        const isPracticeLikeMode = isPracticeLike();
         const isSurvival = state.mode === "SURVIVAL";
-        const now = performance.now();
+        state.sessionWrongMap = new Map();
+        state.retriedCurrent = false;
+        state.sessionWeakCleared = 0;
         state.battleStartMs = now;
         state.lastTickMs = now;
         state.practiceIndex = 0;
@@ -2235,10 +2805,10 @@
         state.inputText = "";
         state.locked = false;
         state.lastQKey = "";
-        state.enemies = makeSquad(isPractice, 1);
+        state.enemies = makeSquad(isPracticeLikeMode, 1);
         const t = pickTarget();
         state.targetId = t ? t.id : null;
-        state.question = nextQuestion();
+        state.question = isWeak ? { ...state.weakQueue[0], askedAt: now } : nextQuestion();
         particles = [];
         document.getElementById("popup-layer").innerHTML = "";
         document.getElementById("callout-pill").className = "callout-pill";
@@ -2249,9 +2819,9 @@
         renderEnemies();
         renderEquation();
         renderGaugeSlot();
-        startBgm(isPractice);
+        startBgm(isPracticeLikeMode);
 
-        if (!isPractice && !isSurvival) {
+        if (!isPracticeLikeMode && !isSurvival) {
           timerInt = setInterval(() => {
             if (state.screen !== "BATTLE" || state.isPaused) return;
             state.remainingSec = Math.max(0, state.remainingSec - 1);
@@ -2289,6 +2859,7 @@
         sfx.tap();
         stopBgm();
         stopLoops();
+        if (state.mode === "WEAK_PRACTICE") state.mode = "ALL_TABLES";
         showScreen("START");
       }
 
@@ -2351,25 +2922,44 @@
         state.specialGauge = Math.min(SPECIAL_MAX, state.specialGauge + (isCrit ? 28 : 22));
 
         const isPractice = state.mode === "PRACTICE_ORDER";
+        const isWeak = state.mode === "WEAK_PRACTICE";
+        const isPracticeLikeMode = isPractice || isWeak;
         const isSurvival = state.mode === "SURVIVAL";
-        if (isPractice) state.practiceIndex++;
-        const practiceDone = isPractice && state.practiceIndex >= PRACTICE_TOTAL;
+        const totalSteps = stepTotal();
+        if (isPracticeLikeMode) state.practiceIndex++;
+        const practiceDone = isPracticeLikeMode && state.practiceIndex >= totalSteps;
+
+        const qKey = `${prevQ.left}x${prevQ.right}`;
+        let overcameWeak = false;
+        if (state.weakQuestions[qKey] && (!state.retriedCurrent || isWeak)) {
+          const nextC = state.weakQuestions[qKey] - 1;
+          if (nextC <= 0) {
+            delete state.weakQuestions[qKey];
+            overcameWeak = true;
+            state.sessionWeakCleared++;
+          } else {
+            state.weakQuestions[qKey] = nextC;
+          }
+          savePrefs();
+        }
+        state.retriedCurrent = false;
 
         const hitIds = new Set();
         const target = pickTarget();
         for (const e of state.enemies) {
           if (practiceDone && e.hp > 0) {
-            spawnPopup(e.slot, `-${e.hp}`, "撃破!", true, true);
+            spawnPopup(e.slot, `-${e.hp}`, overcameWeak ? "こくふく!" : "撃破!", true, true);
             const [fx, fy] = SLOT_POS[e.slot];
             spawnParticles(fx, fy, 16);
             e.hp = 0; hitIds.add(e.id);
           } else if (target && e.id === target.id) {
             const raw = Math.max(0, e.hp - damage);
-            e.hp = isPractice && e.boss ? Math.max(1, raw) : raw;
+            e.hp = isPracticeLikeMode && e.boss ? Math.max(1, raw) : raw;
             hitIds.add(e.id);
             const [fx, fy] = SLOT_POS[e.slot];
-            spawnPopup(e.slot, `-${damage}`, e.hp === 0 ? "撃破!" : isCrit ? "クリティカル!" : null, isCrit, false);
-            spawnParticles(fx, fy, e.hp === 0 ? 18 : isCrit ? 12 : 7);
+            const sub = overcameWeak ? "こくふく!" : e.hp === 0 ? "撃破!" : isCrit ? "クリティカル!" : null;
+            spawnPopup(e.slot, `-${damage}`, sub, isCrit || overcameWeak, overcameWeak);
+            spawnParticles(fx, fy, e.hp === 0 ? 18 : (isCrit || overcameWeak) ? 12 : 7);
           }
         }
 
@@ -2378,7 +2968,8 @@
         else sfx.correct();
 
         animateHero("lunge", 240);
-        showSpeechBubble(`${toFullWidth(prevQ.left)}×${toFullWidth(prevQ.right)}＝${toFullWidth(prevQ.answer)}だにゃ🐾`, isCrit ? "critical" : "normal");
+        const rd = state.showKukuReading ? getKukuReading(prevQ.left, prevQ.right) : null;
+        showSpeechBubble(`${toFullWidth(prevQ.left)}×${toFullWidth(prevQ.right)}＝${toFullWidth(prevQ.answer)}だにゃ🐾`, isCrit ? "critical" : "normal", rd ? rd.full : "");
 
         if (leveledUp) showCallout(`LEVEL UP! Lv.${state.level}`, "lvl");
         else if (state.combo >= 2) showCallout(`⚡ ${state.combo} コンボ！`, `combo ${state.combo >= 5 ? "hot" : ""}`);
@@ -2407,7 +2998,11 @@
         const nextT = pickTarget();
         state.targetId = nextT ? nextT.id : null;
         state.inputText = "";
-        if (!cleared) state.question = nextQuestion();
+        if (!cleared) {
+          state.question = isWeak
+            ? { ...(state.weakQueue[state.practiceIndex] || state.question), askedAt: now }
+            : nextQuestion();
+        }
 
         renderBattleHud();
         renderEnemies(hitIds);
@@ -2431,21 +3026,32 @@
         shakeScreen();
         animateHero("wobble", 260);
         state.combo = 0;
+        const q = state.question;
+        const qKey = `${q.left}x${q.right}`;
+        const ans = q.left * q.right;
+        if (!state.sessionWrongMap.has(qKey)) {
+          state.sessionWrongMap.set(qKey, { left: q.left, right: q.right, answer: ans });
+        }
+        if (!state.retriedCurrent) {
+          state.weakQuestions[qKey] = Math.min(WEAK_MAX_COUNT, (state.weakQuestions[qKey] || 0) + 1);
+          savePrefs();
+        }
+        state.retriedCurrent = true;
         if (state.mode === "SURVIVAL" && !state.survivalSnackReady) state.survivalSnackStreak = 0;
         state.locked = true;
-        const ans = state.question.left * state.question.right;
         document.getElementById("callout-pill").className = "callout-pill";
         renderBattleHud();
         renderEquation(true, ans);
         renderGaugeSlot();
 
         clearTimeout(wrongTimer);
-        const waitMs = state.mode === "PRACTICE_ORDER" ? PRACTICE_WRONG_MS : WRONG_MS;
+        const waitMs = isPracticeLike() ? PRACTICE_WRONG_MS : WRONG_MS;
         wrongTimer = setTimeout(() => {
           if (state.screen !== "BATTLE") return;
-          if (state.mode === "PRACTICE_ORDER") {
+          if (isPracticeLike()) {
             state.question = { ...state.question, askedAt: performance.now() };
           } else {
+            state.retriedCurrent = false;
             state.question = nextQuestion();
           }
           state.inputText = "";
@@ -2463,12 +3069,12 @@
         animateHero("special", 320);
         showCallout("ドカーン！！", "");
         const dmg = 55 + (state.level - 1) * 14;
-        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isPracticeLikeMode = isPracticeLike();
         const hitIds = new Set();
         for (const e of state.enemies) {
           if (e.hp <= 0) continue;
           const raw = Math.max(0, e.hp - dmg);
-          e.hp = isPractice && e.boss ? Math.max(1, raw) : raw;
+          e.hp = isPracticeLikeMode && e.boss ? Math.max(1, raw) : raw;
           hitIds.add(e.id);
           const [fx, fy] = SLOT_POS[e.slot];
           spawnPopup(e.slot, `-${dmg}`, "バースト!", true, true);
@@ -2516,24 +3122,62 @@
         stopLoops();
         stopBgm();
         const isPractice = state.mode === "PRACTICE_ORDER";
+        const isWeak = state.mode === "WEAK_PRACTICE";
+        const isPracticeLikeMode = isPractice || isWeak;
         const isSurvival = state.mode === "SURVIVAL";
-        const bonus = isCleared && !isPractice && !isSurvival ? state.remainingSec * 35 : 0;
+        const bonus = isCleared && !isPracticeLikeMode && !isSurvival ? state.remainingSec * 35 : 0;
         state.score += bonus;
         state.bestScore = Math.max(state.bestScore, state.score);
         const isNewRecord = isSurvival && state.correctCount > state.survivalBest && state.correctCount > 0;
         if (isSurvival) state.survivalBest = Math.max(state.survivalBest, state.correctCount);
-        savePrefs();
         if (playSound) { if (isCleared) sfx.clear(); else sfx.levelUp(); }
 
-        const stars = isPractice
-          ? (state.maxCombo >= 7 || state.criticalCount >= 4 ? 3 : 2)
-          : isSurvival
-            ? (state.correctCount >= 25 ? 3 : state.correctCount >= 12 ? 2 : 1)
-            : (isCleared || state.score >= 2800 || state.correctCount >= 18 ? 3 : state.score >= 1300 || state.correctCount >= 9 ? 2 : 1);
+        const stars = isWeak
+          ? (state.weakTotalCount <= 0 ? 2 : (state.maxCombo >= state.weakTotalCount || state.criticalCount >= Math.ceil(state.weakTotalCount / 2) ? 3 : 2))
+          : isPractice
+            ? (state.maxCombo >= 7 || state.criticalCount >= 4 ? 3 : 2)
+            : isSurvival
+              ? (state.correctCount >= 25 ? 3 : state.correctCount >= 12 ? 2 : 1)
+              : (isCleared || state.score >= 2800 || state.correctCount >= 18 ? 3 : state.score >= 1300 || state.correctCount >= 9 ? 2 : 1);
+
+        let targetTable = null;
+        if (isPractice && isCleared) targetTable = state.practiceTable;
+        else if (state.mode === "SELECTED_TABLES" && state.selectedTables.size === 1 && (isCleared || state.correctCount >= 9)) {
+          targetTable = Array.from(state.selectedTables)[0];
+        }
+        let earnedTableStar = false;
+        let updatedStars = 0;
+        if (targetTable !== null) {
+          const prevS = Math.min(3, Math.max(0, state.tableStars[targetTable] || 0));
+          updatedStars = Math.max(prevS, Math.min(3, Math.max(1, stars)));
+          earnedTableStar = updatedStars > prevS;
+          if (earnedTableStar) state.tableStars[targetTable] = updatedStars;
+        }
+        // Record daily paw stamp once per calendar day when a round finishes
+        const today = todayDateKey();
+        const yesterday = yesterdayDateKey();
+        const prevStampDate = state.stampLastDate;
+        const earnedDailyStamp = prevStampDate !== today;
+        let nextStampStreak = state.stampStreak;
+        let nextStampTotal = state.stampTotal;
+        const historySet = new Set(state.stampHistory);
+        if (earnedDailyStamp) {
+          nextStampStreak = prevStampDate === yesterday ? nextStampStreak + 1 : 1;
+          nextStampTotal += 1;
+          historySet.add(today);
+        } else if (nextStampStreak <= 0) {
+          nextStampStreak = 1;
+        }
+        state.stampLastDate = today;
+        state.stampStreak = nextStampStreak;
+        state.stampTotal = nextStampTotal;
+        state.stampHistory = Array.from(historySet).sort().slice(-21);
+
+        savePrefs();
 
         const banner = document.getElementById("result-banner");
-        banner.className = `result-banner ${isCleared ? "" : isSurvival ? "red" : "orange"}`;
-        banner.textContent = isSurvival ? "サバイバル結果" : isPractice ? "れんしゅうクリア！" : isCleared ? "クリア！" : "タイムアップ！";
+        banner.className = `result-banner ${isWeak ? "purple" : isCleared ? "" : isSurvival ? "red" : "orange"}`;
+        banner.textContent = isWeak ? "にがてこくふく！" : isSurvival ? "サバイバル結果" : isPractice ? "れんしゅうクリア！" : isCleared ? "クリア！" : "タイムアップ！";
 
         const starsEl = document.getElementById("result-stars");
         starsEl.innerHTML = [1,2,3].map(i => `<span class="${i===2?"big":""} ${i>stars?"dim":""}">⭐</span>`).join("");
@@ -2543,11 +3187,58 @@
         document.getElementById("result-hero-val").textContent = isSurvival ? `${state.correctCount}もん` : String(state.score);
         document.getElementById("result-hero-best").textContent = isSurvival ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
 
+        const badgesRow = document.getElementById("result-badges-row");
+        badgesRow.innerHTML = "";
+        if (earnedDailyStamp) {
+          const b = document.createElement("span");
+          b.className = "result-mini-badge coral";
+          b.textContent = `きょうの肉球スタンプGET！ ${state.stampStreak}日れんぞく`;
+          badgesRow.appendChild(b);
+        }
+        if (earnedTableStar && targetTable !== null) {
+          const b = document.createElement("span");
+          b.className = "result-mini-badge gold";
+          b.textContent = updatedStars >= 3 ? `${targetTable}のだん マスター★3！` : `${targetTable}のだん ★${updatedStars}！`;
+          badgesRow.appendChild(b);
+        }
+        if (state.sessionWeakCleared > 0) {
+          const b = document.createElement("span");
+          b.className = "result-mini-badge mint";
+          b.textContent = `にがて ${state.sessionWeakCleared}もん こくふく！`;
+          badgesRow.appendChild(b);
+        }
+        badgesRow.classList.toggle("show", badgesRow.children.length > 0);
+
         document.getElementById("stat1-lbl").textContent = isSurvival ? "スコア" : "せいかい";
         document.getElementById("stat1-val").textContent = isSurvival ? String(state.score) : `${state.correctCount}もん`;
         document.getElementById("stat2-val").textContent = String(state.maxCombo);
         document.getElementById("stat3-val").textContent = `Lv.${state.level}`;
         document.getElementById("stat4-val").textContent = `${state.criticalCount}かい`;
+
+        const wrongCard = document.getElementById("wrong-review-card");
+        const wrongWrap = document.getElementById("wrong-chips-wrap");
+        if (state.sessionWrongMap.size > 0) {
+          wrongWrap.innerHTML = "";
+          for (const w of state.sessionWrongMap.values()) {
+            const chip = document.createElement("span");
+            chip.className = "wrong-chip";
+            const rd = state.showKukuReading ? getKukuReading(w.left, w.right) : null;
+            chip.innerHTML = `${w.left}×${w.right}＝${w.answer}${rd ? `<span class="wrong-chip-reading">${rd.full}</span>` : ""}`;
+            wrongWrap.appendChild(chip);
+          }
+          wrongCard.classList.add("show");
+        } else {
+          wrongCard.classList.remove("show");
+        }
+
+        const weakRemaining = Object.keys(state.weakQuestions).length;
+        const rWeakBtn = document.getElementById("result-weak-btn");
+        if (weakRemaining > 0) {
+          rWeakBtn.style.display = "block";
+          document.getElementById("result-weak-label").textContent = `🧠 にがて特訓（あと${weakRemaining}もん）`;
+        } else {
+          rWeakBtn.style.display = "none";
+        }
 
         const nextBtn = document.getElementById("next-table-btn");
         if (isPractice && state.practiceTable < 9) {
@@ -2599,8 +3290,17 @@
         if (!state.isMuted) sfx.tap();
         renderStart();
       }
+      document.getElementById("start-reading-btn").onclick = () => {
+        unlockAudio();
+        state.showKukuReading = !state.showKukuReading;
+        savePrefs();
+        sfx.tap();
+        renderStart();
+      };
       document.getElementById("start-mute-btn").onclick = toggleMute;
       document.getElementById("battle-mute-btn").onclick = toggleMute;
+      document.getElementById("start-weak-btn").onclick = startWeakPractice;
+      document.getElementById("result-weak-btn").onclick = startWeakPractice;
       document.getElementById("start-game-btn").onclick = startGame;
       document.getElementById("battle-back-btn").onclick = returnToStart;
       document.getElementById("retry-btn").onclick = startGame;

@@ -57,6 +57,8 @@ class MainActivity : ComponentActivity() {
                                 onToggleTable = viewModel::toggleTable,
                                 onStartClick = viewModel::startGame,
                                 onToggleMute = viewModel::toggleMute,
+                                onWeakPracticeClick = viewModel::startWeakPractice,
+                                onToggleReading = viewModel::toggleKukuReading,
                             )
                         }
 
@@ -81,6 +83,8 @@ class MainActivity : ComponentActivity() {
                                     onRetryClick = viewModel::startGame,
                                     onBackToSelectClick = viewModel::returnToStart,
                                     onNextTableClick = viewModel::startPracticeTable,
+                                    onWeakPracticeClick = viewModel::startWeakPractice,
+                                    showKukuReading = state.showKukuReading,
                                 )
                             } else {
                                 StartScreen(
@@ -89,6 +93,8 @@ class MainActivity : ComponentActivity() {
                                     onToggleTable = viewModel::toggleTable,
                                     onStartClick = viewModel::startGame,
                                     onToggleMute = viewModel::toggleMute,
+                                    onWeakPracticeClick = viewModel::startWeakPractice,
+                                    onToggleReading = viewModel::toggleKukuReading,
                                 )
                             }
                         }

@@ -45,6 +45,8 @@ import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
@@ -73,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.game.DayStampInfo
 import com.example.game.EnemyKind
 import com.example.game.GameMode
 import com.example.game.GameUiState
@@ -81,6 +84,7 @@ import com.example.ui.components.MouseSprite
 import com.example.ui.components.NeruCatSprite
 import com.example.ui.theme.ArcadeNumberFontFamily
 import com.example.ui.theme.BerryPurple
+import com.example.ui.theme.BerryPurpleDark
 import com.example.ui.theme.BurstGold
 import com.example.ui.theme.BurstGoldDark
 import com.example.ui.theme.BurstOrange
@@ -121,6 +125,8 @@ fun StartScreen(
     onToggleTable: (Int) -> Unit,
     onStartClick: () -> Unit,
     onToggleMute: () -> Unit,
+    onWeakPracticeClick: () -> Unit = {},
+    onToggleReading: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val infinite = rememberInfiniteTransition(label = "start_idle")
@@ -200,27 +206,61 @@ fun StartScreen(
                     }
                 }
 
-                Surface(
-                    color = CardWhite.copy(alpha = 0.94f),
-                    shape = CircleShape,
-                    modifier = Modifier.border(2.dp, InkNavy, CircleShape),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    IconButton(
-                        onClick = onToggleMute,
-                        modifier = Modifier.testTag("start_mute_button"),
+                    Surface(
+                        onClick = onToggleReading,
+                        color = if (state.showKukuReading) SoftMint else CardWhite.copy(alpha = 0.88f),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .border(
+                                2.dp,
+                                if (state.showKukuReading) MintGreenDark else InkNavy.copy(alpha = 0.45f),
+                                RoundedCornerShape(50),
+                            )
+                            .testTag("start_reading_toggle"),
                     ) {
-                        Icon(
-                            imageVector = if (state.isMuted) {
-                                Icons.AutoMirrored.Rounded.VolumeOff
-                            } else {
-                                Icons.AutoMirrored.Rounded.VolumeUp
-                            },
-                            contentDescription = stringResource(
-                                if (state.isMuted) R.string.cd_sound_off else R.string.cd_sound_on,
-                            ),
-                            tint = if (state.isMuted) CoralRed else InkNavy,
-                            modifier = Modifier.size(22.dp),
-                        )
+                        Box(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (state.showKukuReading) R.string.reading_toggle_on else R.string.reading_toggle_off,
+                                ),
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 12.sp,
+                                color = if (state.showKukuReading) MintGreenDark else InkMuted,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+
+                    Surface(
+                        color = CardWhite.copy(alpha = 0.94f),
+                        shape = CircleShape,
+                        modifier = Modifier.border(2.dp, InkNavy, CircleShape),
+                    ) {
+                        IconButton(
+                            onClick = onToggleMute,
+                            modifier = Modifier.testTag("start_mute_button"),
+                        ) {
+                            Icon(
+                                imageVector = if (state.isMuted) {
+                                    Icons.AutoMirrored.Rounded.VolumeOff
+                                } else {
+                                    Icons.AutoMirrored.Rounded.VolumeUp
+                                },
+                                contentDescription = stringResource(
+                                    if (state.isMuted) R.string.cd_sound_off else R.string.cd_sound_on,
+                                ),
+                                tint = if (state.isMuted) CoralRed else InkNavy,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -392,20 +432,43 @@ fun StartScreen(
                         SurvivalRulesCard(bestQuestions = state.survivalBestQuestions)
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = when (state.mode) {
-                                    GameMode.ALL_TABLES -> stringResource(R.string.selected_summary_all)
-                                    GameMode.SELECTED_TABLES -> stringResource(R.string.select_tables_hint)
-                                    GameMode.PRACTICE_ORDER -> stringResource(R.string.practice_hint)
-                                    GameMode.SURVIVAL -> stringResource(R.string.survival_rules_title)
-                                },
-                                fontFamily = RoundedJapaneseFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = if (state.isPracticeMode) HeroBlueDark else InkMuted,
+                            Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center,
-                            )
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = when (state.mode) {
+                                        GameMode.ALL_TABLES -> stringResource(R.string.selected_summary_all)
+                                        GameMode.SELECTED_TABLES -> stringResource(R.string.select_tables_hint)
+                                        GameMode.PRACTICE_ORDER -> stringResource(R.string.practice_hint)
+                                        GameMode.SURVIVAL -> stringResource(R.string.survival_rules_title)
+                                        GameMode.WEAK_PRACTICE -> stringResource(R.string.weak_mode_hint)
+                                    },
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.5.sp,
+                                    color = if (state.isPracticeMode) HeroBlueDark else InkMuted,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    color = SoftGold,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(1.5.dp, BurstGoldDark, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.table_stars_total_format, state.totalTableStars),
+                                        fontFamily = ArcadeNumberFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 11.sp,
+                                        color = BurstOrangeDark,
+                                        modifier = Modifier
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                            .testTag("total_table_stars_badge"),
+                                    )
+                                }
+                            }
 
                             for (row in 0 until 3) {
                                 Row(
@@ -414,8 +477,9 @@ fun StartScreen(
                                 ) {
                                     for (col in 1..3) {
                                         val dan = row * 3 + col
+                                        val danStars = (state.tableStars[dan] ?: 0).coerceIn(0, 3)
                                         val isSelected = when (state.mode) {
-                                            GameMode.ALL_TABLES, GameMode.SURVIVAL -> true
+                                            GameMode.ALL_TABLES, GameMode.SURVIVAL, GameMode.WEAK_PRACTICE -> true
                                             GameMode.SELECTED_TABLES -> state.selectedTables.contains(dan)
                                             GameMode.PRACTICE_ORDER -> state.practiceTable == dan
                                         }
@@ -437,6 +501,18 @@ fun StartScreen(
                                             isSelected -> InkNavy
                                             else -> InkMuted
                                         }
+                                        val isBlueBg = state.mode == GameMode.ALL_TABLES ||
+                                            (state.mode == GameMode.PRACTICE_ORDER && isSelected)
+                                        val litStarColor = when {
+                                            isBlueBg -> BurstGold
+                                            isSelected -> BurstOrangeDark
+                                            else -> BurstGoldDark
+                                        }
+                                        val unlitStarColor = when {
+                                            isBlueBg -> CardWhite.copy(alpha = 0.34f)
+                                            isSelected -> InkNavy.copy(alpha = 0.18f)
+                                            else -> InkMuted.copy(alpha = 0.24f)
+                                        }
 
                                         ChunkyArcadeButton(
                                             onClick = { onToggleTable(dan) },
@@ -446,28 +522,47 @@ fun StartScreen(
                                             lipDepth = 4.dp,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .height(52.dp)
+                                                .height(60.dp)
                                                 .testTag("table_button_$dan"),
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.Center,
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.Center,
                                             ) {
-                                                Text(
-                                                    text = dan.toString(),
-                                                    fontFamily = ArcadeNumberFontFamily,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    fontSize = 21.sp,
-                                                    color = textColor,
-                                                )
-                                                Spacer(modifier = Modifier.width(2.dp))
-                                                Text(
-                                                    text = "のだん",
-                                                    fontFamily = RoundedJapaneseFontFamily,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 11.sp,
-                                                    color = textColor,
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.Center,
+                                                ) {
+                                                    Text(
+                                                        text = dan.toString(),
+                                                        fontFamily = ArcadeNumberFontFamily,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        fontSize = 20.sp,
+                                                        color = textColor,
+                                                    )
+                                                    Spacer(modifier = Modifier.width(2.dp))
+                                                    Text(
+                                                        text = "のだん",
+                                                        fontFamily = RoundedJapaneseFontFamily,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 10.5.sp,
+                                                        color = textColor,
+                                                    )
+                                                }
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    val starDesc = stringResource(R.string.cd_table_stars_format, dan, danStars)
+                                                    for (sIdx in 1..3) {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Star,
+                                                            contentDescription = if (sIdx == 1) starDesc else null,
+                                                            tint = if (sIdx <= danStars) litStarColor else unlitStarColor,
+                                                            modifier = Modifier.size(12.dp),
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -496,6 +591,40 @@ fun StartScreen(
                                     color = CoralRedDark,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    // Weak-question training shortcut when mistakes are recorded
+                    if (state.weakQuestionCount > 0) {
+                        ChunkyArcadeButton(
+                            onClick = onWeakPracticeClick,
+                            topColor = BerryPurple,
+                            lipColor = BerryPurpleDark,
+                            cornerRadius = 18.dp,
+                            lipDepth = 4.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("weak_practice_button"),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Psychology,
+                                    contentDescription = stringResource(R.string.cd_weak_practice),
+                                    tint = CardWhite,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.weak_mode_button_format, state.weakQuestionCount),
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp,
+                                    color = CardWhite,
                                 )
                             }
                         }
@@ -541,6 +670,16 @@ fun StartScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Weekly Daily Paw Stamp Card (Mon..Sun)
+            DailyPawStampCard(
+                weekStamps = state.weekStamps,
+                streak = state.stampStreak,
+                total = state.stampTotal,
+                stampedToday = state.stampedToday,
+            )
+
             Spacer(modifier = Modifier.height(10.dp))
 
             // Hardware keyboard tip
@@ -555,6 +694,168 @@ fun StartScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+@Composable
+private fun DailyPawStampCard(
+    weekStamps: List<DayStampInfo>,
+    streak: Int,
+    total: Int,
+    stampedToday: Boolean,
+) {
+    Surface(
+        color = CardWhite.copy(alpha = 0.96f),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(3.dp, InkNavy, RoundedCornerShape(24.dp))
+            .testTag("daily_paw_stamp_card"),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    PawPrintMark(
+                        color = CoralRed,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.stamp_card_title),
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.5.sp,
+                        color = InkNavy,
+                    )
+                }
+                Surface(
+                    color = if (streak > 0) SoftGold else GaugeTrack,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.border(
+                        1.5.dp,
+                        if (streak > 0) BurstGoldDark else CardBorder,
+                        RoundedCornerShape(50),
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.stamp_streak_format, streak),
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 11.sp,
+                        color = if (streak > 0) BurstOrangeDark else InkMuted,
+                        modifier = Modifier
+                            .padding(horizontal = 9.dp, vertical = 2.dp)
+                            .testTag("paw_stamp_streak_text"),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                weekStamps.forEach { day ->
+                    val slotBg = when {
+                        day.isStamped -> SoftPeach
+                        day.isToday -> SoftGold
+                        else -> GaugeTrack.copy(alpha = 0.7f)
+                    }
+                    val slotBorder = when {
+                        day.isToday && !day.isStamped -> BurstOrange
+                        day.isStamped -> CoralRed
+                        else -> CardBorder
+                    }
+                    Surface(
+                        color = slotBg,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(
+                                width = if (day.isToday) 2.2.dp else 1.5.dp,
+                                color = slotBorder,
+                                shape = RoundedCornerShape(14.dp),
+                            ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = day.dayLabel,
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 10.sp,
+                                color = if (day.isToday) InkNavy else InkMuted,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(CircleShape)
+                                    .background(if (day.isStamped) CardWhite else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                PawPrintMark(
+                                    color = if (day.isStamped) CoralRed else InkMuted.copy(alpha = 0.2f),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(
+                        if (stampedToday) R.string.stamp_done_today else R.string.stamp_hint_today,
+                    ),
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    color = if (stampedToday) MintGreenDark else InkMuted,
+                )
+                Text(
+                    text = stringResource(R.string.stamp_total_format, total),
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 11.sp,
+                    color = InkNavy,
+                    modifier = Modifier.testTag("paw_stamp_total_text"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PawPrintMark(
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        // 4 toe beans
+        drawOval(color, Offset(w * 0.10f, h * 0.26f), Size(w * 0.19f, h * 0.26f))
+        drawOval(color, Offset(w * 0.29f, h * 0.08f), Size(w * 0.19f, h * 0.28f))
+        drawOval(color, Offset(w * 0.52f, h * 0.08f), Size(w * 0.19f, h * 0.28f))
+        drawOval(color, Offset(w * 0.71f, h * 0.26f), Size(w * 0.19f, h * 0.26f))
+        // Main center palm pad
+        drawOval(color, Offset(w * 0.22f, h * 0.44f), Size(w * 0.56f, h * 0.44f))
     }
 }
 

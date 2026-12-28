@@ -15,6 +15,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrendingUp
@@ -64,9 +67,12 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.game.GameEngine
 import com.example.game.GameResult
+import com.example.game.KukuReadingTable
 import com.example.ui.components.ChunkyArcadeButton
 import com.example.ui.components.NeruCatSprite
 import com.example.ui.theme.ArcadeNumberFontFamily
+import com.example.ui.theme.BerryPurple
+import com.example.ui.theme.BerryPurpleDark
 import com.example.ui.theme.BurstGold
 import com.example.ui.theme.BurstGoldDark
 import com.example.ui.theme.BurstOrange
@@ -90,6 +96,7 @@ import com.example.ui.theme.SkyTop
 import com.example.ui.theme.SoftGold
 import com.example.ui.theme.SoftLavender
 import com.example.ui.theme.SoftMint
+import com.example.ui.theme.SoftPeach
 import com.example.ui.theme.SoftSky
 import kotlinx.coroutines.delay
 
@@ -97,12 +104,15 @@ import kotlinx.coroutines.delay
  * Celebratory result screen displaying clear/time-up banner, star rating,
  * score, stats grid, retry button, and return-to-select button.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ResultScreen(
     result: GameResult,
     onRetryClick: () -> Unit,
     onBackToSelectClick: () -> Unit,
     onNextTableClick: (Int) -> Unit = {},
+    onWeakPracticeClick: () -> Unit = {},
+    showKukuReading: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onBackToSelectClick)
@@ -162,6 +172,7 @@ fun ResultScreen(
             // Clear / Timeup / Survival Banner
             Surface(
                 color = when {
+                    result.isWeakPractice -> BerryPurple
                     result.isCleared -> BurstGold
                     result.isSurvival -> CoralRed
                     else -> BurstOrange
@@ -179,11 +190,12 @@ fun ResultScreen(
                     Icon(
                         imageVector = Icons.Rounded.EmojiEvents,
                         contentDescription = null,
-                        tint = if (result.isCleared) InkNavy else CardWhite,
+                        tint = if (result.isCleared && !result.isWeakPractice) InkNavy else CardWhite,
                         modifier = Modifier.size(30.dp),
                     )
                     Text(
                         text = when {
+                            result.isWeakPractice -> stringResource(R.string.weak_mode_title)
                             result.isSurvival -> stringResource(R.string.survival_result_title)
                             result.isPractice && result.practiceTable != null ->
                                 stringResource(R.string.practice_clear)
@@ -192,8 +204,8 @@ fun ResultScreen(
                         },
                         fontFamily = RoundedJapaneseFontFamily,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = if (result.isPractice || result.isSurvival) 24.sp else 30.sp,
-                        color = if (result.isCleared) InkNavy else CardWhite,
+                        fontSize = if (result.isPractice || result.isSurvival || result.isWeakPractice) 24.sp else 30.sp,
+                        color = if (result.isCleared && !result.isWeakPractice) InkNavy else CardWhite,
                         modifier = Modifier.testTag("result_title"),
                     )
                 }
@@ -315,6 +327,75 @@ fun ResultScreen(
                         }
                     }
 
+                    // Highlight daily paw stamp, new table star, or overcome weak questions
+                    val tableNum = result.updatedTable
+                    if (result.earnedDailyStamp || (result.earnedTableStar && tableNum != null) || result.weakClearedCount > 0) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            if (result.earnedDailyStamp) {
+                                Surface(
+                                    color = SoftPeach,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(2.dp, CoralRed, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.stamp_get_badge_format, result.dailyStampStreak),
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = CoralRedDark,
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                            .testTag("daily_stamp_get_badge"),
+                                    )
+                                }
+                            }
+                            if (result.earnedTableStar && tableNum != null) {
+                                Surface(
+                                    color = BurstGold,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(2.dp, InkNavy, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = if (result.updatedTableStars >= 3) {
+                                            stringResource(R.string.table_star_master_format, tableNum)
+                                        } else {
+                                            stringResource(R.string.table_star_up_format, tableNum, result.updatedTableStars)
+                                        },
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = InkNavy,
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                            .testTag("table_star_up_badge"),
+                                    )
+                                }
+                            }
+                            if (result.weakClearedCount > 0) {
+                                Surface(
+                                    color = SoftMint,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(2.dp, MintGreenDark, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.weak_cleared_badge_format, result.weakClearedCount),
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        color = MintGreenDark,
+                                        modifier = Modifier
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                            .testTag("weak_cleared_badge"),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // 2x2 Stats Grid
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -367,7 +448,107 @@ fun ResultScreen(
                         )
                     }
 
+                    // Mistakes review card for this round
+                    if (result.wrongEquations.isNotEmpty()) {
+                        Surface(
+                            color = SoftPeach,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(2.dp, CoralRed.copy(alpha = 0.7f), RoundedCornerShape(18.dp))
+                                .testTag("result_wrong_card"),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.weak_result_section_title),
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.sp,
+                                    color = CoralRedDark,
+                                )
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    result.wrongEquations.forEach { wrong ->
+                                        val reading = if (showKukuReading) {
+                                            KukuReadingTable.readingFor(wrong.left, wrong.right)?.full
+                                        } else {
+                                            null
+                                        }
+                                        Surface(
+                                            color = CardWhite,
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.border(1.5.dp, CoralRed.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
+                                        ) {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                            ) {
+                                                Text(
+                                                    text = "${wrong.left}×${wrong.right}＝${wrong.answer}",
+                                                    fontFamily = ArcadeNumberFontFamily,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontSize = 14.sp,
+                                                    color = InkNavy,
+                                                )
+                                                if (reading != null) {
+                                                    Text(
+                                                        text = reading,
+                                                        fontFamily = RoundedJapaneseFontFamily,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 10.sp,
+                                                        color = BurstOrangeDark,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(2.dp))
+
+                    // Weak-question training shortcut when any weak items remain
+                    if (result.remainingWeakCount > 0) {
+                        ChunkyArcadeButton(
+                            onClick = onWeakPracticeClick,
+                            topColor = BerryPurple,
+                            lipColor = BerryPurpleDark,
+                            cornerRadius = 20.dp,
+                            lipDepth = 5.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .testTag("result_weak_practice_button"),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Psychology,
+                                    contentDescription = stringResource(R.string.cd_weak_practice),
+                                    tint = CardWhite,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.weak_mode_button_format, result.remainingWeakCount),
+                                    fontFamily = RoundedJapaneseFontFamily,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 17.sp,
+                                    color = CardWhite,
+                                )
+                            }
+                        }
+                    }
 
                     // Next table button in practice mode (1..8 -> next table)
                     val nextDan = result.practiceTable?.takeIf { result.isPractice && it in 1..8 }?.plus(1)

@@ -87,6 +87,7 @@ import com.example.game.EnemyKind
 import com.example.game.EnemyState
 import com.example.game.GameEngine
 import com.example.game.GameUiState
+import com.example.game.KukuReadingTable
 import com.example.ui.theme.ArcadeNumberFontFamily
 import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BerryPurpleDark
@@ -267,7 +268,8 @@ fun BattleStage(
                     hp = boss.hp,
                     maxHp = boss.maxHp,
                     aliveCount = state.aliveCount,
-                    isPracticeMode = state.isPracticeMode,
+                    isPracticeMode = state.isPracticeLikeMode,
+                    isWeakPracticeMode = state.isWeakPracticeMode,
                     practiceRemaining = state.practiceRemaining,
                 )
             }
@@ -373,12 +375,14 @@ fun BattleStage(
                 }
 
                 // Comic speech bubble above ネル先生 when landing an attack
+                val hasReadingLine = state.showKukuReading && state.feedback is AnswerFeedback.Correct
                 AttackSpeechBubble(
                     feedback = state.feedback,
+                    showKukuReading = state.showKukuReading,
                     tailStartPadding = (arenaWidth * 0.18f - 14.dp).coerceIn(22.dp, 72.dp),
                     modifier = Modifier.offset(
                         x = 4.dp,
-                        y = (arenaHeight * 0.54f - 118.dp).coerceAtLeast(0.dp),
+                        y = (arenaHeight * 0.54f - if (hasReadingLine) 136.dp else 118.dp).coerceAtLeast(0.dp),
                     ),
                 )
             }
@@ -473,12 +477,17 @@ private fun BattleHudBar(
                     }
                 }
             }
-            state.isPracticeMode -> {
-                val shownStep = (state.practiceIndex + 1).coerceAtMost(GameEngine.PRACTICE_TOTAL_QUESTIONS)
+            state.isPracticeLikeMode -> {
+                val total = state.sessionStepTotal
+                val shownStep = (state.practiceIndex + 1).coerceAtMost(total)
                 Surface(
                     color = CardWhite,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.border(2.dp, HeroBlue, RoundedCornerShape(16.dp)),
+                    modifier = Modifier.border(
+                        2.dp,
+                        if (state.isWeakPracticeMode) BerryPurple else HeroBlue,
+                        RoundedCornerShape(16.dp),
+                    ),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -488,11 +497,15 @@ private fun BattleHudBar(
                         Icon(
                             imageVector = Icons.Rounded.FormatListNumbered,
                             contentDescription = null,
-                            tint = HeroBlue,
+                            tint = if (state.isWeakPracticeMode) BerryPurple else HeroBlue,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = stringResource(R.string.practice_progress_format, shownStep),
+                            text = if (state.isWeakPracticeMode) {
+                                stringResource(R.string.weak_progress_format, shownStep, total)
+                            } else {
+                                stringResource(R.string.practice_progress_format, shownStep)
+                            },
                             fontFamily = ArcadeNumberFontFamily,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 17.sp,
@@ -639,6 +652,7 @@ private fun BossHpBar(
     maxHp: Int,
     aliveCount: Int,
     isPracticeMode: Boolean,
+    isWeakPracticeMode: Boolean,
     practiceRemaining: Int,
 ) {
     val hpFraction by animateFloatAsState(
@@ -667,16 +681,20 @@ private fun BossHpBar(
                     color = InkNavy,
                 )
                 Text(
-                    text = if (isPracticeMode) {
-                        stringResource(R.string.practice_boss_sub_format, practiceRemaining)
-                    } else {
-                        "${hp.coerceAtLeast(0)}/$maxHp  •  " +
+                    text = when {
+                        isWeakPracticeMode -> stringResource(R.string.weak_boss_sub_format, practiceRemaining)
+                        isPracticeMode -> stringResource(R.string.practice_boss_sub_format, practiceRemaining)
+                        else -> "${hp.coerceAtLeast(0)}/$maxHp  •  " +
                             stringResource(R.string.remaining_enemies_format, aliveCount)
                     },
                     fontFamily = RoundedJapaneseFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    color = if (isPracticeMode) HeroBlue else CoralRedDark,
+                    color = when {
+                        isWeakPracticeMode -> BerryPurple
+                        isPracticeMode -> HeroBlue
+                        else -> CoralRedDark
+                    },
                 )
             }
             Spacer(modifier = Modifier.height(3.dp))
@@ -1408,6 +1426,7 @@ private fun HeroCatActor(
 @Composable
 private fun AttackSpeechBubble(
     feedback: AnswerFeedback,
+    showKukuReading: Boolean,
     tailStartPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
@@ -1462,6 +1481,11 @@ private fun AttackSpeechBubble(
         is AnswerFeedback.EatSnack -> stringResource(R.string.survival_snack_speech)
         else -> ""
     }
+    val readingText = if (showKukuReading && feedback is AnswerFeedback.Correct) {
+        KukuReadingTable.readingFor(feedback.left, feedback.right)?.full
+    } else {
+        null
+    }
 
     Column(
         modifier = modifier
@@ -1478,18 +1502,32 @@ private fun AttackSpeechBubble(
             modifier = Modifier
                 .background(fillColor, bubbleShape)
                 .border(3.dp, borderColor, bubbleShape)
-                .padding(horizontal = 16.dp, vertical = 9.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = speechText,
-                fontFamily = RoundedJapaneseFontFamily,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 19.sp,
-                color = InkNavy,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = speechText,
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 19.sp,
+                    color = InkNavy,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                if (readingText != null) {
+                    Text(
+                        text = readingText,
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.5.sp,
+                        color = if (isCritical) BurstOrangeDark else HeroBlue,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.testTag("hero_attack_reading_text"),
+                    )
+                }
+            }
         }
         // Seamless downward comic tail covering the bottom border stroke directly under the bubble
         Canvas(

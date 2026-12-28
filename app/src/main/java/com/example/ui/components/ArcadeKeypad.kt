@@ -60,7 +60,9 @@ import com.example.R
 import com.example.game.AnswerFeedback
 import com.example.game.GameEngine
 import com.example.game.GameUiState
+import com.example.game.KukuReadingTable
 import com.example.ui.theme.ArcadeNumberFontFamily
+import com.example.ui.theme.BerryPurple
 import com.example.ui.theme.BurstGold
 import com.example.ui.theme.BurstGoldDark
 import com.example.ui.theme.BurstOrange
@@ -72,6 +74,7 @@ import com.example.ui.theme.CoralRedDark
 import com.example.ui.theme.DeckCream
 import com.example.ui.theme.GaugeTrack
 import com.example.ui.theme.HeroBlue
+import com.example.ui.theme.HeroBlueDark
 import com.example.ui.theme.InkMuted
 import com.example.ui.theme.InkNavy
 import com.example.ui.theme.MintGreen
@@ -173,7 +176,10 @@ fun ArcadeControlDeck(
             inputText = state.inputText,
             criticalProgress = state.criticalProgress,
             wrongFeedback = wrongFeedback,
-            isPracticeMode = state.isPracticeMode,
+            isPracticeMode = state.isPracticeLikeMode,
+            isWeakPracticeMode = state.isWeakPracticeMode,
+            showKukuReading = state.showKukuReading,
+            stepTotal = state.sessionStepTotal,
             practiceIndex = state.practiceIndex,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -313,6 +319,9 @@ private fun EquationCard(
     criticalProgress: Float,
     wrongFeedback: AnswerFeedback.Wrong?,
     isPracticeMode: Boolean,
+    isWeakPracticeMode: Boolean,
+    showKukuReading: Boolean,
+    stepTotal: Int,
     practiceIndex: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -340,7 +349,7 @@ private fun EquationCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    for (step in 0 until GameEngine.PRACTICE_TOTAL_QUESTIONS) {
+                    for (step in 0 until stepTotal) {
                         val isDone = step < practiceIndex
                         val isCurrent = step == practiceIndex
                         val dotBg = when {
@@ -367,7 +376,7 @@ private fun EquationCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "×${step + 1}",
+                                text = if (isWeakPracticeMode) "${step + 1}" else "×${step + 1}",
                                 fontFamily = ArcadeNumberFontFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 10.sp,
@@ -380,67 +389,102 @@ private fun EquationCard(
             }
 
             if (isWrong) {
+                val wrongReading = if (showKukuReading) {
+                    KukuReadingTable.readingFor(wrongFeedback.left, wrongFeedback.right)?.full
+                } else {
+                    null
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.height(52.dp),
+                    modifier = Modifier.padding(vertical = 2.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.wrong_answer_format, wrongFeedback.correctAnswer),
                         fontFamily = RoundedJapaneseFontFamily,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 22.sp,
+                        fontSize = 21.sp,
                         color = CoralRedDark,
                         modifier = Modifier.testTag("wrong_feedback_text"),
                     )
+                    if (wrongReading != null) {
+                        Text(
+                            text = wrongReading,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp,
+                            color = BurstOrangeDark,
+                            modifier = Modifier.testTag("wrong_reading_text"),
+                        )
+                    }
                     if (isPracticeMode) {
                         Text(
                             text = stringResource(R.string.practice_retry_hint),
                             fontFamily = RoundedJapaneseFontFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
+                            fontSize = 10.5.sp,
                             color = InkMuted,
                         )
                     }
                 }
             } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
+                val hintReading = if (showKukuReading && isPracticeMode) {
+                    KukuReadingTable.readingFor(left, right)?.hint
+                } else {
+                    null
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        text = "$left × $right =",
-                        fontFamily = ArcadeNumberFontFamily,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 38.sp,
-                        color = InkNavy,
-                        modifier = Modifier.testTag("equation_text"),
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Box(
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                         modifier = Modifier
-                            .width(86.dp)
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (inputText.isEmpty()) SoftSky else SoftGold)
-                            .border(
-                                width = 2.5.dp,
-                                color = if (inputText.isEmpty()) HeroBlue else BurstOrange,
-                                shape = RoundedCornerShape(14.dp),
-                            ),
-                        contentAlignment = Alignment.Center,
+                            .fillMaxWidth()
+                            .height(50.dp),
                     ) {
                         Text(
-                            text = inputText.ifEmpty { "?" },
+                            text = "$left × $right =",
                             fontFamily = ArcadeNumberFontFamily,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 34.sp,
-                            color = if (inputText.isEmpty()) HeroBlue.copy(alpha = 0.65f) else InkNavy,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.testTag("answer_input_text"),
+                            fontSize = 38.sp,
+                            color = InkNavy,
+                            modifier = Modifier.testTag("equation_text"),
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Box(
+                            modifier = Modifier
+                                .width(86.dp)
+                                .height(46.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (inputText.isEmpty()) SoftSky else SoftGold)
+                                .border(
+                                    width = 2.5.dp,
+                                    color = if (inputText.isEmpty()) HeroBlue else BurstOrange,
+                                    shape = RoundedCornerShape(14.dp),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = inputText.ifEmpty { "?" },
+                                fontFamily = ArcadeNumberFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 34.sp,
+                                color = if (inputText.isEmpty()) HeroBlue.copy(alpha = 0.65f) else InkNavy,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag("answer_input_text"),
+                            )
+                        }
+                    }
+                    if (hintReading != null) {
+                        Text(
+                            text = hintReading,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.5.sp,
+                            color = if (isWeakPracticeMode) BerryPurple else HeroBlueDark,
+                            modifier = Modifier.testTag("kuku_reading_hint_text"),
                         )
                     }
                 }

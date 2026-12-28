@@ -15,6 +15,7 @@ enum class GameMode {
     SELECTED_TABLES,
     PRACTICE_ORDER,
     SURVIVAL,
+    WEAK_PRACTICE,
 }
 
 /** Visual silhouette kind for each monster in the battle stage. */
@@ -35,6 +36,23 @@ data class QuizQuestion(
     val answer: Int get() = left * right
     val key: String get() = "${left}x$right"
 }
+
+/** Equation missed during a single round, displayed on the result screen. */
+data class WrongEquation(
+    val left: Int,
+    val right: Int,
+    val answer: Int,
+) {
+    val key: String get() = "${left}x$right"
+}
+
+/** Single day slot on the Mon–Sun daily paw stamp card. */
+data class DayStampInfo(
+    val dateKey: String,
+    val dayLabel: String,
+    val isStamped: Boolean,
+    val isToday: Boolean,
+)
 
 /** Live state for an enemy on the battlefield. */
 data class EnemyState(
@@ -92,6 +110,8 @@ sealed class AnswerFeedback {
     ) : AnswerFeedback()
 
     data class Wrong(
+        val left: Int,
+        val right: Int,
         val correctAnswer: Int,
         val equationText: String,
         val triggerId: Long,
@@ -124,6 +144,15 @@ data class GameResult(
     val isSurvival: Boolean = false,
     val survivalBestQuestions: Int = 0,
     val isNewRecord: Boolean = false,
+    val isWeakPractice: Boolean = false,
+    val wrongEquations: List<WrongEquation> = emptyList(),
+    val weakClearedCount: Int = 0,
+    val remainingWeakCount: Int = 0,
+    val earnedTableStar: Boolean = false,
+    val updatedTable: Int? = null,
+    val updatedTableStars: Int = 0,
+    val earnedDailyStamp: Boolean = false,
+    val dailyStampStreak: Int = 0,
 )
 
 /** Single source of truth for the entire Kuku Burst game UI. */
@@ -135,8 +164,17 @@ data class GameUiState(
     val practiceIndex: Int = 0,
     val selectionWarning: Boolean = false,
     val isMuted: Boolean = false,
+    val showKukuReading: Boolean = true,
     val bestScore: Int = 0,
     val survivalBestQuestions: Int = 0,
+    val tableStars: Map<Int, Int> = emptyMap(),
+    val weakQuestions: Map<String, Int> = emptyMap(),
+    val weakQueue: List<QuizQuestion> = emptyList(),
+    val weakTotalCount: Int = 0,
+    val stampStreak: Int = 0,
+    val stampTotal: Int = 0,
+    val stampedToday: Boolean = false,
+    val weekStamps: List<DayStampInfo> = emptyList(),
     // Battle state
     val remainingSeconds: Int = GameEngine.ROUND_DURATION_SECONDS,
     val survivalTimeMs: Long = GameEngine.SURVIVAL_MAX_TIME_MS,
@@ -167,10 +205,14 @@ data class GameUiState(
     val result: GameResult? = null,
 ) {
     val isPracticeMode: Boolean get() = mode == GameMode.PRACTICE_ORDER
+    val isWeakPracticeMode: Boolean get() = mode == GameMode.WEAK_PRACTICE
+    val isPracticeLikeMode: Boolean get() = isPracticeMode || isWeakPracticeMode
     val isSurvivalMode: Boolean get() = mode == GameMode.SURVIVAL
+    val weakQuestionCount: Int get() = weakQuestions.size
+    val totalTableStars: Int get() = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
     val activeTables: List<Int>
         get() = when (mode) {
-            GameMode.ALL_TABLES, GameMode.SURVIVAL -> (1..9).toList()
+            GameMode.ALL_TABLES, GameMode.SURVIVAL, GameMode.WEAK_PRACTICE -> (1..9).toList()
             GameMode.SELECTED_TABLES -> selectedTables.sorted()
             GameMode.PRACTICE_ORDER -> listOf(practiceTable)
         }
@@ -180,7 +222,13 @@ data class GameUiState(
         get() = (correctCount % GameEngine.CORRECT_PER_LEVEL).toFloat() / GameEngine.CORRECT_PER_LEVEL
     val bossEnemy: EnemyState? get() = enemies.firstOrNull { it.isBoss }
     val aliveCount: Int get() = enemies.count { it.isAlive }
-    val practiceRemaining: Int get() = (GameEngine.PRACTICE_TOTAL_QUESTIONS - practiceIndex).coerceAtLeast(0)
+    val sessionStepTotal: Int
+        get() = if (isWeakPracticeMode) {
+            weakTotalCount.coerceAtLeast(1)
+        } else {
+            GameEngine.PRACTICE_TOTAL_QUESTIONS
+        }
+    val practiceRemaining: Int get() = (sessionStepTotal - practiceIndex).coerceAtLeast(0)
     val survivalTimeFraction: Float
         get() = (survivalTimeMs.toFloat() / GameEngine.SURVIVAL_MAX_TIME_MS).coerceIn(0f, 1f)
     val survivalQuestionNumber: Int get() = correctCount + 1

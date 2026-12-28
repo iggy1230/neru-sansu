@@ -20,6 +20,8 @@ object GameEngine {
     const val SURVIVAL_FAST_BONUS_MS = 2_500L
     const val SURVIVAL_SNACK_BONUS_MS = 8_000L
     const val SURVIVAL_SNACK_STREAK_REQUIRED = 5
+    const val WEAK_MAX_QUEUE_SIZE = 9
+    const val WEAK_MAX_COUNT = 9
 
     /** Creates the starting enemy squad: 4 patterned mice + 1 royal boss mouse. */
     fun createEnemySquad(): List<EnemyState> = listOf(
@@ -178,6 +180,17 @@ object GameEngine {
     ): Int = when {
         maxCombo >= 7 || criticalCount >= 4 -> 3
         maxCombo >= 3 || criticalCount >= 1 -> 2
+        else -> 2
+    }
+
+    /** Weak-question review rewards completing the set cleanly. */
+    fun computeWeakPracticeStars(
+        totalCount: Int,
+        maxCombo: Int,
+        criticalCount: Int,
+    ): Int = when {
+        totalCount <= 0 -> 2
+        maxCombo >= totalCount || criticalCount >= (totalCount + 1) / 2 -> 3
         else -> 2
     }
 
