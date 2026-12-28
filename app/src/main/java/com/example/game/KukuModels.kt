@@ -165,6 +165,7 @@ data class GameUiState(
     val selectionWarning: Boolean = false,
     val isMuted: Boolean = false,
     val showKukuReading: Boolean = true,
+    val voiceEnabled: Boolean = true,
     val bestScore: Int = 0,
     val survivalBestQuestions: Int = 0,
     val tableStars: Map<Int, Int> = emptyMap(),

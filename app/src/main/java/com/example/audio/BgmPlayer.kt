@@ -104,7 +104,7 @@ class BgmPlayer(context: Context) {
     }
 
     companion object {
-        // Balanced below cat-meow and chiptune SFX so feedback cuts through clearly.
-        private const val DEFAULT_BGM_VOLUME = 0.42f
+        // Lowered so Neru-sensei's spoken voice and SFX cut through clearly above the hot-mastered BGM.
+        private const val DEFAULT_BGM_VOLUME = 0.15f
     }
 }

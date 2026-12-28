@@ -127,6 +127,7 @@ fun StartScreen(
     onToggleMute: () -> Unit,
     onWeakPracticeClick: () -> Unit = {},
     onToggleReading: () -> Unit = {},
+    onToggleVoice: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val infinite = rememberInfiniteTransition(label = "start_idle")
@@ -208,8 +209,37 @@ fun StartScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    Surface(
+                        onClick = onToggleVoice,
+                        color = if (state.voiceEnabled) SoftPeach else CardWhite.copy(alpha = 0.88f),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .border(
+                                2.dp,
+                                if (state.voiceEnabled) CoralRed else InkNavy.copy(alpha = 0.45f),
+                                RoundedCornerShape(50),
+                            )
+                            .testTag("start_voice_toggle"),
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (state.voiceEnabled) R.string.voice_toggle_on else R.string.voice_toggle_off,
+                                ),
+                                fontFamily = RoundedJapaneseFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 11.5.sp,
+                                color = if (state.voiceEnabled) CoralRedDark else InkMuted,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+
                     Surface(
                         onClick = onToggleReading,
                         color = if (state.showKukuReading) SoftMint else CardWhite.copy(alpha = 0.88f),
@@ -223,7 +253,7 @@ fun StartScreen(
                             .testTag("start_reading_toggle"),
                     ) {
                         Box(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -232,7 +262,7 @@ fun StartScreen(
                                 ),
                                 fontFamily = RoundedJapaneseFontFamily,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 12.sp,
+                                fontSize = 11.5.sp,
                                 color = if (state.showKukuReading) MintGreenDark else InkMuted,
                                 maxLines = 1,
                             )

@@ -94,6 +94,10 @@ class RetroSoundPlayer(context: Context) {
         if (catMeowLoaded) {
             playCatMeow(rate = 1.16f, volume = 1.0f)
         }
+        playCriticalChime()
+    }
+
+    fun playCriticalChime() {
         playSequence(
             listOf(
                 Note(freqStart = 880.00, durationMs = 55, volume = 0.16f, wave = Wave.SQUARE, delayMs = 40),

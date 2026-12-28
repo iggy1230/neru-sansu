@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.audio.BgmPlayer
+import com.example.audio.KukuVoicePlayer
 import com.example.audio.RetroSoundPlayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,6 +30,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     private val questionGenerator = QuestionGenerator()
     private val soundPlayer = RetroSoundPlayer(application)
     private val bgmPlayer = BgmPlayer(application)
+    private val voicePlayer = KukuVoicePlayer(application)
 
     private val _uiState = MutableStateFlow(loadInitialUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -36,6 +38,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     private var timerJob: Job? = null
     private var tickJob: Job? = null
     private var wrongDelayJob: Job? = null
+    private var voiceDelayJob: Job? = null
     private var nextEffectId = 1L
     private var battleStartMs = 0L
     private var lastSurvivalTickMs = 0L
@@ -48,6 +51,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val muted = _uiState.value.isMuted
         soundPlayer.isMuted = muted
         bgmPlayer.isMuted = muted
+        voicePlayer.isMuted = muted
+        voicePlayer.isEnabled = _uiState.value.voiceEnabled
     }
 
     private fun loadInitialUiState(): GameUiState {
@@ -62,6 +67,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             survivalBestQuestions = prefs.getInt(KEY_SURVIVAL_BEST, 0),
             isMuted = prefs.getBoolean(KEY_MUTED, false),
             showKukuReading = prefs.getBoolean(KEY_SHOW_READING, true),
+            voiceEnabled = prefs.getBoolean(KEY_VOICE_ENABLED, true),
             tableStars = parseTableStars(prefs.getString(KEY_TABLE_STARS, null)),
             weakQuestions = parseWeakQuestions(prefs.getString(KEY_WEAK_QUESTIONS, null)),
             stampStreak = effectiveStreak,
@@ -136,6 +142,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val nextMuted = !_uiState.value.isMuted
         soundPlayer.isMuted = nextMuted
         bgmPlayer.isMuted = nextMuted
+        voicePlayer.isMuted = nextMuted
         prefs.edit().putBoolean(KEY_MUTED, nextMuted).apply()
         _uiState.update { it.copy(isMuted = nextMuted) }
         if (!nextMuted) {
@@ -148,6 +155,14 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putBoolean(KEY_SHOW_READING, next).apply()
         soundPlayer.playTap()
         _uiState.update { it.copy(showKukuReading = next) }
+    }
+
+    fun toggleVoice() {
+        val next = !_uiState.value.voiceEnabled
+        voicePlayer.isEnabled = next
+        prefs.edit().putBoolean(KEY_VOICE_ENABLED, next).apply()
+        soundPlayer.playTap()
+        _uiState.update { it.copy(voiceEnabled = next) }
     }
 
     fun startGame() {
@@ -233,6 +248,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         }
         bgmPlayer.play(if (isPracticeLike) R.raw.bgm_practice else R.raw.bgm_battle)
         startBattleLoops(enableCountdown = !isPracticeLike && !isSurvival)
+        scheduleQuestionVoice(firstQuestion, delayMs = 420L)
     }
 
     fun returnToStart() {
@@ -386,6 +402,9 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun handleCorrectAnswer(state: GameUiState, now: Long) {
+        // Trigger voice before computing popups/particles so playback feels instant on tap
+        voiceDelayJob?.cancel()
+        val playedAnswerVoice = voicePlayer.playAnswer(state.currentQuestion.answer)
         val elapsed = (now - state.currentQuestion.askedAtMs).coerceAtLeast(0L)
         val isCritical = elapsed <= GameEngine.CRITICAL_WINDOW_MS
         val nextCombo = state.combo + 1
@@ -487,11 +506,15 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
         when {
             leveledUp -> {
-                soundPlayer.playCatMeow(rate = 1.08f, volume = 0.9f)
+                if (!playedAnswerVoice) {
+                    soundPlayer.playCatMeow(rate = 1.08f, volume = 0.9f)
+                }
                 soundPlayer.playLevelUp()
             }
-            isCritical -> soundPlayer.playCritical()
-            else -> soundPlayer.playCorrect()
+            isCritical -> {
+                if (playedAnswerVoice) soundPlayer.playCriticalChime() else soundPlayer.playCritical()
+            }
+            !playedAnswerVoice -> soundPlayer.playCorrect()
         }
 
         val isSurvival = state.isSurvivalMode
@@ -583,12 +606,20 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
         if (allDefeated) {
             triggerDelayedClear()
+        } else {
+            val nextVoiceDelayMs = if (playedAnswerVoice) {
+                voicePlayer.getAnswerDurationMs(state.currentQuestion.answer) + 380L
+            } else {
+                120L
+            }
+            scheduleQuestionVoice(nextQuestion, delayMs = nextVoiceDelayMs)
         }
     }
 
     private fun triggerDelayedClear() {
         timerJob?.cancel()
         bgmPlayer.stop()
+        voiceDelayJob?.cancel()
         soundPlayer.playClearFanfare()
         _uiState.update { it.copy(isInputLocked = true) }
         viewModelScope.launch {
@@ -600,10 +631,21 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun handleWrongAnswer(state: GameUiState) {
+        voiceDelayJob?.cancel()
+        voicePlayer.stopAll()
         soundPlayer.playWrong()
         val q = state.currentQuestion
         val equationText = "${q.left} × ${q.right}"
         val correctAnswer = q.answer
+        val hasAnswerVoice = voicePlayer.hasAnswerVoice(correctAnswer) && !state.isMuted && state.voiceEnabled
+        if (hasAnswerVoice) {
+            voiceDelayJob = viewModelScope.launch {
+                delay(120L)
+                if (_uiState.value.screen == ScreenRoute.BATTLE) {
+                    voicePlayer.playAnswer(correctAnswer)
+                }
+            }
+        }
 
         // Record mistake once per question turn so retries don't double-count
         sessionWrongMap.putIfAbsent(q.key, WrongEquation(q.left, q.right, q.answer))
@@ -665,6 +707,12 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                     feedback = AnswerFeedback.None,
                 )
             }
+            val postWrongGapMs = if (hasAnswerVoice) {
+                (120L + voicePlayer.getAnswerDurationMs(correctAnswer) + 380L - revealMs).coerceAtLeast(220L)
+            } else {
+                120L
+            }
+            scheduleQuestionVoice(nextQuestion, delayMs = postWrongGapMs)
         }
     }
 
@@ -888,15 +936,31 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private fun scheduleQuestionVoice(question: QuizQuestion, delayMs: Long) {
+        voiceDelayJob?.cancel()
+        if (!voicePlayer.hasQuestionVoice(question.left, question.right)) return
+        voiceDelayJob = viewModelScope.launch {
+            if (delayMs > 0L) delay(delayMs)
+            val current = _uiState.value
+            if (current.screen == ScreenRoute.BATTLE && !isAppPaused && current.currentQuestion.key == question.key) {
+                voicePlayer.playQuestion(question.left, question.right)
+            }
+        }
+    }
+
     private fun cancelBattleLoops() {
         timerJob?.cancel()
         tickJob?.cancel()
         wrongDelayJob?.cancel()
+        voiceDelayJob?.cancel()
+        voicePlayer.stopAll()
     }
 
     fun onAppPause() {
         isAppPaused = true
         lastSurvivalTickMs = 0L
+        voiceDelayJob?.cancel()
+        voicePlayer.stopAll()
         bgmPlayer.onAppPause()
     }
 
@@ -909,6 +973,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         cancelBattleLoops()
         bgmPlayer.release()
+        voicePlayer.release()
         soundPlayer.release()
         super.onCleared()
     }
@@ -1020,6 +1085,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_SURVIVAL_BEST = "survival_best_questions"
         private const val KEY_MUTED = "sound_muted"
         private const val KEY_SHOW_READING = "show_kuku_reading"
+        private const val KEY_VOICE_ENABLED = "voice_enabled"
         private const val KEY_TABLE_STARS = "table_stars"
         private const val KEY_WEAK_QUESTIONS = "weak_questions"
         private const val KEY_STAMP_LAST_DATE = "stamp_last_date"

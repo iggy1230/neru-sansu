@@ -97,4 +97,8 @@
     <string name="stamp_get_badge_format">きょうの肉球スタンプGET！ %1$d日れんぞく</string>
     <string name="cd_paw_stamp_earned">肉球スタンプ ゲット済み</string>
     <string name="cd_paw_stamp_empty">肉球スタンプ まだ</string>
+    <string name="voice_toggle_on">こえ ON</string>
+    <string name="voice_toggle_off">こえ OFF</string>
+    <string name="cd_voice_toggle_on">ネル先生のこえをオフにする</string>
+    <string name="cd_voice_toggle_off">ネル先生のこえをオンにする</string>
 </resources>

@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
                                 onToggleMute = viewModel::toggleMute,
                                 onWeakPracticeClick = viewModel::startWeakPractice,
                                 onToggleReading = viewModel::toggleKukuReading,
+                                onToggleVoice = viewModel::toggleVoice,
                             )
                         }
 
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
                                     onToggleMute = viewModel::toggleMute,
                                     onWeakPracticeClick = viewModel::startWeakPractice,
                                     onToggleReading = viewModel::toggleKukuReading,
+                                    onToggleVoice = viewModel::toggleVoice,
                                 )
                             }
                         }

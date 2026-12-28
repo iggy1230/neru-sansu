@@ -1050,21 +1050,30 @@
     .top-right-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+    }
+    .reading-toggle-btn,
+    .voice-toggle-btn {
+      border-radius: 999px;
+      padding: 0 9px;
+      height: 38px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .reading-toggle-btn {
       background: var(--soft-mint);
       border: 2px solid var(--mint-green-dark);
-      border-radius: 999px;
-      padding: 0 12px;
-      height: 40px;
-      font-size: 12px;
-      font-weight: 900;
       color: var(--mint-green-dark);
-      cursor: pointer;
-      white-space: nowrap;
     }
-    .reading-toggle-btn.off {
+    .voice-toggle-btn {
+      background: var(--soft-peach);
+      border: 2px solid var(--coral-red);
+      color: var(--coral-red-dark);
+    }
+    .reading-toggle-btn.off,
+    .voice-toggle-btn.off {
       background: rgba(255,255,255,0.88);
       border-color: rgba(30,43,74,0.45);
       color: var(--ink-muted);
@@ -1542,6 +1551,7 @@
       <div class="start-top-bar">
         <div class="best-pill">🏆 <span id="start-best-text">ベスト 0</span></div>
         <div class="top-right-actions">
+          <button id="start-voice-btn" class="voice-toggle-btn" aria-label="ネル先生のこえのオンオフ">こえ ON</button>
           <button id="start-reading-btn" class="reading-toggle-btn" aria-label="九九のよみ表示のオンオフ">よみ ON</button>
           <button id="start-mute-btn" class="round-icon-btn" aria-label="おとのオンオフ">🔊</button>
         </div>
@@ -1893,6 +1903,7 @@
             survivalBest: Number(parsed.survivalBest || 0),
             isMuted: Boolean(parsed.isMuted),
             showKukuReading: parsed.showKukuReading !== false,
+            voiceEnabled: parsed.voiceEnabled !== false,
             tableStars: sanitizeTableStars(parsed.tableStars),
             weakQuestions: sanitizeWeakMap(parsed.weakQuestions),
             stampLastDate: typeof parsed.stampLastDate === "string" ? parsed.stampLastDate : "",
@@ -1902,7 +1913,7 @@
           };
         } catch {
           return {
-            bestScore: 0, survivalBest: 0, isMuted: false, showKukuReading: true,
+            bestScore: 0, survivalBest: 0, isMuted: false, showKukuReading: true, voiceEnabled: true,
             tableStars: {}, weakQuestions: {},
             stampLastDate: "", stampStreak: 0, stampTotal: 0, stampHistory: [],
           };
@@ -1915,6 +1926,7 @@
             survivalBest: state.survivalBest,
             isMuted: state.isMuted,
             showKukuReading: state.showKukuReading,
+            voiceEnabled: state.voiceEnabled,
             tableStars: state.tableStars,
             weakQuestions: state.weakQuestions,
             stampLastDate: state.stampLastDate,
@@ -2025,9 +2037,118 @@
       let catBuffer = null;
       const bgmBattle = new Audio("./assets/bgm_battle.mp3");
       const bgmPractice = new Audio("./assets/bgm_practice.mp3");
-      bgmBattle.loop = true; bgmBattle.volume = 0.4; bgmBattle.preload = "auto";
-      bgmPractice.loop = true; bgmPractice.volume = 0.4; bgmPractice.preload = "auto";
+      bgmBattle.loop = true; bgmBattle.volume = 0.15; bgmBattle.preload = "auto";
+      bgmPractice.loop = true; bgmPractice.volume = 0.15; bgmPractice.preload = "auto";
       let activeBgm = null;
+
+      // --- Neru-sensei Voice Clips (all 81 questions + 36 answers bundled) ---
+      const AVAILABLE_Q_VOICES = new Set();
+      const AVAILABLE_ANS_VOICES = new Set();
+      for (let l = 1; l <= 9; l++) {
+        for (let r = 1; r <= 9; r++) {
+          AVAILABLE_Q_VOICES.add(`q_${l}x${r}`);
+          AVAILABLE_ANS_VOICES.add(`ans_${String(l * r).padStart(2, "0")}`);
+        }
+      }
+      const voiceBuffers = new Map();
+      const voiceLoading = new Set();
+      let voicePreloadStarted = false;
+      let activeVoiceSrc = null;
+      let activeVoiceEl = null;
+      let voiceTimer = null;
+
+      function loadVoiceBuffer(key) {
+        if (!audioCtx || voiceBuffers.has(key) || voiceLoading.has(key)) return Promise.resolve();
+        voiceLoading.add(key);
+        return fetch(`./assets/voice/${key}.mp3`)
+          .then(r => (r.ok ? r.arrayBuffer() : Promise.reject()))
+          .then(b => audioCtx.decodeAudioData(b))
+          .then(decoded => { voiceBuffers.set(key, decoded); })
+          .catch(() => {})
+          .finally(() => { voiceLoading.delete(key); });
+      }
+
+      function preloadVoices() {
+        if (!audioCtx || voicePreloadStarted) return;
+        voicePreloadStarted = true;
+        const queue = [...AVAILABLE_ANS_VOICES, ...AVAILABLE_Q_VOICES];
+        let idx = 0;
+        const worker = () => {
+          if (idx >= queue.length) return Promise.resolve();
+          const key = queue[idx++];
+          return loadVoiceBuffer(key).then(worker);
+        };
+        for (let i = 0; i < 6; i++) worker();
+      }
+
+      function stopVoice() {
+        clearTimeout(voiceTimer);
+        voiceTimer = null;
+        if (activeVoiceSrc) {
+          try { activeVoiceSrc.stop(); } catch {}
+          activeVoiceSrc = null;
+        }
+        if (activeVoiceEl) {
+          try { activeVoiceEl.pause(); activeVoiceEl.currentTime = 0; } catch {}
+          activeVoiceEl = null;
+        }
+      }
+
+      function playVoiceKey(key) {
+        if (state.isMuted || !state.voiceEnabled) return false;
+        stopVoice();
+        if (audioCtx && voiceBuffers.has(key)) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = voiceBuffers.get(key);
+          const gain = audioCtx.createGain();
+          gain.gain.value = 1.0;
+          src.connect(gain); gain.connect(audioCtx.destination);
+          activeVoiceSrc = src;
+          src.onended = () => { if (activeVoiceSrc === src) activeVoiceSrc = null; };
+          src.start();
+          return true;
+        }
+        if (AVAILABLE_Q_VOICES.has(key) || AVAILABLE_ANS_VOICES.has(key)) {
+          if (audioCtx) loadVoiceBuffer(key);
+          const el = new Audio(`./assets/voice/${key}.mp3`);
+          el.volume = 1.0;
+          activeVoiceEl = el;
+          el.onended = () => { if (activeVoiceEl === el) activeVoiceEl = null; };
+          el.play().catch(() => {});
+          return true;
+        }
+        return false;
+      }
+
+      function playAnswerVoice(answer) {
+        const key = `ans_${String(answer).padStart(2, "0")}`;
+        if (!AVAILABLE_ANS_VOICES.has(key)) return { played: false, durationMs: 0 };
+        const played = playVoiceKey(key);
+        if (!played) return { played: false, durationMs: 0 };
+        const buf = voiceBuffers.get(key);
+        const durationMs = buf ? Math.round(buf.duration * 1000) : 950;
+        return { played: true, durationMs };
+      }
+
+      function getAnswerVoiceDurationMs(answer) {
+        const key = `ans_${String(answer).padStart(2, "0")}`;
+        const buf = voiceBuffers.get(key);
+        return buf ? Math.round(buf.duration * 1000) : 950;
+      }
+
+      function scheduleQuestionVoice(q, delayMs = 120) {
+        clearTimeout(voiceTimer);
+        voiceTimer = null;
+        if (!q || state.isMuted || !state.voiceEnabled) return;
+        const key = `q_${q.left}x${q.right}`;
+        if (!AVAILABLE_Q_VOICES.has(key)) return;
+        voiceTimer = setTimeout(() => {
+          voiceTimer = null;
+          if (state.screen === "BATTLE" && !state.isPaused && state.question && `${state.question.left}x${state.question.right}` === `${q.left}x${q.right}`) {
+            playVoiceKey(key);
+          }
+        }, delayMs);
+      }
 
       function unlockAudio() {
         if (!audioCtx) {
@@ -2044,6 +2165,7 @@
             .then(decoded => { catBuffer = decoded; })
             .catch(() => {});
         }
+        preloadVoices();
       }
 
       function playTone(freqStart, freqEnd, durMs, vol, type, delayMs = 0) {
@@ -2097,11 +2219,14 @@
         tap: () => playTone(720, 560, 35, 0.09, "triangle"),
         erase: () => playTone(320, 220, 45, 0.09, "triangle"),
         correct: () => playMeow(1.0, 0.95),
-        critical: () => {
-          playMeow(1.16, 1.0);
+        criticalChime: () => {
           playTone(880, 880, 55, 0.10, "square", 40);
           playTone(1174, 1174, 65, 0.11, "square", 90);
           playTone(1568, 1568, 130, 0.12, "sine", 145);
+        },
+        critical: () => {
+          playMeow(1.16, 1.0);
+          sfx.criticalChime();
         },
         wrong: () => {
           playTone(210, 160, 120, 0.14, "square");
@@ -2152,6 +2277,7 @@
         if (document.hidden) {
           state.isPaused = true;
           state.lastTickMs = 0;
+          stopVoice();
           if (activeBgm) activeBgm.pause();
         } else {
           state.isPaused = false;
@@ -2172,6 +2298,7 @@
         survivalBest: prefs.survivalBest,
         isMuted: prefs.isMuted,
         showKukuReading: prefs.showKukuReading,
+        voiceEnabled: prefs.voiceEnabled,
         tableStars: prefs.tableStars,
         weakQuestions: prefs.weakQuestions,
         stampLastDate: prefs.stampLastDate,
@@ -2287,6 +2414,9 @@
         bestEl.textContent = state.mode === "SURVIVAL" ? `ベスト ${state.survivalBest}もん` : `ベスト ${state.bestScore}`;
         document.getElementById("start-mute-btn").textContent = state.isMuted ? "🔇" : "🔊";
         document.getElementById("start-mute-btn").classList.toggle("muted", state.isMuted);
+        const vBtn = document.getElementById("start-voice-btn");
+        vBtn.textContent = state.voiceEnabled ? "こえ ON" : "こえ OFF";
+        vBtn.classList.toggle("off", !state.voiceEnabled);
         const rBtn = document.getElementById("start-reading-btn");
         rBtn.textContent = state.showKukuReading ? "よみ ON" : "よみ OFF";
         rBtn.classList.toggle("off", !state.showKukuReading);
@@ -2752,6 +2882,7 @@
       // --- Game Actions ---
       function stopLoops() {
         clearInterval(timerInt); clearInterval(tickInt); clearTimeout(wrongTimer);
+        stopVoice();
         cancelAnimationFrame(bgRaf);
         timerInt = null; tickInt = null; wrongTimer = null; bgRaf = null;
       }
@@ -2820,6 +2951,7 @@
         renderEquation();
         renderGaugeSlot();
         startBgm(isPracticeLikeMode);
+        scheduleQuestionVoice(state.question, 420);
 
         if (!isPracticeLikeMode && !isSurvival) {
           timerInt = setInterval(() => {
@@ -2905,6 +3037,9 @@
       function handleCorrect() {
         const now = performance.now();
         const prevQ = { ...state.question, answer: state.question.left * state.question.right };
+        // Fire voice immediately before DOM/particle work for zero perceived tap lag
+        const answerVoice = playAnswerVoice(prevQ.answer);
+        const playedAnswerVoice = answerVoice.played;
         const isCrit = now - prevQ.askedAt <= CRITICAL_MS;
         state.combo++;
         state.maxCombo = Math.max(state.maxCombo, state.combo);
@@ -2963,9 +3098,9 @@
           }
         }
 
-        if (leveledUp) { playMeow(1.08, 0.9); sfx.levelUp(); }
-        else if (isCrit) sfx.critical();
-        else sfx.correct();
+        if (leveledUp) { if (!playedAnswerVoice) playMeow(1.08, 0.9); sfx.levelUp(); }
+        else if (isCrit) { if (playedAnswerVoice) sfx.criticalChime(); else sfx.critical(); }
+        else if (!playedAnswerVoice) sfx.correct();
 
         animateHero("lunge", 240);
         const rd = state.showKukuReading ? getKukuReading(prevQ.left, prevQ.right) : null;
@@ -3012,16 +3147,19 @@
         if (cleared) {
           stopBgm();
           clearInterval(timerInt);
+          clearTimeout(voiceTimer);
           sfx.clear();
           state.locked = true;
           renderEquation();
           setTimeout(() => { if (state.screen === "BATTLE") finishGame(true, false); }, 520);
         } else {
+          scheduleQuestionVoice(state.question, playedAnswerVoice ? answerVoice.durationMs + 380 : 120);
           setTimeout(() => { if (state.screen === "BATTLE") renderEnemies(); }, 180);
         }
       }
 
       function handleWrong() {
+        stopVoice();
         sfx.wrong();
         shakeScreen();
         animateHero("wobble", 260);
@@ -3029,6 +3167,14 @@
         const q = state.question;
         const qKey = `${q.left}x${q.right}`;
         const ans = q.left * q.right;
+        const ansKey = `ans_${String(ans).padStart(2, "0")}`;
+        const hasAnswerVoice = AVAILABLE_ANS_VOICES.has(ansKey) && !state.isMuted && state.voiceEnabled;
+        if (hasAnswerVoice) {
+          voiceTimer = setTimeout(() => {
+            voiceTimer = null;
+            if (state.screen === "BATTLE" && !state.isPaused) playVoiceKey(ansKey);
+          }, 120);
+        }
         if (!state.sessionWrongMap.has(qKey)) {
           state.sessionWrongMap.set(qKey, { left: q.left, right: q.right, answer: ans });
         }
@@ -3057,6 +3203,10 @@
           state.inputText = "";
           state.locked = false;
           renderEquation();
+          const postWrongGapMs = hasAnswerVoice
+            ? Math.max(220, 120 + getAnswerVoiceDurationMs(ans) + 380 - waitMs)
+            : 120;
+          scheduleQuestionVoice(state.question, postWrongGapMs);
         }, waitMs);
       }
 
@@ -3285,11 +3435,20 @@
       function toggleMute() {
         unlockAudio();
         state.isMuted = !state.isMuted;
+        if (state.isMuted) stopVoice();
         savePrefs();
         syncBgmMute();
         if (!state.isMuted) sfx.tap();
         renderStart();
       }
+      document.getElementById("start-voice-btn").onclick = () => {
+        unlockAudio();
+        state.voiceEnabled = !state.voiceEnabled;
+        if (!state.voiceEnabled) stopVoice();
+        savePrefs();
+        sfx.tap();
+        renderStart();
+      };
       document.getElementById("start-reading-btn").onclick = () => {
         unlockAudio();
         state.showKukuReading = !state.showKukuReading;
@@ -3305,8 +3464,15 @@
       document.getElementById("battle-back-btn").onclick = returnToStart;
       document.getElementById("retry-btn").onclick = startGame;
       document.getElementById("back-select-btn").onclick = returnToStart;
-      document.getElementById("key-clear").onclick = onClear;
-      document.getElementById("key-submit").onclick = onSubmit;
+      function bindFastTap(btn, handler) {
+        btn.addEventListener("pointerdown", e => {
+          if (btn.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+          e.preventDefault();
+          handler();
+        });
+      }
+      bindFastTap(document.getElementById("key-clear"), onClear);
+      bindFastTap(document.getElementById("key-submit"), onSubmit);
       document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.onclick = () => {
           unlockAudio(); sfx.tap();
@@ -3316,7 +3482,7 @@
         };
       });
       document.querySelectorAll(".key-btn.digit").forEach(btn => {
-        btn.onclick = () => onDigit(Number(btn.dataset.digit));
+        bindFastTap(btn, () => onDigit(Number(btn.dataset.digit)));
       });
       window.addEventListener("keydown", e => {
         if (state.screen !== "BATTLE") return;
