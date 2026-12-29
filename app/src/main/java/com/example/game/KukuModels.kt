@@ -18,6 +18,33 @@ enum class GameMode {
     WEAK_PRACTICE,
 }
 
+/** Question order inside the 9-question Practice mode ("れんしゅう"). */
+enum class PracticeOrder(
+    val id: String,
+    val label: String,
+    val shortHint: String,
+) {
+    ASC(id = "ASC", label = "じゅんばん", shortHint = "×1→×9"),
+    DESC(id = "DESC", label = "さかさま", shortHint = "×9→×1"),
+    SHUFFLE(id = "SHUFFLE", label = "バラバラ", shortHint = "ランダム");
+
+    companion object {
+        fun fromId(raw: String?): PracticeOrder =
+            entries.firstOrNull { it.id == raw } ?: ASC
+    }
+}
+
+/** Lightweight summary of a saved sibling Student ID profile for UI switching. */
+data class StudentProfileSummary(
+    val id: String,
+    val name: String,
+    val studentNumber: String,
+    val totalStars: Int,
+    val stampTotal: Int,
+    val equippedAccessory: NeruAccessory,
+    val equippedTitle: NeruTitle,
+)
+
 /** Visual silhouette kind for each monster in the battle stage. */
 enum class EnemyKind {
     SLIME_MINT,
@@ -25,6 +52,92 @@ enum class EnemyKind {
     SLIME_LEMON,
     SLIME_CORAL,
     BOSS_KING,
+}
+
+/** 3 battle difficulty tiers controlling per-question time limit, shrinkage, enemy HP, and scoring. */
+enum class BattleDifficulty(
+    val id: String,
+    val label: String,
+    val baseTimeMs: Long,
+    val minTimeMs: Long,
+    val stepPerCorrectMs: Long,
+    val bossPenaltyMs: Long,
+    val enemyHpScale: Float,
+    val difficultyBonusRate: Float,
+    val wrongPenalty: Int,
+    val timeoutPenalty: Int,
+) {
+    EASY(
+        id = "EASY",
+        label = "やさしい",
+        baseTimeMs = 10_000L,
+        minTimeMs = 5_500L,
+        stepPerCorrectMs = 200L,
+        bossPenaltyMs = 1_500L,
+        enemyHpScale = 0.85f,
+        difficultyBonusRate = 0.0f,
+        wrongPenalty = 30,
+        timeoutPenalty = 45,
+    ),
+    NORMAL(
+        id = "NORMAL",
+        label = "ふつう",
+        baseTimeMs = 7_500L,
+        minTimeMs = 4_000L,
+        stepPerCorrectMs = 180L,
+        bossPenaltyMs = 1_200L,
+        enemyHpScale = 1.0f,
+        difficultyBonusRate = 0.15f,
+        wrongPenalty = 50,
+        timeoutPenalty = 70,
+    ),
+    HARD(
+        id = "HARD",
+        label = "むずかしい",
+        baseTimeMs = 5_500L,
+        minTimeMs = 2_800L,
+        stepPerCorrectMs = 150L,
+        bossPenaltyMs = 900L,
+        enemyHpScale = 1.2f,
+        difficultyBonusRate = 0.35f,
+        wrongPenalty = 80,
+        timeoutPenalty = 100,
+    );
+
+    companion object {
+        fun fromId(raw: String?): BattleDifficulty =
+            entries.firstOrNull { it.id == raw } ?: NORMAL
+    }
+}
+
+/** Two-stage battle progression: defeat 4 minions first, then fight the giant boss mouse. */
+enum class BattlePhase {
+    MINIONS,
+    BOSS,
+}
+
+/** Detailed, exact-sum score accounting shown on the result screen. */
+data class ScoreBreakdown(
+    val basePoints: Int = 0,
+    val speedBonus: Int = 0,
+    val comboBonus: Int = 0,
+    val difficultyBonus: Int = 0,
+    val defeatBonus: Int = 0,
+    val specialBonus: Int = 0,
+    val timeBonus: Int = 0,
+    val wrongPenalty: Int = 0,
+    val timeoutPenalty: Int = 0,
+    val wrongCount: Int = 0,
+    val timeoutCount: Int = 0,
+    val totalAnswerTimeMs: Long = 0L,
+) {
+    val total: Int
+        get() = (basePoints + speedBonus + comboBonus + difficultyBonus +
+            defeatBonus + specialBonus + timeBonus - wrongPenalty - timeoutPenalty)
+            .coerceAtLeast(0)
+
+    fun averageAnswerSeconds(correctCount: Int): Float =
+        if (correctCount <= 0) 0f else (totalAnswerTimeMs.toFloat() / correctCount) / 1000f
 }
 
 /** Single multiplication quiz item. */
@@ -100,6 +213,7 @@ data class RankingEntry(
     val dateLabel: String,
     val titleLabel: String,
     val timestampMs: Long,
+    val difficultyLabel: String = BattleDifficulty.NORMAL.label,
 )
 
 /** Live state for an enemy on the battlefield. */
@@ -155,6 +269,9 @@ sealed class AnswerFeedback {
         val left: Int,
         val right: Int,
         val answer: Int,
+        val scoreDelta: Int = 0,
+        val speedBonus: Int = 0,
+        val comboBonus: Int = 0,
     ) : AnswerFeedback()
 
     data class Wrong(
@@ -163,6 +280,8 @@ sealed class AnswerFeedback {
         val correctAnswer: Int,
         val equationText: String,
         val triggerId: Long,
+        val isTimeout: Boolean = false,
+        val penalty: Int = 0,
     ) : AnswerFeedback()
 
     data class SpecialBurst(
@@ -203,6 +322,8 @@ data class GameResult(
     val dailyStampStreak: Int = 0,
     val newRewardsCount: Int = 0,
     val rankingPosition: Int? = null,
+    val difficulty: BattleDifficulty = BattleDifficulty.NORMAL,
+    val scoreBreakdown: ScoreBreakdown = ScoreBreakdown(),
 )
 
 /** Single source of truth for the entire Kuku Burst game UI. */
@@ -211,6 +332,8 @@ data class GameUiState(
     val mode: GameMode = GameMode.ALL_TABLES,
     val selectedTables: Set<Int> = setOf(2, 3, 4),
     val practiceTable: Int = 2,
+    val practiceOrder: PracticeOrder = PracticeOrder.ASC,
+    val practiceMultipliers: List<Int> = (1..9).toList(),
     val practiceIndex: Int = 0,
     val selectionWarning: Boolean = false,
     val isMuted: Boolean = false,
@@ -233,12 +356,22 @@ data class GameUiState(
     val equippedTitle: NeruTitle = NeruTitle.BEGINNER,
     val playerName: String = "",
     val studentNumber: String = "0001",
+    val activeProfileId: String = "",
+    val profiles: List<StudentProfileSummary> = emptyList(),
     val scoreRankings: List<RankingEntry> = emptyList(),
     val survivalRankings: List<RankingEntry> = emptyList(),
     val latestRankingId: String? = null,
     val isFullUnlocked: Boolean = AppEntitlements.DEV_FORCE_FULL_UNLOCK,
     val devSimulateFreeMode: Boolean = false,
+    val difficulty: BattleDifficulty = BattleDifficulty.NORMAL,
     // Battle state
+    val battlePhase: BattlePhase = BattlePhase.MINIONS,
+    val minionsDefeated: Int = 0,
+    val bossIntroTrigger: Long = 0L,
+    val questionTimeLimitMs: Long = BattleDifficulty.NORMAL.baseTimeMs,
+    val scoreBreakdown: ScoreBreakdown = ScoreBreakdown(),
+    val lastScoreDelta: Int = 0,
+    val lastScoreDeltaTrigger: Long = 0L,
     val remainingSeconds: Int = GameEngine.ROUND_DURATION_SECONDS,
     val survivalTimeMs: Long = GameEngine.SURVIVAL_MAX_TIME_MS,
     val survivalSnackStreak: Int = 0,
@@ -271,6 +404,8 @@ data class GameUiState(
     val isWeakPracticeMode: Boolean get() = mode == GameMode.WEAK_PRACTICE
     val isPracticeLikeMode: Boolean get() = isPracticeMode || isWeakPracticeMode
     val isSurvivalMode: Boolean get() = mode == GameMode.SURVIVAL
+    val isBossPhase: Boolean get() = battlePhase == BattlePhase.BOSS
+    val isQuestionTimerEnabled: Boolean get() = !isPracticeLikeMode
     val hasFullAccess: Boolean get() = isFullUnlocked && !devSimulateFreeMode
     val hasStudentId: Boolean get() = playerName.isNotBlank()
     val weakQuestionCount: Int get() = weakQuestions.size
@@ -301,4 +436,9 @@ data class GameUiState(
         get() = (GameEngine.SURVIVAL_SNACK_STREAK_REQUIRED - survivalSnackStreak).coerceAtLeast(0)
     val criticalProgress: Float
         get() = (1f - questionElapsedMs.toFloat() / GameEngine.CRITICAL_WINDOW_MS).coerceIn(0f, 1f)
+    val questionTimeRemainingMs: Long
+        get() = (questionTimeLimitMs - questionElapsedMs).coerceAtLeast(0L)
+    val questionTimeFraction: Float
+        get() = if (questionTimeLimitMs <= 0L) 0f
+        else (questionTimeRemainingMs.toFloat() / questionTimeLimitMs.toFloat()).coerceIn(0f, 1f)
 }

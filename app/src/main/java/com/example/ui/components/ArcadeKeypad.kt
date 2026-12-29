@@ -112,6 +112,7 @@ fun ChunkyArcadeButton(
     val effectiveLip = if (enabled) lipColor else CardBorder
 
     Box(
+        propagateMinConstraints = true,
         modifier = modifier
             .heightIn(min = 48.dp)
             .clickable(
@@ -133,7 +134,6 @@ fun ChunkyArcadeButton(
         // Top cap layer that slides down on press
         Box(
             modifier = Modifier
-                .matchParentSize()
                 .padding(bottom = lipDepth)
                 .offset(y = pressOffset)
                 .clip(shape)
@@ -175,9 +175,15 @@ fun ArcadeControlDeck(
             right = state.currentQuestion.right,
             inputText = state.inputText,
             criticalProgress = state.criticalProgress,
+            isTimerEnabled = state.isQuestionTimerEnabled,
+            questionTimeRemainingMs = state.questionTimeRemainingMs,
+            questionTimeFraction = state.questionTimeFraction,
+            difficultyLabel = state.difficulty.label,
             wrongFeedback = wrongFeedback,
             isPracticeMode = state.isPracticeLikeMode,
             isWeakPracticeMode = state.isWeakPracticeMode,
+            practiceOrder = state.practiceOrder,
+            practiceMultipliers = state.practiceMultipliers,
             showKukuReading = state.showKukuReading,
             stepTotal = state.sessionStepTotal,
             practiceIndex = state.practiceIndex,
@@ -317,9 +323,15 @@ private fun EquationCard(
     right: Int,
     inputText: String,
     criticalProgress: Float,
+    isTimerEnabled: Boolean,
+    questionTimeRemainingMs: Long,
+    questionTimeFraction: Float,
+    difficultyLabel: String,
     wrongFeedback: AnswerFeedback.Wrong?,
     isPracticeMode: Boolean,
     isWeakPracticeMode: Boolean,
+    practiceOrder: com.example.game.PracticeOrder,
+    practiceMultipliers: List<Int>,
     showKukuReading: Boolean,
     stepTotal: Int,
     practiceIndex: Int,
@@ -376,7 +388,11 @@ private fun EquationCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = if (isWeakPracticeMode) "${step + 1}" else "×${step + 1}",
+                                text = when {
+                                    isWeakPracticeMode -> "${step + 1}"
+                                    practiceOrder == com.example.game.PracticeOrder.SHUFFLE -> "${step + 1}"
+                                    else -> "×${practiceMultipliers.getOrNull(step) ?: (step + 1)}"
+                                },
                                 fontFamily = ArcadeNumberFontFamily,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 10.sp,
@@ -399,14 +415,39 @@ private fun EquationCard(
                     verticalArrangement = Arrangement.Center,
                     modifier = Modifier.padding(vertical = 2.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.wrong_answer_format, wrongFeedback.correctAnswer),
-                        fontFamily = RoundedJapaneseFontFamily,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 21.sp,
-                        color = CoralRedDark,
-                        modifier = Modifier.testTag("wrong_feedback_text"),
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (wrongFeedback.isTimeout) {
+                                stringResource(R.string.question_timeout_format, wrongFeedback.correctAnswer)
+                            } else {
+                                stringResource(R.string.wrong_answer_format, wrongFeedback.correctAnswer)
+                            },
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            color = CoralRedDark,
+                            modifier = Modifier.testTag("wrong_feedback_text"),
+                        )
+                        if (wrongFeedback.penalty > 0) {
+                            Surface(
+                                color = CoralRed,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.border(1.5.dp, InkNavy, RoundedCornerShape(50)),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.wrong_penalty_format, wrongFeedback.penalty),
+                                    fontFamily = ArcadeNumberFontFamily,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 11.sp,
+                                    color = CardWhite,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
                     if (wrongReading != null) {
                         Text(
                             text = wrongReading,
@@ -492,51 +533,117 @@ private fun EquationCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Fast-answer Critical speed bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.FlashOn,
-                    contentDescription = null,
-                    tint = if (criticalProgress > 0.05f && !isWrong) BurstOrange else InkMuted,
-                    modifier = Modifier.size(14.dp),
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(6.dp)
-                        .clip(CircleShape)
-                        .background(GaugeTrack),
+            // Per-question countdown timer bar (Battle/Survival) OR friendly speed bar (Practice)
+            if (isTimerEnabled) {
+                val isUrgent = questionTimeFraction <= 0.28f && !isWrong
+                val isWarn = questionTimeFraction <= 0.50f && !isWrong
+                val remainingSec = questionTimeRemainingMs / 1000f
+                val barBrush = when {
+                    isWrong -> Brush.horizontalGradient(listOf(CoralRed, CoralRed))
+                    isUrgent -> Brush.horizontalGradient(listOf(CoralRedDark, CoralRed))
+                    isWarn -> Brush.horizontalGradient(listOf(BurstOrange, BurstGold))
+                    criticalProgress > 0.05f -> Brush.horizontalGradient(listOf(BurstGold, MintGreen))
+                    else -> Brush.horizontalGradient(listOf(MintGreen, HeroBlue))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    val animCrit by animateFloatAsState(
-                        targetValue = if (isWrong) 0f else criticalProgress,
-                        animationSpec = tween(75),
-                        label = "crit_bar",
+                    Surface(
+                        color = SoftSky,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.border(1.2.dp, HeroBlueDark, RoundedCornerShape(50)),
+                    ) {
+                        Text(
+                            text = difficultyLabel,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 9.5.sp,
+                            color = HeroBlueDark,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(8.dp)
+                            .clip(CircleShape)
+                            .background(GaugeTrack)
+                            .border(1.dp, InkNavy.copy(alpha = 0.5f), CircleShape),
+                    ) {
+                        val animFrac by animateFloatAsState(
+                            targetValue = if (isWrong) 0f else questionTimeFraction,
+                            animationSpec = tween(75),
+                            label = "q_timer_bar",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(animFrac.coerceIn(0f, 1f))
+                                .clip(CircleShape)
+                                .background(barBrush),
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.question_timer_format, remainingSec),
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.5.sp,
+                        color = when {
+                            isWrong || isUrgent -> CoralRedDark
+                            criticalProgress > 0.05f -> BurstOrangeDark
+                            else -> InkNavy
+                        },
+                        modifier = Modifier.testTag("question_timer_text"),
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FlashOn,
+                        contentDescription = null,
+                        tint = if (criticalProgress > 0.05f && !isWrong) BurstOrange else InkMuted,
+                        modifier = Modifier.size(14.dp),
                     )
                     Box(
                         modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(animCrit)
+                            .weight(1f)
+                            .height(6.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(listOf(BurstGold, BurstOrange)),
-                            ),
+                            .background(GaugeTrack),
+                    ) {
+                        val animCrit by animateFloatAsState(
+                            targetValue = if (isWrong) 0f else criticalProgress,
+                            animationSpec = tween(75),
+                            label = "crit_bar",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(animCrit)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.horizontalGradient(listOf(BurstGold, BurstOrange)),
+                                ),
+                        )
+                    }
+                    Text(
+                        text = if (criticalProgress > 0.05f && !isWrong) {
+                            stringResource(R.string.critical_label)
+                        } else {
+                            "スピード"
+                        },
+                        fontFamily = RoundedJapaneseFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        color = if (criticalProgress > 0.05f && !isWrong) BurstOrangeDark else InkMuted,
                     )
                 }
-                Text(
-                    text = if (criticalProgress > 0.05f && !isWrong) {
-                        stringResource(R.string.critical_label)
-                    } else {
-                        "スピード"
-                    },
-                    fontFamily = RoundedJapaneseFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    color = if (criticalProgress > 0.05f && !isWrong) BurstOrangeDark else InkMuted,
-                )
             }
         }
     }

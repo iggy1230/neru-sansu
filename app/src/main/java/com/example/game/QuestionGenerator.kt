@@ -41,4 +41,22 @@ class QuestionGenerator(
         right = (stepIndex + 1).coerceIn(1, 9),
         askedAtMs = nowMs,
     )
+
+    /** Builds the 9 multipliers for Practice mode: ascending (1..9), descending (9..1), or shuffled. */
+    fun buildPracticeSequence(order: PracticeOrder): List<Int> = when (order) {
+        PracticeOrder.ASC -> (1..9).toList()
+        PracticeOrder.DESC -> (9 downTo 1).toList()
+        PracticeOrder.SHUFFLE -> (1..9).shuffled(random)
+    }
+
+    /** Returns the practice question table × multiplier. */
+    fun practiceQuestion(
+        table: Int,
+        multiplier: Int,
+        nowMs: Long = 0L,
+    ): QuizQuestion = QuizQuestion(
+        left = table.coerceIn(1, 9),
+        right = multiplier.coerceIn(1, 9),
+        askedAtMs = nowMs,
+    )
 }

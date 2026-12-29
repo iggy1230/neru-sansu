@@ -34,12 +34,15 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     private val bgmPlayer = BgmPlayer(application)
     private val voicePlayer = KukuVoicePlayer(application)
 
+    private var profileSnapshot = StudentProfileStore.Snapshot(emptyList(), "")
+
     private val _uiState = MutableStateFlow(loadInitialUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
     private var tickJob: Job? = null
     private var wrongDelayJob: Job? = null
+    private var bossIntroJob: Job? = null
     private var voiceDelayJob: Job? = null
     private var nextEffectId = 1L
     private var battleStartMs = 0L
@@ -62,74 +65,222 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadInitialUiState(): GameUiState {
         val today = todayDateKey()
-        val lastDate = prefs.getString(KEY_STAMP_LAST_DATE, null)
-        val rawStreak = prefs.getInt(KEY_STAMP_STREAK, 0)
-        val total = prefs.getInt(KEY_STAMP_TOTAL, 0)
-        val history = parseStampHistory(prefs.getString(KEY_STAMP_HISTORY, null))
-        val effectiveStreak = if (lastDate == today || lastDate == yesterdayDateKey()) rawStreak else 0
-        val bestScore = prefs.getInt(KEY_BEST_SCORE, 0)
-        val survivalBest = prefs.getInt(KEY_SURVIVAL_BEST, 0)
-        val tableStars = parseTableStars(prefs.getString(KEY_TABLE_STARS, null))
-        val totalTableStars = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
-        val savedAccessory = NeruAccessory.fromId(prefs.getString(KEY_EQUIPPED_ACCESSORY, null))
-        val equippedAccessory = if (savedAccessory.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)) {
-            savedAccessory
-        } else {
-            NeruAccessory.NONE
+        val yesterday = yesterdayDateKey()
+        profileSnapshot = StudentProfileStore.load(prefs) {
+            val legacyName = prefs.getString(KEY_PLAYER_NAME, "").orEmpty().trim()
+            if (legacyName.isEmpty()) {
+                null
+            } else {
+                val legacyNo = prefs.getString(KEY_STUDENT_NUMBER, null)?.takeIf { it.isNotBlank() }
+                    ?: "0001"
+                StoredStudentProfile(
+                    id = "p_legacy",
+                    name = legacyName,
+                    studentNumber = legacyNo,
+                    bestScore = prefs.getInt(KEY_BEST_SCORE, 0),
+                    survivalBestQuestions = prefs.getInt(KEY_SURVIVAL_BEST, 0),
+                    tableStars = StudentProfileStore.parseTableStars(prefs.getString(KEY_TABLE_STARS, null)),
+                    weakQuestions = StudentProfileStore.parseWeakQuestions(prefs.getString(KEY_WEAK_QUESTIONS, null)),
+                    cellStats = StudentProfileStore.parseCellStats(prefs.getString(KEY_CELL_STATS, null)),
+                    stampLastDate = prefs.getString(KEY_STAMP_LAST_DATE, null)?.takeIf { it.isNotBlank() },
+                    stampStreak = prefs.getInt(KEY_STAMP_STREAK, 0),
+                    stampTotal = prefs.getInt(KEY_STAMP_TOTAL, 0),
+                    stampHistory = StudentProfileStore.parseStampHistory(prefs.getString(KEY_STAMP_HISTORY, null)),
+                    equippedAccessoryId = prefs.getString(KEY_EQUIPPED_ACCESSORY, NeruAccessory.NONE.id)
+                        ?: NeruAccessory.NONE.id,
+                    equippedTitleId = prefs.getString(KEY_EQUIPPED_TITLE, NeruTitle.BEGINNER.id)
+                        ?: NeruTitle.BEGINNER.id,
+                )
+            }
         }
-        val savedTitle = NeruTitle.fromId(prefs.getString(KEY_EQUIPPED_TITLE, null))
-        val equippedTitle = if (savedTitle.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)) {
-            savedTitle
-        } else {
-            NeruTitle.BEGINNER
-        }
-        val savedName = prefs.getString(KEY_PLAYER_NAME, "").orEmpty().trim()
-        val savedStudentNo = prefs.getString(KEY_STUDENT_NUMBER, null)?.takeIf { it.isNotBlank() }
-            ?: String.format(Locale.US, "%04d", Random.nextInt(1, 9999))
-        if (prefs.getString(KEY_STUDENT_NUMBER, null).isNullOrBlank()) {
-            prefs.edit().putString(KEY_STUDENT_NUMBER, savedStudentNo).apply()
-        }
-        return GameUiState(
-            bestScore = bestScore,
-            survivalBestQuestions = survivalBest,
+        val active = profileSnapshot.activeProfile
+        val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+        val baseState = GameUiState(
             isMuted = prefs.getBoolean(KEY_MUTED, false),
             showKukuReading = prefs.getBoolean(KEY_SHOW_READING, true),
             voiceEnabled = prefs.getBoolean(KEY_VOICE_ENABLED, true),
             bgmVolume = prefs.getFloat(KEY_BGM_VOLUME, BgmPlayer.DEFAULT_BGM_VOLUME).coerceIn(0f, 1f),
             voiceVolume = prefs.getFloat(KEY_VOICE_VOLUME, 1.0f).coerceIn(0f, 1f),
+            scoreRankings = parseRankings(prefs.getString(KEY_SCORE_RANKINGS, null)),
+            survivalRankings = parseRankings(prefs.getString(KEY_SURVIVAL_RANKINGS, null)),
+            difficulty = BattleDifficulty.fromId(prefs.getString(KEY_BATTLE_DIFFICULTY, null)),
+            practiceOrder = PracticeOrder.fromId(prefs.getString(KEY_PRACTICE_ORDER, null)),
+        )
+        return applyActiveProfileToState(baseState, active, summaries, today, yesterday)
+    }
+
+    private fun applyActiveProfileToState(
+        state: GameUiState,
+        active: StoredStudentProfile?,
+        summaries: List<StudentProfileSummary>,
+        today: String = todayDateKey(),
+        yesterday: String = yesterdayDateKey(),
+    ): GameUiState {
+        val lastDate = active?.stampLastDate
+        val rawStreak = active?.stampStreak ?: 0
+        val total = active?.stampTotal ?: 0
+        val history = active?.stampHistory ?: emptySet()
+        val effectiveStreak = if (lastDate == today || lastDate == yesterday) rawStreak else 0
+        val bestScore = active?.bestScore ?: 0
+        val survivalBest = active?.survivalBestQuestions ?: 0
+        val tableStars = active?.tableStars ?: emptyMap()
+        val totalTableStars = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
+        val savedAccessory = NeruAccessory.fromId(active?.equippedAccessoryId)
+        val equippedAccessory = if (
+            savedAccessory.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest) &&
+            AppEntitlements.isAccessoryIncluded(savedAccessory, state.hasFullAccess)
+        ) {
+            savedAccessory
+        } else {
+            NeruAccessory.NONE
+        }
+        val savedTitle = NeruTitle.fromId(active?.equippedTitleId)
+        val equippedTitle = if (
+            savedTitle.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest) &&
+            AppEntitlements.isTitleIncluded(savedTitle, state.hasFullAccess)
+        ) {
+            savedTitle
+        } else {
+            NeruTitle.BEGINNER
+        }
+        val weak = active?.weakQuestions ?: emptyMap()
+        val safeMode = if (state.mode == GameMode.WEAK_PRACTICE && weak.isEmpty()) {
+            if (state.hasFullAccess) GameMode.ALL_TABLES else GameMode.SELECTED_TABLES
+        } else {
+            state.mode
+        }
+        return state.copy(
+            mode = safeMode,
+            bestScore = bestScore,
+            survivalBestQuestions = survivalBest,
             tableStars = tableStars,
-            weakQuestions = parseWeakQuestions(prefs.getString(KEY_WEAK_QUESTIONS, null)),
-            cellStats = parseCellStats(prefs.getString(KEY_CELL_STATS, null)),
+            weakQuestions = weak,
+            cellStats = active?.cellStats ?: emptyMap(),
             stampStreak = effectiveStreak,
             stampTotal = total,
             stampedToday = lastDate == today,
             weekStamps = buildWeekStamps(history, today),
             equippedAccessory = equippedAccessory,
             equippedTitle = equippedTitle,
-            playerName = savedName,
-            studentNumber = savedStudentNo,
-            scoreRankings = parseRankings(prefs.getString(KEY_SCORE_RANKINGS, null)),
-            survivalRankings = parseRankings(prefs.getString(KEY_SURVIVAL_RANKINGS, null)),
+            playerName = active?.name.orEmpty(),
+            studentNumber = active?.studentNumber ?: StudentProfileStore.nextStudentNumber(profileSnapshot.profiles),
+            activeProfileId = active?.id.orEmpty(),
+            profiles = summaries,
+            latestRankingId = null,
         )
+    }
+
+    private fun updateAndPersistActiveProfile(
+        transform: (StoredStudentProfile) -> StoredStudentProfile,
+    ): List<StudentProfileSummary> {
+        val active = profileSnapshot.activeProfile ?: return emptyList()
+        val updated = transform(active)
+        val nextList = profileSnapshot.profiles.map { if (it.id == active.id) updated else it }
+        profileSnapshot = profileSnapshot.copy(profiles = nextList, activeProfileId = active.id)
+        StudentProfileStore.save(prefs, profileSnapshot)
+        val today = todayDateKey()
+        val yesterday = yesterdayDateKey()
+        return profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+    }
+
+    fun selectDifficulty(difficulty: BattleDifficulty) {
+        soundPlayer.playTap()
+        prefs.edit().putString(KEY_BATTLE_DIFFICULTY, difficulty.id).apply()
+        _uiState.update { it.copy(difficulty = difficulty) }
+    }
+
+    fun selectPracticeOrder(order: PracticeOrder) {
+        soundPlayer.playTap()
+        prefs.edit().putString(KEY_PRACTICE_ORDER, order.id).apply()
+        _uiState.update { it.copy(practiceOrder = order) }
     }
 
     fun saveStudentProfile(rawName: String) {
         val cleaned = rawName.trim().take(MAX_PLAYER_NAME_LENGTH)
         if (cleaned.isEmpty()) return
         soundPlayer.playLevelUp()
-        val currentNo = _uiState.value.studentNumber.ifBlank {
-            String.format(Locale.US, "%04d", Random.nextInt(1, 9999))
-        }
-        prefs.edit()
-            .putString(KEY_PLAYER_NAME, cleaned)
-            .putString(KEY_STUDENT_NUMBER, currentNo)
-            .apply()
-        _uiState.update {
-            it.copy(
-                playerName = cleaned,
-                studentNumber = currentNo,
+        val today = todayDateKey()
+        val yesterday = yesterdayDateKey()
+        val active = profileSnapshot.activeProfile
+        if (active == null) {
+            val newNo = StudentProfileStore.nextStudentNumber(emptyList())
+            val newProfile = StoredStudentProfile(
+                id = "p_${System.currentTimeMillis()}_${Random.nextInt(100, 999)}",
+                name = cleaned,
+                studentNumber = newNo,
             )
+            profileSnapshot = StudentProfileStore.Snapshot(
+                profiles = listOf(newProfile),
+                activeProfileId = newProfile.id,
+            )
+            StudentProfileStore.save(prefs, profileSnapshot)
+            val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+            _uiState.update { applyActiveProfileToState(it, newProfile, summaries, today, yesterday) }
+        } else {
+            val summaries = updateAndPersistActiveProfile { it.copy(name = cleaned) }
+            _uiState.update {
+                it.copy(
+                    playerName = cleaned,
+                    profiles = summaries,
+                )
+            }
         }
+    }
+
+    fun createProfile(rawName: String) {
+        val cleaned = rawName.trim().take(MAX_PLAYER_NAME_LENGTH)
+        if (cleaned.isEmpty()) return
+        if (profileSnapshot.profiles.size >= StudentProfileStore.MAX_PROFILES) return
+        soundPlayer.playLevelUp()
+        val today = todayDateKey()
+        val yesterday = yesterdayDateKey()
+        val nextNo = StudentProfileStore.nextStudentNumber(profileSnapshot.profiles)
+        val newProfile = StoredStudentProfile(
+            id = "p_${System.currentTimeMillis()}_${Random.nextInt(100, 999)}",
+            name = cleaned,
+            studentNumber = nextNo,
+        )
+        profileSnapshot = StudentProfileStore.Snapshot(
+            profiles = profileSnapshot.profiles + newProfile,
+            activeProfileId = newProfile.id,
+        )
+        StudentProfileStore.save(prefs, profileSnapshot)
+        val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+        _uiState.update { applyActiveProfileToState(it, newProfile, summaries, today, yesterday) }
+    }
+
+    fun switchProfile(profileId: String) {
+        if (profileId == profileSnapshot.activeProfileId) return
+        val target = profileSnapshot.profiles.firstOrNull { it.id == profileId } ?: return
+        soundPlayer.playTap()
+        val today = todayDateKey()
+        val yesterday = yesterdayDateKey()
+        profileSnapshot = profileSnapshot.copy(activeProfileId = target.id)
+        StudentProfileStore.save(prefs, profileSnapshot)
+        val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+        _uiState.update { applyActiveProfileToState(it, target, summaries, today, yesterday) }
+    }
+
+    fun deleteProfile(profileId: String) {
+        if (profileSnapshot.profiles.size <= 1) return
+        val remaining = profileSnapshot.profiles.filterNot { it.id == profileId }
+        if (remaining.size == profileSnapshot.profiles.size || remaining.isEmpty()) return
+        soundPlayer.playErase()
+        val today = todayDateKey()
+        val yesterday = yesterdayDateKey()
+        val nextActiveId = if (profileSnapshot.activeProfileId == profileId) {
+            remaining.first().id
+        } else {
+            profileSnapshot.activeProfileId
+        }
+        profileSnapshot = StudentProfileStore.Snapshot(
+            profiles = remaining,
+            activeProfileId = nextActiveId,
+        )
+        StudentProfileStore.save(prefs, profileSnapshot)
+        val nextActive = profileSnapshot.activeProfile
+        val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
+        _uiState.update { applyActiveProfileToState(it, nextActive, summaries, today, yesterday) }
     }
 
     fun selectMode(mode: GameMode) {
@@ -305,8 +456,13 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         if (!AppEntitlements.isAccessoryIncluded(accessory, current.hasFullAccess)) return
         if (!accessory.isUnlocked(current)) return
         soundPlayer.playTap()
-        prefs.edit().putString(KEY_EQUIPPED_ACCESSORY, accessory.id).apply()
-        _uiState.update { it.copy(equippedAccessory = accessory) }
+        val summaries = updateAndPersistActiveProfile { it.copy(equippedAccessoryId = accessory.id) }
+        _uiState.update {
+            it.copy(
+                equippedAccessory = accessory,
+                profiles = if (summaries.isNotEmpty()) summaries else it.profiles,
+            )
+        }
     }
 
     fun selectTitle(title: NeruTitle) {
@@ -314,8 +470,13 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         if (!AppEntitlements.isTitleIncluded(title, current.hasFullAccess)) return
         if (!title.isUnlocked(current)) return
         soundPlayer.playTap()
-        prefs.edit().putString(KEY_EQUIPPED_TITLE, title.id).apply()
-        _uiState.update { it.copy(equippedTitle = title) }
+        val summaries = updateAndPersistActiveProfile { it.copy(equippedTitleId = title.id) }
+        _uiState.update {
+            it.copy(
+                equippedTitle = title,
+                profiles = if (summaries.isNotEmpty()) summaries else it.profiles,
+            )
+        }
     }
 
     fun startGame() {
@@ -354,13 +515,29 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val isWeakPractice = current.isWeakPracticeMode
         val isPracticeLike = isPractice || isWeakPractice
         val isSurvival = current.isSurvivalMode
-        val enemies = if (isPracticeLike) GameEngine.createPracticeSquad() else GameEngine.createEnemySquad()
+        val difficulty = current.difficulty
+        val enemies = GameEngine.createMinionSquad(
+            isPractice = isPracticeLike,
+            difficulty = difficulty,
+            hpScale = 1.0f,
+        )
         val firstTarget = GameEngine.pickTargetEnemy(enemies)
+        val initialLimitMs = GameEngine.computeQuestionTimeLimitMs(
+            difficulty = difficulty,
+            isBossPhase = false,
+            correctCount = 0,
+            minionsDefeated = 0,
+        )
+        val practiceSeq = if (isPractice) {
+            questionGenerator.buildPracticeSequence(current.practiceOrder)
+        } else {
+            (1..9).toList()
+        }
         val firstQuestion = when {
             isWeakPractice -> weakQueue.first()
-            isPractice -> questionGenerator.orderedQuestion(
+            isPractice -> questionGenerator.practiceQuestion(
                 table = current.practiceTable,
-                stepIndex = 0,
+                multiplier = practiceSeq.first(),
                 nowMs = now,
             )
             else -> questionGenerator.nextQuestion(
@@ -373,6 +550,14 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { state ->
             state.copy(
                 screen = ScreenRoute.BATTLE,
+                battlePhase = BattlePhase.MINIONS,
+                minionsDefeated = 0,
+                bossIntroTrigger = 0L,
+                questionTimeLimitMs = initialLimitMs,
+                scoreBreakdown = ScoreBreakdown(),
+                lastScoreDelta = 0,
+                lastScoreDeltaTrigger = 0L,
+                practiceMultipliers = practiceSeq,
                 practiceIndex = 0,
                 weakQueue = weakQueue,
                 weakTotalCount = weakQueue.size,
@@ -470,12 +655,14 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onSpecialBurst() {
         val state = _uiState.value
-        if (state.screen != ScreenRoute.BATTLE || !state.isSpecialReady) return
+        if (state.screen != ScreenRoute.BATTLE || !state.isSpecialReady || state.isInputLocked) return
         val now = SystemClock.elapsedRealtime()
         val burstDamage = GameEngine.computeSpecialDamage(state.level)
         soundPlayer.playSpecial()
 
         var totalDealt = 0
+        var newlyDefeatedMinions = 0
+        var defeatedBoss = false
         val newPopups = mutableListOf<DamagePopup>()
         val newParticles = mutableListOf<BurstParticle>()
 
@@ -488,12 +675,15 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 val rawHp = (enemy.hp - burstDamage).coerceAtLeast(0)
                 // In ordered or weak practice mode, leave boss standing with >=1 HP until last item is solved
                 val nextHp = if (state.isPracticeLikeMode && enemy.isBoss) rawHp.coerceAtLeast(1) else rawHp
+                if (nextHp == 0) {
+                    if (enemy.isBoss) defeatedBoss = true else newlyDefeatedMinions++
+                }
                 val x = GameEngine.slotXFraction(enemy.slotIndex)
                 val y = GameEngine.slotYFraction(enemy.slotIndex)
                 newPopups += DamagePopup(
                     id = nextEffectId++,
                     text = "-$burstDamage",
-                    subText = "バースト!",
+                    subText = if (nextHp == 0) "撃破!" else "バースト!",
                     slotIndex = enemy.slotIndex,
                     isCritical = true,
                     isSpecial = true,
@@ -508,18 +698,89 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        val bonusScore = 300 + state.level * 50
-        val nextScore = state.score + bonusScore
+        val bonusScore = GameEngine.computeSpecialBonus(state.level)
+        val defeatBonus = newlyDefeatedMinions * GameEngine.MINION_DEFEAT_BONUS +
+            if (defeatedBoss) GameEngine.BOSS_DEFEAT_BONUS else 0
+        val nextBreakdown = state.scoreBreakdown.copy(
+            specialBonus = state.scoreBreakdown.specialBonus + bonusScore,
+            defeatBonus = state.scoreBreakdown.defeatBonus + defeatBonus,
+        )
+        val nextScore = nextBreakdown.total
         val nextBest = maxOf(state.bestScore, nextScore)
-        val allDefeated = updatedEnemies.none { it.isAlive }
-        val nextTarget = GameEngine.pickTargetEnemy(updatedEnemies)
+        val waveCleared = updatedEnemies.none { it.isAlive }
+        val enterBossPhase = waveCleared && state.battlePhase == BattlePhase.MINIONS
+        val bossCleared = waveCleared && state.battlePhase == BattlePhase.BOSS
+        val respawnWave = state.isSurvivalMode && bossCleared
+        val allDefeated = !state.isSurvivalMode && bossCleared
+
+        val nextPhase = when {
+            enterBossPhase -> BattlePhase.BOSS
+            respawnWave -> BattlePhase.MINIONS
+            else -> state.battlePhase
+        }
+        val nextWave = if (respawnWave) state.survivalWave + 1 else state.survivalWave
+        val nextMinionsDefeated = when {
+            enterBossPhase -> GameEngine.MINIONS_PER_WAVE
+            respawnWave -> 0
+            else -> (state.minionsDefeated + newlyDefeatedMinions).coerceAtMost(GameEngine.MINIONS_PER_WAVE)
+        }
+        val hpScale = if (state.isSurvivalMode) {
+            1.0f + ((nextWave - 1) * 0.15f).coerceAtMost(1.2f)
+        } else {
+            1.0f
+        }
+        val prefix = if (state.isSurvivalMode) "w${nextWave}_" else ""
+        val finalEnemies = when {
+            enterBossPhase -> listOf(
+                GameEngine.createBossEnemy(
+                    isPractice = state.isPracticeLikeMode,
+                    difficulty = state.difficulty,
+                    hpScale = hpScale,
+                    idPrefix = prefix,
+                ),
+            )
+            respawnWave -> GameEngine.createMinionSquad(
+                isPractice = false,
+                difficulty = state.difficulty,
+                hpScale = hpScale,
+                idPrefix = prefix,
+            )
+            else -> updatedEnemies
+        }
+        if (enterBossPhase) {
+            soundPlayer.playCatMeow(rate = 0.82f, volume = 1.0f)
+            soundPlayer.playLevelUp()
+            newParticles += createBurstParticles(
+                originX = GameEngine.slotXFraction(GameEngine.BOSS_SLOT_INDEX),
+                originY = GameEngine.slotYFraction(GameEngine.BOSS_SLOT_INDEX),
+                count = 20,
+                now = now,
+            )
+        }
+        val nextTarget = GameEngine.pickTargetEnemy(finalEnemies)
+        val nextLimitMs = GameEngine.computeQuestionTimeLimitMs(
+            difficulty = state.difficulty,
+            isBossPhase = nextPhase == BattlePhase.BOSS,
+            correctCount = state.correctCount,
+            minionsDefeated = nextMinionsDefeated,
+        )
 
         _uiState.update { s ->
             s.copy(
+                battlePhase = nextPhase,
+                minionsDefeated = nextMinionsDefeated,
+                survivalWave = nextWave,
+                bossIntroTrigger = if (enterBossPhase) nextEffectId++ else s.bossIntroTrigger,
+                questionTimeLimitMs = nextLimitMs,
+                isInputLocked = enterBossPhase || s.isInputLocked,
+                questionElapsedMs = if (enterBossPhase) 0L else s.questionElapsedMs,
                 score = nextScore,
                 bestScore = nextBest,
+                scoreBreakdown = nextBreakdown,
+                lastScoreDelta = bonusScore + defeatBonus,
+                lastScoreDeltaTrigger = nextEffectId++,
                 specialGauge = 0,
-                enemies = updatedEnemies,
+                enemies = finalEnemies,
                 targetEnemyId = nextTarget?.id,
                 feedback = AnswerFeedback.SpecialBurst(totalDamage = totalDealt, triggerId = nextEffectId++),
                 popups = (s.popups + newPopups).takeLast(12),
@@ -532,6 +793,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
         if (allDefeated) {
             triggerDelayedClear()
+        } else if (enterBossPhase) {
+            scheduleBossIntroUnlock(nextQuestionOverride = null)
         }
     }
 
@@ -575,15 +838,21 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val leveledUp = nextLevel > state.level
 
         val damage = GameEngine.computeAttackDamage(nextCombo, nextLevel, isCritical)
-        val scoreGain = GameEngine.computeScoreGain(nextCombo, nextLevel, isCritical)
+        val scoreDetail = GameEngine.computeDetailedScore(
+            elapsedMs = elapsed,
+            timeLimitMs = state.questionTimeLimitMs,
+            isTimerEnabled = state.isQuestionTimerEnabled,
+            combo = nextCombo,
+            difficulty = state.difficulty,
+        )
         val gaugeGain = GameEngine.computeGaugeGain(isCritical)
         val nextGauge = (state.specialGauge + gaugeGain).coerceAtMost(GameEngine.SPECIAL_MAX_GAUGE)
-        val nextScore = state.score + scoreGain
-        val nextBest = maxOf(state.bestScore, nextScore)
 
         val target = GameEngine.pickTargetEnemy(state.enemies)
         val newPopups = mutableListOf<DamagePopup>()
         val newParticles = mutableListOf<BurstParticle>()
+        var newlyDefeatedMinions = 0
+        var defeatedBoss = false
 
         val isPractice = state.isPracticeMode
         val isWeakPractice = state.isWeakPracticeMode
@@ -620,6 +889,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val updatedEnemies = state.enemies.map { enemy ->
             when {
                 practiceFinished && enemy.isAlive -> {
+                    if (enemy.isBoss) defeatedBoss = true else newlyDefeatedMinions++
                     val x = GameEngine.slotXFraction(enemy.slotIndex)
                     val y = GameEngine.slotYFraction(enemy.slotIndex)
                     newPopups += DamagePopup(
@@ -637,6 +907,9 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 target != null && enemy.id == target.id -> {
                     val rawHp = (enemy.hp - damage).coerceAtLeast(0)
                     val nextHp = if (isPracticeLike && enemy.isBoss) rawHp.coerceAtLeast(1) else rawHp
+                    if (nextHp == 0) {
+                        if (enemy.isBoss) defeatedBoss = true else newlyDefeatedMinions++
+                    }
                     val x = GameEngine.slotXFraction(enemy.slotIndex)
                     val y = GameEngine.slotYFraction(enemy.slotIndex)
                     newPopups += DamagePopup(
@@ -669,7 +942,31 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
+        val defeatBonus = newlyDefeatedMinions * GameEngine.MINION_DEFEAT_BONUS +
+            if (defeatedBoss) GameEngine.BOSS_DEFEAT_BONUS else 0
+        val nextBreakdown = state.scoreBreakdown.copy(
+            basePoints = state.scoreBreakdown.basePoints + scoreDetail.basePoints,
+            speedBonus = state.scoreBreakdown.speedBonus + scoreDetail.speedBonus,
+            comboBonus = state.scoreBreakdown.comboBonus + scoreDetail.comboBonus,
+            difficultyBonus = state.scoreBreakdown.difficultyBonus + scoreDetail.difficultyBonus,
+            defeatBonus = state.scoreBreakdown.defeatBonus + defeatBonus,
+            totalAnswerTimeMs = state.scoreBreakdown.totalAnswerTimeMs + elapsed.coerceAtMost(20_000L),
+        )
+        val totalDelta = scoreDetail.total + defeatBonus
+        val nextScore = nextBreakdown.total
+        val nextBest = maxOf(state.bestScore, nextScore)
+
+        val isSurvival = state.isSurvivalMode
+        val rawAllDefeated = updatedEnemies.none { it.isAlive }
+        val enterBossPhase = !practiceFinished && rawAllDefeated && state.battlePhase == BattlePhase.MINIONS
+        val respawnWave = isSurvival && rawAllDefeated && state.battlePhase == BattlePhase.BOSS
+        val allDefeated = practiceFinished || (!isSurvival && rawAllDefeated && state.battlePhase == BattlePhase.BOSS)
+
         when {
+            enterBossPhase -> {
+                soundPlayer.playCatMeow(rate = 0.82f, volume = 1.0f)
+                soundPlayer.playLevelUp()
+            }
             leveledUp -> {
                 if (!playedAnswerVoice) {
                     soundPlayer.playCatMeow(rate = 1.08f, volume = 0.9f)
@@ -682,30 +979,60 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             !playedAnswerVoice -> soundPlayer.playCorrect()
         }
 
-        val isSurvival = state.isSurvivalMode
-        val rawAllDefeated = practiceFinished || updatedEnemies.none { it.isAlive }
-        val respawnWave = isSurvival && rawAllDefeated
-        val nextWave = if (respawnWave) state.survivalWave + 1 else state.survivalWave
-        val finalEnemies = if (respawnWave) {
-            val hpScale = 1.0f + ((nextWave - 1) * 0.15f).coerceAtMost(1.2f)
-            GameEngine.createEnemySquad().map { enemy ->
-                val scaledHp = (enemy.maxHp * hpScale).toInt()
-                enemy.copy(id = "w${nextWave}_${enemy.id}", maxHp = scaledHp, hp = scaledHp)
-            }
-        } else {
-            updatedEnemies
+        val nextPhase = when {
+            enterBossPhase -> BattlePhase.BOSS
+            respawnWave -> BattlePhase.MINIONS
+            else -> state.battlePhase
         }
-        val allDefeated = !isSurvival && rawAllDefeated
+        val nextWave = if (respawnWave) state.survivalWave + 1 else state.survivalWave
+        val nextMinionsDefeated = when {
+            enterBossPhase -> GameEngine.MINIONS_PER_WAVE
+            respawnWave -> 0
+            else -> (state.minionsDefeated + newlyDefeatedMinions).coerceAtMost(GameEngine.MINIONS_PER_WAVE)
+        }
+        val hpScale = if (isSurvival) 1.0f + ((nextWave - 1) * 0.15f).coerceAtMost(1.2f) else 1.0f
+        val prefix = if (isSurvival) "w${nextWave}_" else ""
+        val finalEnemies = when {
+            enterBossPhase -> {
+                newParticles += createBurstParticles(
+                    originX = GameEngine.slotXFraction(GameEngine.BOSS_SLOT_INDEX),
+                    originY = GameEngine.slotYFraction(GameEngine.BOSS_SLOT_INDEX),
+                    count = 20,
+                    now = now,
+                )
+                listOf(
+                    GameEngine.createBossEnemy(
+                        isPractice = isPracticeLike,
+                        difficulty = state.difficulty,
+                        hpScale = hpScale,
+                        idPrefix = prefix,
+                    ),
+                )
+            }
+            respawnWave -> GameEngine.createMinionSquad(
+                isPractice = false,
+                difficulty = state.difficulty,
+                hpScale = hpScale,
+                idPrefix = prefix,
+            )
+            else -> updatedEnemies
+        }
         val nextTarget = GameEngine.pickTargetEnemy(finalEnemies)
+        val nextLimitMs = GameEngine.computeQuestionTimeLimitMs(
+            difficulty = state.difficulty,
+            isBossPhase = nextPhase == BattlePhase.BOSS,
+            correctCount = nextCorrect,
+            minionsDefeated = nextMinionsDefeated,
+        )
         val nextQuestion = when {
             allDefeated -> state.currentQuestion
             isWeakPractice -> state.weakQueue
                 .getOrNull(nextPracticeIndex)
                 ?.copy(askedAtMs = now)
                 ?: state.currentQuestion
-            isPractice -> questionGenerator.orderedQuestion(
+            isPractice -> questionGenerator.practiceQuestion(
                 table = state.practiceTable,
-                stepIndex = nextPracticeIndex,
+                multiplier = state.practiceMultipliers.getOrNull(nextPracticeIndex) ?: (nextPracticeIndex + 1),
                 nowMs = now,
             )
             else -> questionGenerator.nextQuestion(
@@ -732,6 +1059,11 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
         _uiState.update { s ->
             s.copy(
+                battlePhase = nextPhase,
+                minionsDefeated = nextMinionsDefeated,
+                bossIntroTrigger = if (enterBossPhase) nextEffectId++ else s.bossIntroTrigger,
+                questionTimeLimitMs = nextLimitMs,
+                isInputLocked = enterBossPhase,
                 practiceIndex = nextPracticeIndex.coerceAtMost(stepTotal),
                 weakQuestions = updatedWeakQuestions,
                 cellStats = updatedCellStats,
@@ -743,6 +1075,9 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 survivalTimeBonusTrigger = if (timeBonusMs > 0L) nextEffectId++ else s.survivalTimeBonusTrigger,
                 score = nextScore,
                 bestScore = nextBest,
+                scoreBreakdown = nextBreakdown,
+                lastScoreDelta = totalDelta,
+                lastScoreDeltaTrigger = nextEffectId++,
                 combo = nextCombo,
                 maxCombo = nextMaxCombo,
                 correctCount = nextCorrect,
@@ -762,16 +1097,22 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                     left = state.currentQuestion.left,
                     right = state.currentQuestion.right,
                     answer = state.currentQuestion.answer,
+                    scoreDelta = totalDelta,
+                    speedBonus = scoreDetail.speedBonus,
+                    comboBonus = scoreDetail.comboBonus,
                 ),
                 popups = (s.popups + newPopups).takeLast(12),
                 particles = (s.particles + newParticles).takeLast(90),
-                flashTrigger = if (isCritical || practiceFinished || respawnWave) s.flashTrigger + 1 else s.flashTrigger,
-                isSpecialFlash = practiceFinished || respawnWave,
+                shakeTrigger = if (enterBossPhase) s.shakeTrigger + 1 else s.shakeTrigger,
+                flashTrigger = if (isCritical || practiceFinished || respawnWave || enterBossPhase) s.flashTrigger + 1 else s.flashTrigger,
+                isSpecialFlash = practiceFinished || respawnWave || enterBossPhase,
             )
         }
 
         if (allDefeated) {
             triggerDelayedClear()
+        } else if (enterBossPhase) {
+            scheduleBossIntroUnlock(nextQuestionOverride = nextQuestion)
         } else {
             val nextVoiceDelayMs = if (playedAnswerVoice) {
                 voicePlayer.getAnswerDurationMs(state.currentQuestion.answer) + 380L
@@ -779,6 +1120,25 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 120L
             }
             scheduleQuestionVoice(nextQuestion, delayMs = nextVoiceDelayMs)
+        }
+    }
+
+    private fun scheduleBossIntroUnlock(nextQuestionOverride: QuizQuestion?) {
+        bossIntroJob?.cancel()
+        bossIntroJob = viewModelScope.launch {
+            delay(GameEngine.BOSS_INTRO_DELAY_MS)
+            val current = _uiState.value
+            if (current.screen != ScreenRoute.BATTLE) return@launch
+            val now = SystemClock.elapsedRealtime()
+            val refreshedQuestion = (nextQuestionOverride ?: current.currentQuestion).copy(askedAtMs = now)
+            _uiState.update { s ->
+                s.copy(
+                    currentQuestion = refreshedQuestion,
+                    isInputLocked = false,
+                    questionElapsedMs = 0L,
+                )
+            }
+            scheduleQuestionVoice(refreshedQuestion, delayMs = 150L)
         }
     }
 
@@ -796,7 +1156,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun handleWrongAnswer(state: GameUiState) {
+    private fun handleWrongAnswer(state: GameUiState, isTimeout: Boolean = false) {
         voiceDelayJob?.cancel()
         voicePlayer.stopAll()
         soundPlayer.playWrong()
@@ -832,8 +1192,32 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         }
         retriedCurrentQuestion = true
 
+        // Apply penalty only in battle/survival modes (never below 0)
+        val rawPenalty = when {
+            state.isPracticeLikeMode -> 0
+            isTimeout -> state.difficulty.timeoutPenalty
+            else -> state.difficulty.wrongPenalty
+        }
+        val actualPenalty = minOf(rawPenalty, state.score)
+        val nextBreakdown = if (isTimeout) {
+            state.scoreBreakdown.copy(
+                timeoutPenalty = state.scoreBreakdown.timeoutPenalty + actualPenalty,
+                timeoutCount = state.scoreBreakdown.timeoutCount + 1,
+            )
+        } else {
+            state.scoreBreakdown.copy(
+                wrongPenalty = state.scoreBreakdown.wrongPenalty + actualPenalty,
+                wrongCount = state.scoreBreakdown.wrongCount + 1,
+            )
+        }
+        val nextScore = nextBreakdown.total
+
         _uiState.update { s ->
             s.copy(
+                score = nextScore,
+                scoreBreakdown = nextBreakdown,
+                lastScoreDelta = if (actualPenalty > 0) -actualPenalty else 0,
+                lastScoreDeltaTrigger = if (actualPenalty > 0) nextEffectId++ else s.lastScoreDeltaTrigger,
                 combo = 0,
                 weakQuestions = updatedWeakQuestions,
                 cellStats = updatedCellStats,
@@ -846,21 +1230,29 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                     correctAnswer = correctAnswer,
                     equationText = equationText,
                     triggerId = nextEffectId++,
+                    isTimeout = isTimeout,
+                    penalty = actualPenalty,
                 ),
             )
         }
 
         wrongDelayJob?.cancel()
         wrongDelayJob = viewModelScope.launch {
-            val revealMs = if (state.isPracticeLikeMode) {
-                GameEngine.PRACTICE_WRONG_REVEAL_MS
-            } else {
-                GameEngine.WRONG_REVEAL_DELAY_MS
+            val revealMs = when {
+                state.isPracticeLikeMode -> GameEngine.PRACTICE_WRONG_REVEAL_MS
+                isTimeout -> GameEngine.TIMEOUT_REVEAL_DELAY_MS
+                else -> GameEngine.WRONG_REVEAL_DELAY_MS
             }
             delay(revealMs)
             val current = _uiState.value
             if (current.screen != ScreenRoute.BATTLE) return@launch
             val now = SystemClock.elapsedRealtime()
+            val nextLimitMs = GameEngine.computeQuestionTimeLimitMs(
+                difficulty = current.difficulty,
+                isBossPhase = current.battlePhase == BattlePhase.BOSS,
+                correctCount = current.correctCount,
+                minionsDefeated = current.minionsDefeated,
+            )
             val nextQuestion = if (current.isPracticeLikeMode) {
                 // Keep the exact same question so learners retry and master it
                 current.currentQuestion.copy(askedAtMs = now)
@@ -875,6 +1267,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { s ->
                 s.copy(
                     currentQuestion = nextQuestion,
+                    questionTimeLimitMs = nextLimitMs,
                     inputText = "",
                     isInputLocked = false,
                     questionElapsedMs = 0L,
@@ -948,6 +1341,15 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                     finishGame(isCleared = false)
                     break
                 }
+
+                // Per-question time-up counts as a miss in battle & survival modes
+                if (current.isQuestionTimerEnabled &&
+                    !current.isInputLocked &&
+                    !isAppPaused &&
+                    elapsed >= current.questionTimeLimitMs
+                ) {
+                    handleWrongAnswer(current.copy(questionElapsedMs = current.questionTimeLimitMs), isTimeout = true)
+                }
             }
         }
     }
@@ -960,8 +1362,13 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val isWeakPractice = state.isWeakPracticeMode
         val isPracticeLike = isPractice || isWeakPractice
         val isSurvival = state.isSurvivalMode
-        val timeBonus = if (isCleared && !isPracticeLike && !isSurvival) state.remainingSeconds * 35 else 0
-        val finalScore = state.score + timeBonus
+        val timeBonus = if (isCleared && !isPracticeLike && !isSurvival) {
+            state.remainingSeconds * GameEngine.TIME_BONUS_PER_SECOND
+        } else {
+            0
+        }
+        val finalBreakdown = state.scoreBreakdown.copy(timeBonus = timeBonus)
+        val finalScore = finalBreakdown.total
         val best = maxOf(state.bestScore, finalScore)
         val isNewRecord = isSurvival && state.correctCount > state.survivalBestQuestions && state.correctCount > 0
         val nextSurvivalBest = if (isSurvival) {
@@ -1016,13 +1423,14 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        // Record daily paw stamp once per calendar day when a round finishes
+        // Record daily paw stamp per sibling profile once per calendar day when a round finishes
         val today = todayDateKey()
         val yesterday = yesterdayDateKey()
-        val prevStampDate = prefs.getString(KEY_STAMP_LAST_DATE, null)
-        val prevHistory = parseStampHistory(prefs.getString(KEY_STAMP_HISTORY, null))
-        var nextStampStreak = prefs.getInt(KEY_STAMP_STREAK, 0)
-        var nextStampTotal = prefs.getInt(KEY_STAMP_TOTAL, 0)
+        val activeProfile = profileSnapshot.activeProfile
+        val prevStampDate = activeProfile?.stampLastDate
+        val prevHistory = activeProfile?.stampHistory ?: emptySet()
+        var nextStampStreak = activeProfile?.stampStreak ?: 0
+        var nextStampTotal = activeProfile?.stampTotal ?: 0
         val nextHistory = prevHistory.toMutableSet()
         val earnedDailyStamp = prevStampDate != today
         if (earnedDailyStamp) {
@@ -1071,6 +1479,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 dateLabel = dateLabel,
                 titleLabel = state.equippedTitle.label,
                 timestampMs = nowWall,
+                difficultyLabel = state.difficulty.label,
             )
             nextSurvivalRankings = (state.survivalRankings + entry)
                 .sortedWith(
@@ -1104,6 +1513,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 dateLabel = dateLabel,
                 titleLabel = state.equippedTitle.label,
                 timestampMs = nowWall,
+                difficultyLabel = state.difficulty.label,
             )
             nextScoreRankings = (state.scoreRankings + entry)
                 .sortedWith(
@@ -1119,17 +1529,24 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
+        // Device-shared Top 10 rankings (siblings compete together!)
         prefs.edit()
-            .putInt(KEY_BEST_SCORE, best)
-            .putInt(KEY_SURVIVAL_BEST, nextSurvivalBest)
-            .putString(KEY_TABLE_STARS, serializeTableStars(nextTableStars))
-            .putString(KEY_STAMP_LAST_DATE, today)
-            .putInt(KEY_STAMP_STREAK, nextStampStreak)
-            .putInt(KEY_STAMP_TOTAL, nextStampTotal)
-            .putString(KEY_STAMP_HISTORY, trimmedHistory.sorted().joinToString(","))
             .putString(KEY_SCORE_RANKINGS, serializeRankings(nextScoreRankings))
             .putString(KEY_SURVIVAL_RANKINGS, serializeRankings(nextSurvivalRankings))
             .apply()
+
+        // Per-profile progress & stamps
+        val updatedSummaries = updateAndPersistActiveProfile { p ->
+            p.copy(
+                bestScore = best,
+                survivalBestQuestions = nextSurvivalBest,
+                tableStars = nextTableStars,
+                stampLastDate = today,
+                stampStreak = nextStampStreak,
+                stampTotal = nextStampTotal,
+                stampHistory = trimmedHistory,
+            )
+        }
 
         val result = GameResult(
             isCleared = isCleared,
@@ -1157,6 +1574,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             dailyStampStreak = nextStampStreak,
             newRewardsCount = newRewardsCount,
             rankingPosition = rankingPosition,
+            difficulty = state.difficulty,
+            scoreBreakdown = finalBreakdown,
         )
 
         _uiState.update { s ->
@@ -1170,6 +1589,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 stampTotal = nextStampTotal,
                 stampedToday = true,
                 weekStamps = nextWeekStamps,
+                profiles = if (updatedSummaries.isNotEmpty()) updatedSummaries else s.profiles,
                 scoreRankings = nextScoreRankings,
                 survivalRankings = nextSurvivalRankings,
                 latestRankingId = latestRankingId,
@@ -1217,6 +1637,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         timerJob?.cancel()
         tickJob?.cancel()
         wrongDelayJob?.cancel()
+        bossIntroJob?.cancel()
         voiceDelayJob?.cancel()
         voicePlayer.stopAll()
     }
@@ -1244,9 +1665,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun persistWeakQuestions(weakMap: Map<String, Int>) {
-        prefs.edit()
-            .putString(KEY_WEAK_QUESTIONS, serializeWeakQuestions(weakMap))
-            .apply()
+        updateAndPersistActiveProfile { it.copy(weakQuestions = weakMap) }
     }
 
     private fun buildWeakQueue(weakMap: Map<String, Int>, nowMs: Long): List<QuizQuestion> =
@@ -1366,6 +1785,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         private const val KEY_STUDENT_NUMBER = "student_number"
         private const val KEY_SCORE_RANKINGS = "score_rankings"
         private const val KEY_SURVIVAL_RANKINGS = "survival_rankings"
+        private const val KEY_BATTLE_DIFFICULTY = "battle_difficulty"
+        private const val KEY_PRACTICE_ORDER = "practice_order"
         private const val MAX_RANKING_ENTRIES = 10
         private const val MAX_PLAYER_NAME_LENGTH = 10
     }
@@ -1389,6 +1810,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                             dateLabel = obj.optString("dateLabel", ""),
                             titleLabel = obj.optString("titleLabel", ""),
                             timestampMs = obj.optLong("timestampMs", 0L),
+                            difficultyLabel = obj.optString("difficultyLabel", BattleDifficulty.NORMAL.label),
                         ),
                     )
                 }
@@ -1411,6 +1833,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                     put("dateLabel", e.dateLabel)
                     put("titleLabel", e.titleLabel)
                     put("timestampMs", e.timestampMs)
+                    put("difficultyLabel", e.difficultyLabel)
                 },
             )
         }
@@ -1418,9 +1841,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun persistCellStats(stats: Map<String, CellStat>) {
-        prefs.edit()
-            .putString(KEY_CELL_STATS, serializeCellStats(stats))
-            .apply()
+        updateAndPersistActiveProfile { it.copy(cellStats = stats) }
     }
 
     private fun parseCellStats(raw: String?): Map<String, CellStat> {

@@ -67,7 +67,12 @@ class MainActivity : ComponentActivity() {
                                 onSelectTitle = viewModel::selectTitle,
                                 onPracticeTableClick = viewModel::startPracticeTable,
                                 onSaveStudentName = viewModel::saveStudentProfile,
+                                onSwitchProfile = viewModel::switchProfile,
+                                onCreateProfile = viewModel::createProfile,
+                                onDeleteProfile = viewModel::deleteProfile,
                                 onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
+                                onSelectDifficulty = viewModel::selectDifficulty,
+                                onSelectPracticeOrder = viewModel::selectPracticeOrder,
                             )
                         }
 
@@ -113,7 +118,12 @@ class MainActivity : ComponentActivity() {
                                     onSelectTitle = viewModel::selectTitle,
                                     onPracticeTableClick = viewModel::startPracticeTable,
                                     onSaveStudentName = viewModel::saveStudentProfile,
+                                    onSwitchProfile = viewModel::switchProfile,
+                                    onCreateProfile = viewModel::createProfile,
+                                    onDeleteProfile = viewModel::deleteProfile,
                                     onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
+                                    onSelectDifficulty = viewModel::selectDifficulty,
+                                    onSelectPracticeOrder = viewModel::selectPracticeOrder,
                                 )
                             }
                         }

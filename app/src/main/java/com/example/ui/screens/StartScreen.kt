@@ -89,10 +89,13 @@ import com.example.R
 import com.example.game.DayStampInfo
 import com.example.game.EnemyKind
 import com.example.game.AppEntitlements
+import com.example.game.BattleDifficulty
 import com.example.game.GameMode
 import com.example.game.GameUiState
 import com.example.game.NeruAccessory
 import com.example.game.NeruTitle
+import com.example.game.PracticeOrder
+import com.example.game.StudentProfileStore
 import com.example.ui.components.ChunkyArcadeButton
 import com.example.ui.components.DressUpDialog
 import com.example.ui.components.FullUnlockDialog
@@ -157,7 +160,12 @@ fun StartScreen(
     onSelectTitle: (NeruTitle) -> Unit = {},
     onPracticeTableClick: (Int) -> Unit = {},
     onSaveStudentName: (String) -> Unit = {},
+    onSwitchProfile: (String) -> Unit = {},
+    onCreateProfile: (String) -> Unit = {},
+    onDeleteProfile: (String) -> Unit = {},
     onToggleDevSimulateFreeMode: () -> Unit = {},
+    onSelectDifficulty: (BattleDifficulty) -> Unit = {},
+    onSelectPracticeOrder: (PracticeOrder) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -594,7 +602,11 @@ fun StartScreen(
                                     text = when (state.mode) {
                                         GameMode.ALL_TABLES -> stringResource(R.string.selected_summary_all)
                                         GameMode.SELECTED_TABLES -> stringResource(R.string.select_tables_hint)
-                                        GameMode.PRACTICE_ORDER -> stringResource(R.string.practice_hint)
+                                        GameMode.PRACTICE_ORDER -> when (state.practiceOrder) {
+                                            PracticeOrder.ASC -> stringResource(R.string.practice_hint_asc)
+                                            PracticeOrder.DESC -> stringResource(R.string.practice_hint_desc)
+                                            PracticeOrder.SHUFFLE -> stringResource(R.string.practice_hint_shuffle)
+                                        }
                                         GameMode.SURVIVAL -> stringResource(R.string.survival_rules_title)
                                         GameMode.WEAK_PRACTICE -> stringResource(R.string.weak_mode_hint)
                                     },
@@ -805,6 +817,19 @@ fun StartScreen(
                         }
                     }
 
+                    // Practice order switch (ASC / DESC / SHUFFLE) OR 3-tier battle difficulty selector
+                    if (state.isPracticeMode) {
+                        PracticeOrderSelectorRow(
+                            selected = state.practiceOrder,
+                            onSelect = onSelectPracticeOrder,
+                        )
+                    } else if (!state.isPracticeLikeMode) {
+                        DifficultySelectorRow(
+                            selected = state.difficulty,
+                            onSelect = onSelectDifficulty,
+                        )
+                    }
+
                     Spacer(modifier = Modifier.height(2.dp))
 
                     // Big Start Button
@@ -932,6 +957,9 @@ fun StartScreen(
             state = state,
             isFirstLaunch = needsInitialId,
             onSaveName = onSaveStudentName,
+            onSwitchProfile = onSwitchProfile,
+            onCreateProfile = onCreateProfile,
+            onDeleteProfile = onDeleteProfile,
             onDismiss = { showStudentId = false },
         )
     }
@@ -1008,32 +1036,56 @@ private fun MiniStudentIdCard(
                     maxLines = 1,
                 )
             }
-            Surface(
-                color = state.equippedTitle.badgeBg,
-                shape = RoundedCornerShape(50),
-                modifier = Modifier
-                    .border(1.5.dp, state.equippedTitle.badgeBorder, RoundedCornerShape(50))
-                    .testTag("start_title_badge"),
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                Surface(
+                    color = state.equippedTitle.badgeBg,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .border(1.5.dp, state.equippedTitle.badgeBorder, RoundedCornerShape(50))
+                        .testTag("start_title_badge"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WorkspacePremium,
-                        contentDescription = null,
-                        tint = state.equippedTitle.badgeBorder,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = state.equippedTitle.label,
-                        fontFamily = RoundedJapaneseFontFamily,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 10.sp,
-                        color = InkNavy,
-                        maxLines = 1,
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WorkspacePremium,
+                            contentDescription = null,
+                            tint = state.equippedTitle.badgeBorder,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = state.equippedTitle.label,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 10.sp,
+                            color = InkNavy,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                if (state.profiles.size > 1) {
+                    Surface(
+                        color = SoftSky,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .border(1.dp, HeroBlueDark.copy(alpha = 0.45f), RoundedCornerShape(50))
+                            .testTag("start_profile_switch_chip"),
+                    ) {
+                        Text(
+                            text = "${stringResource(R.string.student_id_switch_chip)} ${state.profiles.size}/${StudentProfileStore.MAX_PROFILES}",
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 9.sp,
+                            color = HeroBlueDark,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
+                    }
                 }
             }
             Icon(
@@ -1438,3 +1490,146 @@ private fun MiniMascotBlob(
         )
     }
 }
+
+@Composable
+private fun DifficultySelectorRow(
+    selected: BattleDifficulty,
+    onSelect: (BattleDifficulty) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.difficulty_section_label),
+            fontFamily = RoundedJapaneseFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.5.sp,
+            color = InkMuted,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            BattleDifficulty.entries.forEach { diff ->
+                val isSelected = diff == selected
+                val (topColor, lipColor) = when (diff) {
+                    BattleDifficulty.EASY -> MintGreen to MintGreenDark
+                    BattleDifficulty.NORMAL -> HeroBlue to HeroBlueDark
+                    BattleDifficulty.HARD -> CoralRed to CoralRedDark
+                }
+                val baseSec = if (diff.baseTimeMs % 1000L == 0L) {
+                    (diff.baseTimeMs / 1000L).toString()
+                } else {
+                    String.format(java.util.Locale.US, "%.1f", diff.baseTimeMs / 1000f)
+                }
+                val minSec = if (diff.minTimeMs % 1000L == 0L) {
+                    (diff.minTimeMs / 1000L).toString()
+                } else {
+                    String.format(java.util.Locale.US, "%.1f", diff.minTimeMs / 1000f)
+                }
+                ChunkyArcadeButton(
+                    onClick = { onSelect(diff) },
+                    topColor = if (isSelected) topColor else GaugeTrack,
+                    lipColor = if (isSelected) lipColor else CardBorder,
+                    cornerRadius = 14.dp,
+                    lipDepth = 3.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .testTag("difficulty_${diff.id.lowercase()}_button"),
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.padding(horizontal = 3.dp),
+                    ) {
+                        Text(
+                            text = diff.label,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.5.sp,
+                            color = if (isSelected) CardWhite else InkNavy,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "${baseSec}〜${minSec}秒",
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.5.sp,
+                            color = if (isSelected) CardWhite.copy(alpha = 0.92f) else InkMuted,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PracticeOrderSelectorRow(
+    selected: PracticeOrder,
+    onSelect: (PracticeOrder) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.practice_order_label),
+            fontFamily = RoundedJapaneseFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.5.sp,
+            color = HeroBlueDark,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            PracticeOrder.entries.forEach { order ->
+                val isSelected = order == selected
+                val (topColor, lipColor) = when (order) {
+                    PracticeOrder.ASC -> HeroBlue to HeroBlueDark
+                    PracticeOrder.DESC -> BurstOrange to BurstOrangeDark
+                    PracticeOrder.SHUFFLE -> BerryPurple to BerryPurpleDark
+                }
+                ChunkyArcadeButton(
+                    onClick = { onSelect(order) },
+                    topColor = if (isSelected) topColor else GaugeTrack,
+                    lipColor = if (isSelected) lipColor else CardBorder,
+                    cornerRadius = 14.dp,
+                    lipDepth = 3.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .testTag("practice_order_${order.id.lowercase()}_button"),
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.padding(horizontal = 3.dp),
+                    ) {
+                        Text(
+                            text = order.label,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp,
+                            color = if (isSelected) CardWhite else InkNavy,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = order.shortHint,
+                            fontFamily = RoundedJapaneseFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.5.sp,
+                            color = if (isSelected) CardWhite.copy(alpha = 0.92f) else InkMuted,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+

@@ -361,6 +361,10 @@ private fun RankingEntryRow(
                 Text(
                     text = buildString {
                         append(entry.tableLabel)
+                        if (entry.difficultyLabel.isNotBlank()) {
+                            append(" ・ ")
+                            append(entry.difficultyLabel)
+                        }
                         if (entry.dateLabel.isNotBlank()) {
                             append(" ・ ")
                             append(entry.dateLabel)

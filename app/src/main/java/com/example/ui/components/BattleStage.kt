@@ -253,7 +253,7 @@ fun BattleStage(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Survival Time Gauge OR Boss HP Gauge
+            // Survival Time Gauge OR Minion Wave Progress OR Boss HP Gauge
             if (state.isSurvivalMode) {
                 SurvivalTimeGaugeBar(
                     timeMs = state.survivalTimeMs,
@@ -262,7 +262,7 @@ fun BattleStage(
                     bonusMs = state.survivalTimeBonusMs,
                     bonusTrigger = state.survivalTimeBonusTrigger,
                 )
-            } else if (boss != null) {
+            } else if (state.isBossPhase && boss != null) {
                 BossHpBar(
                     bossName = boss.name,
                     hp = boss.hp,
@@ -270,11 +270,30 @@ fun BattleStage(
                     aliveCount = state.aliveCount,
                     isPracticeMode = state.isPracticeLikeMode,
                     isWeakPracticeMode = state.isWeakPracticeMode,
+                    practiceOrderHint = state.practiceOrder.shortHint,
+                    practiceRemaining = state.practiceRemaining,
+                )
+            } else {
+                MinionProgressBar(
+                    defeatedCount = state.minionsDefeated,
+                    totalMinions = GameEngine.MINIONS_PER_WAVE,
+                    isPracticeMode = state.isPracticeLikeMode,
+                    isWeakPracticeMode = state.isWeakPracticeMode,
+                    practiceOrderHint = state.practiceOrder.shortHint,
                     practiceRemaining = state.practiceRemaining,
                 )
             }
 
-            // Combo & special feedback row
+            // Combo, Boss Entrance & special feedback row
+            val showBossIntroBanner = state.isBossPhase && state.bossIntroTrigger > 0L
+            var bossBannerVisible by remember { androidx.compose.runtime.mutableStateOf(false) }
+            LaunchedEffect(state.bossIntroTrigger) {
+                if (state.bossIntroTrigger > 0L) {
+                    bossBannerVisible = true
+                    delay(1450L)
+                    bossBannerVisible = false
+                }
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -282,6 +301,15 @@ fun BattleStage(
                 contentAlignment = Alignment.Center,
             ) {
                 when {
+                    showBossIntroBanner && bossBannerVisible -> {
+                        FeedbackPill(
+                            text = stringResource(R.string.boss_appear_banner),
+                            bgColor = CoralRed,
+                            borderColor = BurstGold,
+                            textColor = CardWhite,
+                            triggerKey = state.bossIntroTrigger,
+                        )
+                    }
                     state.feedback is AnswerFeedback.SpecialBurst -> {
                         FeedbackPill(
                             text = stringResource(R.string.special_burst_callout),
@@ -301,6 +329,12 @@ fun BattleStage(
                             borderColor = InkNavy,
                             textColor = CardWhite,
                             triggerKey = state.feedback.triggerId,
+                        )
+                    }
+                    state.lastScoreDelta != 0 && state.lastScoreDeltaTrigger > 0L -> {
+                        ScoreDeltaPill(
+                            delta = state.lastScoreDelta,
+                            triggerKey = state.lastScoreDeltaTrigger,
                         )
                     }
                 }
@@ -329,16 +363,16 @@ fun BattleStage(
                         ),
                 )
 
-                // Draw boss first so front-row minions overlap gracefully
+                // Draw boss first so front-row minions overlap gracefully (giant boss in Phase 2!)
                 val orderedEnemies = state.enemies.sortedBy { if (it.isBoss) 0 else 1 }
                 orderedEnemies.forEach { enemy ->
                     val xCenter = arenaWidth * GameEngine.slotXFraction(enemy.slotIndex)
                     val yCenter = arenaHeight * GameEngine.slotYFraction(enemy.slotIndex)
-                    val boxW = if (enemy.isBoss) 114.dp else 78.dp
-                    val boxH = if (enemy.isBoss) 104.dp else 76.dp
+                    val boxW = if (enemy.isBoss) 168.dp else 80.dp
+                    val boxH = if (enemy.isBoss) 144.dp else 76.dp
                     val isTargeted = enemy.isAlive && enemy.id == state.targetEnemyId
                     val phaseOffset = enemy.slotIndex * 1.1f
-                    val bobDp = (sin(bobPhase + phaseOffset) * if (enemy.isBoss) 4f else 3f).dp
+                    val bobDp = (sin(bobPhase + phaseOffset) * if (enemy.isBoss) 5f else 3f).dp
 
                     EnemyActor(
                         enemy = enemy,
@@ -654,6 +688,7 @@ private fun BossHpBar(
     aliveCount: Int,
     isPracticeMode: Boolean,
     isWeakPracticeMode: Boolean,
+    practiceOrderHint: String,
     practiceRemaining: Int,
 ) {
     val hpFraction by animateFloatAsState(
@@ -675,16 +710,16 @@ private fun BossHpBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "👑 $bossName",
+                    text = stringResource(R.string.boss_phase_label, bossName),
                     fontFamily = RoundedJapaneseFontFamily,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 12.sp,
-                    color = InkNavy,
+                    color = CoralRedDark,
                 )
                 Text(
                     text = when {
                         isWeakPracticeMode -> stringResource(R.string.weak_boss_sub_format, practiceRemaining)
-                        isPracticeMode -> stringResource(R.string.practice_boss_sub_format, practiceRemaining)
+                        isPracticeMode -> "$practiceOrderHint  •  のこり ${practiceRemaining}もん"
                         else -> "${hp.coerceAtLeast(0)}/$maxHp  •  " +
                             stringResource(R.string.remaining_enemies_format, aliveCount)
                     },
@@ -718,6 +753,113 @@ private fun BossHpBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MinionProgressBar(
+    defeatedCount: Int,
+    totalMinions: Int,
+    isPracticeMode: Boolean,
+    isWeakPracticeMode: Boolean,
+    practiceOrderHint: String,
+    practiceRemaining: Int,
+) {
+    val safeDefeated = defeatedCount.coerceIn(0, totalMinions)
+    Surface(
+        color = CardWhite.copy(alpha = 0.94f),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(2.dp, InkNavy, RoundedCornerShape(14.dp))
+            .testTag("minion_progress_bar"),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "🐭 ${stringResource(R.string.minion_phase_title)}",
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 12.sp,
+                    color = InkNavy,
+                )
+                Text(
+                    text = when {
+                        isWeakPracticeMode -> stringResource(R.string.weak_boss_sub_format, practiceRemaining)
+                        isPracticeMode -> "$practiceOrderHint  •  のこり ${practiceRemaining}もん"
+                        else -> stringResource(R.string.minion_phase_progress_format, safeDefeated, totalMinions)
+                    },
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    color = when {
+                        isWeakPracticeMode -> BerryPurple
+                        isPracticeMode -> HeroBlue
+                        else -> BurstOrangeDark
+                    },
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                for (i in 0 until totalMinions) {
+                    val done = i < safeDefeated
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(9.dp)
+                            .clip(CircleShape)
+                            .background(if (done) MintGreen else GaugeTrack)
+                            .border(1.3.dp, InkNavy, CircleShape),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoreDeltaPill(
+    delta: Int,
+    triggerKey: Long,
+) {
+    val scale = remember { Animatable(0.6f) }
+    val alpha = remember { Animatable(1f) }
+    LaunchedEffect(triggerKey) {
+        scale.snapTo(1.25f)
+        alpha.snapTo(1f)
+        scale.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+        delay(800L)
+        alpha.animateTo(0f, tween(220))
+    }
+    if (alpha.value <= 0.02f) return
+    val isGain = delta > 0
+    Surface(
+        color = if (isGain) SoftMint else CoralRed,
+        shape = RoundedCornerShape(50),
+        modifier = Modifier
+            .graphicsLayer {
+                this.alpha = alpha.value
+                scaleX = scale.value
+                scaleY = scale.value
+            }
+            .border(2.dp, if (isGain) MintGreenDark else InkNavy, RoundedCornerShape(50)),
+    ) {
+        Text(
+            text = if (isGain) stringResource(R.string.score_popup_format, delta)
+            else stringResource(R.string.wrong_penalty_format, -delta),
+            fontFamily = ArcadeNumberFontFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 13.sp,
+            color = if (isGain) MintGreenDark else CardWhite,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
+        )
     }
 }
 
@@ -949,6 +1091,17 @@ private fun EnemyActor(
         }
     }
 
+    val spawnScale = remember { Animatable(if (enemy.isBoss) 0.15f else 1f) }
+    LaunchedEffect(enemy.id) {
+        if (enemy.isBoss) {
+            spawnScale.snapTo(0.15f)
+            spawnScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
+            )
+        }
+    }
+
     val defeatScale by animateFloatAsState(
         targetValue = if (enemy.isAlive) 1f else 0f,
         animationSpec = tween(260, easing = FastOutSlowInEasing),
@@ -964,7 +1117,7 @@ private fun EnemyActor(
     )
 
     Column(
-        modifier = modifier.scale(hitScale.value * defeatScale),
+        modifier = modifier.scale(spawnScale.value * hitScale.value * defeatScale),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom,
     ) {
@@ -990,16 +1143,16 @@ private fun EnemyActor(
             Spacer(modifier = Modifier.height(18.dp))
         }
 
-        // Pixel-art colored & patterned mouse sprite facing ネル先生
-        val spriteW = if (enemy.isBoss) 102.dp else 68.dp
-        val spriteH = if (enemy.isBoss) 58.dp else 39.dp
+        // Pixel-art colored & patterned mouse sprite facing ネル先生 (extra huge for the Boss!)
+        val spriteW = if (enemy.isBoss) 148.dp else 68.dp
+        val spriteH = if (enemy.isBoss) 86.dp else 39.dp
         val flashFilter = if (hitFlash.value > 0.35f) {
             ColorFilter.tint(CardWhite, BlendMode.SrcAtop)
         } else {
             null
         }
         Box(
-            modifier = Modifier.size(width = spriteW, height = spriteH + if (enemy.isBoss) 14.dp else 0.dp),
+            modifier = Modifier.size(width = spriteW, height = spriteH + if (enemy.isBoss) 20.dp else 0.dp),
             contentAlignment = Alignment.BottomCenter,
         ) {
             // Subtle ground shadow
@@ -1007,9 +1160,9 @@ private fun EnemyActor(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 1.dp)
-                    .size(width = spriteW * 0.72f, height = 8.dp),
+                    .size(width = spriteW * 0.72f, height = if (enemy.isBoss) 12.dp else 8.dp),
             ) {
-                drawOval(color = InkNavy.copy(alpha = 0.22f))
+                drawOval(color = InkNavy.copy(alpha = 0.24f))
             }
 
             MouseSprite(
@@ -1023,13 +1176,13 @@ private fun EnemyActor(
                     .align(Alignment.BottomCenter),
             )
 
-            // Golden crown floating neatly over the boss mouse's ears
+            // Golden crown floating neatly over the giant boss mouse's ears
             if (enemy.isBoss) {
                 Canvas(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = 18.dp, y = 2.dp)
-                        .size(width = 28.dp, height = 18.dp),
+                        .offset(x = 26.dp, y = 2.dp)
+                        .size(width = 38.dp, height = 24.dp),
                 ) {
                     val cw = size.width
                     val ch = size.height
@@ -1044,7 +1197,7 @@ private fun EnemyActor(
                         close()
                     }
                     drawPath(crown, BurstGold)
-                    drawPath(crown, InkNavy, style = Stroke(width = 2.2.dp.toPx()))
+                    drawPath(crown, InkNavy, style = Stroke(width = 2.5.dp.toPx()))
                 }
             }
         }

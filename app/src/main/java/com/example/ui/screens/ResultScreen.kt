@@ -69,11 +69,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.game.BattleDifficulty
 import com.example.game.GameEngine
 import com.example.game.GameResult
 import com.example.game.KukuReadingTable
 import com.example.game.NeruAccessory
 import com.example.game.NeruCommentGenerator
+import com.example.game.ScoreBreakdown
 import com.example.ui.components.ChunkyArcadeButton
 import com.example.ui.components.NeruCatSprite
 import com.example.ui.theme.ArcadeNumberFontFamily
@@ -309,6 +311,34 @@ fun ResultScreen(
                                     )
                                 }
                             }
+                            if (!result.isPractice && !result.isWeakPractice) {
+                                val diffBg = when (result.difficulty) {
+                                    BattleDifficulty.EASY -> SoftMint
+                                    BattleDifficulty.NORMAL -> SoftSky
+                                    BattleDifficulty.HARD -> SoftPeach
+                                }
+                                val diffBorder = when (result.difficulty) {
+                                    BattleDifficulty.EASY -> MintGreenDark
+                                    BattleDifficulty.NORMAL -> HeroBlueDark
+                                    BattleDifficulty.HARD -> CoralRedDark
+                                }
+                                Surface(
+                                    color = diffBg,
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier
+                                        .padding(bottom = 4.dp)
+                                        .border(1.5.dp, diffBorder, RoundedCornerShape(50)),
+                                ) {
+                                    Text(
+                                        text = result.difficulty.label,
+                                        fontFamily = RoundedJapaneseFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 10.5.sp,
+                                        color = diffBorder,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                             Text(
                                 text = if (result.isSurvival) {
                                     stringResource(R.string.survival_result_label)
@@ -506,6 +536,20 @@ fun ResultScreen(
                             tint = InkNavy,
                             bg = SoftLavender,
                             modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    // Granular score breakdown receipt
+                    if (result.score > 0 || result.scoreBreakdown.wrongCount > 0 || result.scoreBreakdown.timeoutCount > 0) {
+                        ScoreBreakdownCard(
+                            breakdown = result.scoreBreakdown,
+                            correctCount = result.correctCount,
+                            maxCombo = result.maxCombo,
+                            difficulty = result.difficulty,
+                            showDifficultyRow = !result.isPractice && !result.isWeakPractice && result.scoreBreakdown.difficultyBonus > 0,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("result_score_breakdown_card"),
                         )
                     }
 
@@ -827,5 +871,150 @@ private fun NeruCommentBubble(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ScoreBreakdownCard(
+    breakdown: ScoreBreakdown,
+    correctCount: Int,
+    maxCombo: Int,
+    difficulty: BattleDifficulty,
+    showDifficultyRow: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val avgSec = breakdown.averageAnswerSeconds(correctCount)
+    Surface(
+        color = CardWhite,
+        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.border(2.dp, CardBorder, RoundedCornerShape(18.dp)),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.score_breakdown_title),
+                fontFamily = RoundedJapaneseFontFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.5.sp,
+                color = InkNavy,
+            )
+            ScoreBreakdownRow(
+                label = stringResource(R.string.score_bd_base, correctCount),
+                value = "+${breakdown.basePoints}",
+                valueColor = InkNavy,
+            )
+            if (breakdown.speedBonus > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_speed, avgSec),
+                    value = "+${breakdown.speedBonus}",
+                    valueColor = HeroBlueDark,
+                )
+            }
+            if (breakdown.comboBonus > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_combo, maxCombo),
+                    value = "+${breakdown.comboBonus}",
+                    valueColor = BurstOrangeDark,
+                )
+            }
+            if (breakdown.defeatBonus > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_defeat),
+                    value = "+${breakdown.defeatBonus}",
+                    valueColor = MintGreenDark,
+                )
+            }
+            if (breakdown.specialBonus > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_special),
+                    value = "+${breakdown.specialBonus}",
+                    valueColor = BerryPurpleDark,
+                )
+            }
+            if (showDifficultyRow) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_difficulty, difficulty.label),
+                    value = "+${breakdown.difficultyBonus}",
+                    valueColor = BurstOrangeDark,
+                )
+            }
+            if (breakdown.timeBonus > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_time),
+                    value = "+${breakdown.timeBonus}",
+                    valueColor = HeroBlueDark,
+                )
+            }
+            if (breakdown.wrongPenalty > 0 || breakdown.wrongCount > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_wrong, breakdown.wrongCount),
+                    value = if (breakdown.wrongPenalty > 0) "-${breakdown.wrongPenalty}" else "0",
+                    valueColor = CoralRedDark,
+                )
+            }
+            if (breakdown.timeoutPenalty > 0 || breakdown.timeoutCount > 0) {
+                ScoreBreakdownRow(
+                    label = stringResource(R.string.score_bd_timeout, breakdown.timeoutCount),
+                    value = if (breakdown.timeoutPenalty > 0) "-${breakdown.timeoutPenalty}" else "0",
+                    valueColor = CoralRedDark,
+                )
+            }
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.5.dp)
+                    .background(GaugeTrack),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.score_bd_total),
+                    fontFamily = RoundedJapaneseFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
+                    color = InkNavy,
+                )
+                Text(
+                    text = "${breakdown.total}pt",
+                    fontFamily = ArcadeNumberFontFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 15.sp,
+                    color = BurstOrangeDark,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoreBreakdownRow(
+    label: String,
+    value: String,
+    valueColor: Color,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            fontFamily = RoundedJapaneseFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.5.sp,
+            color = InkMuted,
+        )
+        Text(
+            text = value,
+            fontFamily = ArcadeNumberFontFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 12.5.sp,
+            color = valueColor,
+        )
     }
 }
