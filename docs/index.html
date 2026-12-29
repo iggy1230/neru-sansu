@@ -6090,6 +6090,10 @@
 
       // --- Dress-up & Titles Helpers + Events ---
       let dressUpTab = "ACC";
+      let sidIsFirstLaunch = false;
+      let sidIsAddingNew = false;
+      let sidConfirmDelete = false;
+      let rankingTab = "SCORE";
       function rewardMetrics() {
         return {
           stampTotal: state.stampTotal,
@@ -6368,10 +6372,6 @@
       });
 
       // --- Student ID & Score Ranking Helpers + Events ---
-      let sidIsFirstLaunch = false;
-      let sidIsAddingNew = false;
-      let sidConfirmDelete = false;
-      let rankingTab = "SCORE";
       function updateSidPreviewName() {
         const inputEl = document.getElementById("sid-name-input");
         const prevName = document.getElementById("sid-preview-name");
