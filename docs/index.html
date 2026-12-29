@@ -71,6 +71,7 @@
     .app-shell {
       position: relative;
       width: 100%;
+      height: 100%;
       height: 100dvh;
       max-width: 520px;
       margin: 0 auto;
@@ -615,11 +616,13 @@
     }
 
     .stage-wrap {
-      flex: 0 0 47%;
+      flex: 1 1 0;
+      min-height: 150px;
       background: var(--sky-top);
       padding-top: env(safe-area-inset-top);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     .battle-stage {
@@ -1088,12 +1091,14 @@
 
     /* Control Deck */
     .control-deck {
-      flex: 0 0 53%;
+      flex: 0 0 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      gap: 7px;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
       background: var(--deck-cream);
+      overflow: hidden;
     }
 
     .equation-card {
@@ -2157,27 +2162,53 @@
 
     /* Keypad */
     .keypad {
-      flex: 1;
+      flex: 0 1 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 0.9dvh, 8px);
+      height: clamp(192px, 31dvh, 272px);
       min-height: 0;
     }
     .key-btn {
       width: 100%;
       height: 100%;
-      min-height: 48px;
-      --lip: 5px;
-      --radius: 18px;
+      min-height: 0;
+      --lip: 4px;
+      --radius: 16px;
     }
     .key-btn.digit {
       font-family: var(--font-num);
-      font-size: 28px;
+      font-size: clamp(22px, 3.6dvh, 28px);
       font-weight: 700;
     }
     .key-btn.action {
-      font-size: 15px;
+      font-size: clamp(13px, 2dvh, 15px);
+    }
+
+    /* Compact viewport heights (short phones / mobile toolbars / split view) */
+    @media (max-height: 700px) {
+      .stage-wrap { min-height: 132px; }
+      .control-deck { gap: 5px; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
+      .equation-card { padding: 6px 10px; gap: 4px; border-radius: 18px; }
+      .eq-main, .wrong-box { height: 42px; }
+      .eq-text { font-size: 30px; }
+      .eq-input { width: 74px; height: 38px; font-size: 26px; }
+      .gauge-slot, .gauge-bar { height: 40px; }
+      .gauge-slot .action-ready-btn { min-height: 40px; height: 40px; }
+      .keypad { height: clamp(176px, 32dvh, 224px); gap: 5px; }
+      .enemy-actor.boss-big { transform: scale(0.84); transform-origin: center center; }
+    }
+    @media (max-height: 580px) {
+      .stage-wrap { min-height: 112px; }
+      .equation-card { padding: 5px 8px; gap: 3px; }
+      .eq-main, .wrong-box { height: 36px; }
+      .eq-text { font-size: 26px; }
+      .eq-input { width: 66px; height: 34px; font-size: 22px; }
+      .gauge-slot, .gauge-bar { height: 36px; }
+      .gauge-slot .action-ready-btn { min-height: 36px; height: 36px; }
+      .keypad { height: 168px; gap: 4px; }
+      .key-btn { --lip: 3px; --radius: 13px; }
     }
 
     /* ---------- RESULT SCREEN ---------- */
