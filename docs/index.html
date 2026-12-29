@@ -2541,6 +2541,380 @@
       font-size: 16px;
       --lip: 4px;
     }
+
+    /* ---------- DIFFICULTY & PRACTICE ORDER SELECTORS ---------- */
+    .selector-section {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .selector-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink-muted);
+    }
+    .selector-label.blue { color: var(--hero-blue-dark); }
+    .selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .selector-btn {
+      height: 52px;
+      --lip: 3px;
+      --radius: 14px;
+    }
+    .selector-btn .cap {
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.1;
+      padding: 0 3px;
+    }
+    .selector-btn .sel-main {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .selector-btn .sel-sub {
+      font-size: 9.5px;
+      font-weight: 800;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+
+    /* ---------- MINI STUDENT ID SWITCH CHIP & SIBLING SWITCHER ---------- */
+    .sid-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .sid-switch-chip {
+      display: none;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--hero-blue-dark);
+      background: var(--soft-sky);
+      border: 1.2px solid rgba(14, 94, 194, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .sid-switch-chip.show { display: inline-block; }
+    .sid-switcher-section {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sid-switcher-section.show { display: flex; }
+    .sid-switcher-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sid-switcher-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--hero-blue-dark);
+    }
+    .sid-add-btn {
+      min-height: 36px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.8px solid var(--mint-green-dark);
+      background: var(--soft-mint);
+      color: var(--mint-green-dark);
+      font-family: var(--font-jp);
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .sid-chips-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .sid-profile-chip {
+      background: #FFFFFF;
+      border: 1.8px solid var(--card-border);
+      border-radius: 16px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: var(--font-jp);
+      min-width: 0;
+    }
+    .sid-profile-chip.active {
+      background: var(--soft-sky);
+      border: 2.5px solid var(--hero-blue-dark);
+    }
+    .sid-chip-avatar-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--card-border);
+      background: var(--gauge-track);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sid-profile-chip.active .sid-chip-avatar-wrap {
+      background: var(--soft-gold);
+      border-color: var(--burst-gold-dark);
+    }
+    .sid-chip-check {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--hero-blue-dark);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #FFFFFF;
+    }
+    .sid-chip-name {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .sid-chip-no {
+      font-family: var(--font-num);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .sid-chip-stars {
+      font-family: var(--font-num);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--burst-orange-dark);
+    }
+    .sid-delete-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 82, 82, 0.55);
+      background: #FFFFFF;
+      color: var(--coral-red-dark);
+      font-family: var(--font-jp);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .sid-delete-confirm {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      background: var(--soft-peach);
+      border: 2px solid var(--coral-red);
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .sid-delete-confirm.show { display: flex; }
+    .sid-delete-confirm-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--coral-red-dark);
+    }
+    .sid-delete-confirm-body {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-navy);
+      line-height: 1.35;
+    }
+    .sid-delete-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sid-max-note {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* ---------- 2-PHASE MINION PIPS & BOSS BANNER ---------- */
+    .minion-pips-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .minion-pip {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--gauge-track);
+      border: 1.5px solid var(--ink-navy);
+      transition: background 0.18s ease;
+    }
+    .minion-pip.done {
+      background: linear-gradient(90deg, var(--mint-green), var(--grass-light));
+    }
+    .boss-intro-banner {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.7);
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, var(--coral-red-dark), var(--burst-orange), var(--coral-red-dark));
+      color: #FFFFFF;
+      border: 3px solid var(--burst-gold);
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 18px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(30, 43, 74, 0.35);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+    .boss-intro-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .q-timer-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mint-green), var(--grass-light));
+      transition: width 0.06s linear;
+    }
+    .q-timer-fill.mid {
+      background: linear-gradient(90deg, var(--burst-orange), var(--burst-gold));
+    }
+    .q-timer-fill.low {
+      background: linear-gradient(90deg, var(--coral-red-dark), var(--coral-red));
+    }
+    .crit-row.urgent {
+      color: var(--coral-red-dark);
+      animation: urgentPulse 0.45s ease-in-out infinite alternate;
+    }
+    .score-delta-chip {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      z-index: 13;
+      pointer-events: none;
+      background: var(--burst-gold);
+      color: var(--ink-navy);
+      border: 2px solid var(--ink-navy);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-family: var(--font-num);
+      font-size: 12px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(6px) scale(0.8);
+    }
+    .score-delta-chip.show {
+      animation: scorePop 0.9s ease-out forwards;
+    }
+    .score-delta-chip.minus {
+      background: var(--coral-red);
+      color: #FFFFFF;
+    }
+    @keyframes scorePop {
+      0% { opacity: 1; transform: translateY(6px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.95); }
+    }
+    .enemy-actor.boss-big .enemy-img {
+      filter: drop-shadow(0 6px 10px rgba(30, 43, 74, 0.28));
+    }
+    .enemy-actor.boss-big .enemy-crown {
+      top: -20px;
+      left: 24px;
+      width: 44px;
+      height: 28px;
+    }
+
+    /* ---------- SCORE BREAKDOWN RECEIPT CARD ---------- */
+    .score-breakdown-card {
+      display: none;
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .score-breakdown-card.show { display: flex; }
+    .bd-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink-navy);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bd-diff-badge {
+      font-size: 10px;
+      font-weight: 900;
+      background: var(--soft-sky);
+      color: var(--hero-blue-dark);
+      border: 1.2px solid var(--hero-blue);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .bd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .bd-row .bd-val {
+      font-family: var(--font-num);
+      font-weight: 700;
+      color: var(--ink-navy);
+    }
+    .bd-row.bonus .bd-val { color: var(--mint-green-dark); }
+    .bd-row.penalty { color: var(--coral-red-dark); }
+    .bd-row.penalty .bd-val { color: var(--coral-red-dark); }
+    .bd-divider {
+      height: 1.5px;
+      background: var(--card-border);
+      margin: 2px 0;
+    }
+    .bd-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink-navy);
+    }
+    .bd-total .bd-val {
+      font-family: var(--font-num);
+      font-size: 16px;
+      color: var(--burst-orange-dark);
+    }
   </style>
 </head>
 <body>
@@ -2583,7 +2957,10 @@
             <span id="start-title-badge" class="start-title-badge sid-mini-title">🏅 みならいネコ</span>
           </span>
         </span>
-        <span class="sid-edit-chip">✎ へんしゅう</span>
+        <span class="sid-right-col">
+          <span class="sid-edit-chip">✎ へんしゅう</span>
+          <span id="sid-switch-chip" class="sid-switch-chip">きりかえ 2/3</span>
+        </span>
       </button>
       <div class="start-reward-row">
         <button id="start-dressup-btn" class="arcade-btn start-dressup-btn" type="button">
@@ -2637,6 +3014,16 @@
         <button class="arcade-btn weak-btn" id="start-weak-btn" style="display:none">
           <span class="lip"></span><span class="cap" id="start-weak-label">🧠 にがて特訓（あと0もん）</span>
         </button>
+
+        <div id="practice-order-section" class="selector-section" style="display:none">
+          <div class="selector-label blue">出題のじゅんばん</div>
+          <div class="selector-row" id="practice-order-row"></div>
+        </div>
+
+        <div id="difficulty-section" class="selector-section">
+          <div class="selector-label">なんいど（後半ほど時間みじかめ！）</div>
+          <div class="selector-row" id="difficulty-row"></div>
+        </div>
 
         <button class="arcade-btn start-btn" id="start-game-btn">
           <span class="lip"></span><span class="cap" id="start-btn-label">▶ スタート！</span>
@@ -2692,7 +3079,10 @@
               <span id="time-bonus-chip" class="time-bonus-chip">+2.5びょう！</span>
               <span id="top-gauge-right" style="color:var(--coral-red-dark)">220/220</span>
             </div>
-            <div class="hp-track"><div id="top-gauge-fill" class="hp-fill" style="width:100%"></div></div>
+            <div class="hp-track" id="top-gauge-track"><div id="top-gauge-fill" class="hp-fill" style="width:100%"></div></div>
+            <div class="minion-pips-row" id="minion-pips-row" style="display:none">
+              <div class="minion-pip"></div><div class="minion-pip"></div><div class="minion-pip"></div><div class="minion-pip"></div>
+            </div>
           </div>
 
           <div class="callout-row">
@@ -2723,6 +3113,8 @@
                 <path id="speech-tail-stroke" d="M0 1 L8.5 12.5 L20 1" fill="none" stroke="#1E2B4A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg>
             </div>
+            <div id="score-delta-chip" class="score-delta-chip">+0pt</div>
+            <div id="boss-intro-banner" class="boss-intro-banner">👑 ボス出現！ くくキング！</div>
           </div>
 
           <div id="stage-flash" class="stage-flash"></div>
@@ -2806,6 +3198,7 @@
           <div class="stat-tile" style="background:var(--soft-sky)"><div class="lbl">レベル</div><div class="val" id="stat3-val">Lv.1</div></div>
           <div class="stat-tile" style="background:var(--soft-lavender)"><div class="lbl">クリティカル</div><div class="val" id="stat4-val">0かい</div></div>
         </div>
+        <div class="score-breakdown-card" id="score-breakdown-card"></div>
         <div class="wrong-review-card" id="wrong-review-card">
           <div class="wrong-review-title">今回まちがえた問題</div>
           <div class="wrong-chips-wrap" id="wrong-chips-wrap"></div>
@@ -2976,8 +3369,16 @@
           <button id="sid-close-x" class="settings-close-x" aria-label="とじる">×</button>
         </div>
 
+        <div id="sid-switcher-section" class="sid-switcher-section">
+          <div class="sid-switcher-head">
+            <span id="sid-switcher-title" class="sid-switcher-title">がくせいしょう きりかえ（1/3）</span>
+            <button id="sid-add-btn" class="sid-add-btn" type="button">＋ ついか</button>
+          </div>
+          <div id="sid-chips-row" class="sid-chips-row"></div>
+        </div>
+
         <div class="sid-preview-card">
-          <div class="sid-preview-stripe">
+          <div class="sid-preview-stripe" id="sid-preview-stripe">
             <span>ネル先生の算数教室 がくせいしょう</span>
             <span id="sid-preview-no">No. 0001</span>
           </div>
@@ -3009,6 +3410,27 @@
         <button class="arcade-btn settings-done-btn" id="sid-save-btn" type="button" style="--top-color:var(--mint-green);--lip-color:var(--mint-green-dark);--btn-text:#fff">
           <span class="lip"></span><span class="cap" id="sid-save-label">がくせいしょうを つくる！</span>
         </button>
+
+        <button class="arcade-btn settings-done-btn" id="sid-back-btn" type="button" style="display:none;--top-color:var(--gauge-track);--lip-color:var(--card-border);--btn-text:var(--ink-navy)">
+          <span class="lip"></span><span class="cap">もどる</span>
+        </button>
+
+        <button id="sid-delete-btn" class="sid-delete-btn" type="button" style="display:none">🗑 このがくせいしょうをけす</button>
+
+        <div id="sid-delete-confirm" class="sid-delete-confirm" role="alertdialog" aria-labelledby="sid-del-title">
+          <div id="sid-del-title" class="sid-delete-confirm-title">ほんとうにけす？</div>
+          <div id="sid-del-body" class="sid-delete-confirm-body">このがくせいしょうと、★・スタンプの記録がきえます。</div>
+          <div class="sid-delete-actions">
+            <button id="sid-del-cancel" class="arcade-btn" type="button" style="--lip:3px;--radius:14px;--top-color:var(--gauge-track);--lip-color:var(--card-border);--btn-text:var(--ink-navy);height:44px;font-size:13px">
+              <span class="lip"></span><span class="cap">やめる</span>
+            </button>
+            <button id="sid-del-yes" class="arcade-btn" type="button" style="--lip:3px;--radius:14px;--top-color:var(--coral-red);--lip-color:var(--coral-red-dark);--btn-text:#fff;height:44px;font-size:13px">
+              <span class="lip"></span><span class="cap">けす</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sid-max-note">1台で最大3人までつかえます（ランキングはみんなでいっしょ！）</div>
       </div>
     </div>
 
@@ -3044,13 +3466,21 @@
 
   <script>
     (() => {
-      const ROUND_SECONDS = 60;
+      const ROUND_SECONDS = 90;
       const PRACTICE_TOTAL = 9;
       const CORRECT_PER_LEVEL = 5;
       const CRITICAL_MS = 2800;
-      const WRONG_MS = 850;
+      const WRONG_MS = 950;
+      const TIMEOUT_MS = 950;
       const PRACTICE_WRONG_MS = 1100;
+      const BOSS_INTRO_MS = 650;
       const SPECIAL_MAX = 100;
+      const MINIONS_PER_WAVE = 4;
+      const MINION_DEFEAT_BONUS = 60;
+      const BOSS_DEFEAT_BONUS = 300;
+      const TIME_BONUS_PER_SECOND = 25;
+      const BOSS_SLOT_INDEX = 4;
+      const MAX_PROFILES = 3;
       const SURVIVAL_MAX_MS = 20000;
       const SURVIVAL_FAST_BONUS_MS = 2500;
       const SURVIVAL_SNACK_BONUS_MS = 8000;
@@ -3059,12 +3489,101 @@
       const PREF_KEY = "neru_math_prefs_v1";
 
       const SLOT_POS = [
-        [0.45, 0.70],
-        [0.56, 0.47],
-        [0.77, 0.36],
-        [0.69, 0.74],
-        [0.88, 0.58],
+        [0.49, 0.51],
+        [0.72, 0.44],
+        [0.56, 0.75],
+        [0.83, 0.68],
+        [0.71, 0.56],
       ];
+
+      const DIFFICULTY_ORDER = ["EASY", "NORMAL", "HARD"];
+      const DIFFICULTIES = {
+        EASY: {
+          id: "EASY", label: "やさしい", sub: "10秒〜",
+          baseTimeMs: 10000, minTimeMs: 5500, stepPerCorrectMs: 200, bossPenaltyMs: 1500,
+          enemyHpScale: 0.85, difficultyBonusRate: 0.0, wrongPenalty: 30, timeoutPenalty: 45,
+          top: "var(--mint-green)", lip: "var(--mint-green-dark)",
+        },
+        NORMAL: {
+          id: "NORMAL", label: "ふつう", sub: "7.5秒〜",
+          baseTimeMs: 7500, minTimeMs: 4000, stepPerCorrectMs: 180, bossPenaltyMs: 1200,
+          enemyHpScale: 1.0, difficultyBonusRate: 0.15, wrongPenalty: 50, timeoutPenalty: 70,
+          top: "var(--hero-blue)", lip: "var(--hero-blue-dark)",
+        },
+        HARD: {
+          id: "HARD", label: "むずかしい", sub: "5.5秒〜",
+          baseTimeMs: 5500, minTimeMs: 2800, stepPerCorrectMs: 150, bossPenaltyMs: 900,
+          enemyHpScale: 1.2, difficultyBonusRate: 0.35, wrongPenalty: 80, timeoutPenalty: 100,
+          top: "var(--coral-red)", lip: "var(--coral-red-dark)",
+        },
+      };
+      const PRACTICE_ORDER_LIST = ["ASC", "DESC", "SHUFFLE"];
+      const PRACTICE_ORDERS = {
+        ASC: {
+          id: "ASC", label: "じゅんばん", shortHint: "×1→×9",
+          hint: "えらんだ段を ×1→×9 のじゅんばんでれんしゅう！",
+          top: "var(--hero-blue)", lip: "var(--hero-blue-dark)",
+        },
+        DESC: {
+          id: "DESC", label: "さかさま", shortHint: "×9→×1",
+          hint: "えらんだ段を ×9→×1 のさかさまでれんしゅう！",
+          top: "var(--burst-orange)", lip: "var(--burst-orange-dark)",
+        },
+        SHUFFLE: {
+          id: "SHUFFLE", label: "バラバラ", shortHint: "ランダム",
+          hint: "えらんだ段を バラバラのじゅんばんでれんしゅう！",
+          top: "#9C4DF4", lip: "#6F29BD",
+        },
+      };
+      const getDiff = (id = state.difficulty) => DIFFICULTIES[id] || DIFFICULTIES.NORMAL;
+      const getOrder = (id = state.practiceOrder) => PRACTICE_ORDERS[id] || PRACTICE_ORDERS.ASC;
+      function freshBreakdown() {
+        return {
+          basePoints: 0, speedBonus: 0, comboBonus: 0, difficultyBonus: 0,
+          defeatBonus: 0, specialBonus: 0, timeBonus: 0,
+          wrongPenalty: 0, timeoutPenalty: 0,
+          totalAnswerMs: 0, scoredAnswers: 0,
+        };
+      }
+      function breakdownTotal(bd) {
+        return Math.max(0,
+          bd.basePoints + bd.speedBonus + bd.comboBonus + bd.difficultyBonus +
+          bd.defeatBonus + bd.specialBonus + bd.timeBonus -
+          bd.wrongPenalty - bd.timeoutPenalty
+        );
+      }
+      function computeQuestionTimeLimitMs(diff, isBoss, correctCount, minionsDefeated) {
+        return Math.max(
+          diff.minTimeMs,
+          diff.baseTimeMs - correctCount * diff.stepPerCorrectMs -
+            minionsDefeated * Math.floor(diff.stepPerCorrectMs / 2) -
+            (isBoss ? diff.bossPenaltyMs : 0)
+        );
+      }
+      function computeDetailedScore(elapsedMs, timeLimitMs, isTimerEnabled, combo, diff) {
+        const basePoints = 100;
+        const speedRef = isTimerEnabled ? Math.max(1000, timeLimitMs) : CRITICAL_MS * 2.2;
+        const speedRatio = clamp((speedRef - elapsedMs) / speedRef, 0, 1);
+        const speedBonus = Math.round(speedRatio * (isTimerEnabled ? 120 : 100));
+        const comboBonus = combo >= 2 ? Math.min(280, (combo - 1) * 18 + Math.floor(combo / 5) * 25) : 0;
+        const difficultyBonus = isTimerEnabled
+          ? Math.round((basePoints + speedBonus + comboBonus) * diff.difficultyBonusRate)
+          : 0;
+        return { basePoints, speedBonus, comboBonus, difficultyBonus };
+      }
+      const computeSpecialBonus = (level) => 220 + level * 40;
+      function buildPracticeSequence(orderId) {
+        const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        if (orderId === "DESC") return arr.reverse();
+        if (orderId === "SHUFFLE") {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+        return arr;
+      }
 
       const WEAK_MAX_QUEUE = 9;
       const WEAK_MAX_COUNT = 9;
@@ -3159,39 +3678,110 @@
           `</svg>`;
       }
 
+      function nextStudentNumber(profiles) {
+        const used = new Set((profiles || []).map(p => p.studentNumber));
+        for (let n = 1; n <= 9999; n++) {
+          const code = String(n).padStart(4, "0");
+          if (!used.has(code)) return code;
+        }
+        return String(Math.floor(1 + Math.random() * 9999)).padStart(4, "0");
+      }
+      function sanitizeProfile(raw, idx, usedNums) {
+        if (!raw || typeof raw !== "object") return null;
+        const playerName = typeof raw.playerName === "string" ? raw.playerName.trim().slice(0, 10) : "";
+        if (!playerName) return null;
+        const id = typeof raw.id === "string" && raw.id ? raw.id : `p_${Date.now()}_${idx}`;
+        let studentNumber = typeof raw.studentNumber === "string" && /^\d{4}$/.test(raw.studentNumber) ? raw.studentNumber : "";
+        if (!studentNumber || usedNums.has(studentNumber)) {
+          let n = 1;
+          while (usedNums.has(String(n).padStart(4, "0")) && n < 9999) n++;
+          studentNumber = String(n).padStart(4, "0");
+        }
+        usedNums.add(studentNumber);
+        return {
+          id,
+          playerName,
+          studentNumber,
+          bestScore: Math.max(0, Math.floor(Number(raw.bestScore || 0))),
+          survivalBest: Math.max(0, Math.floor(Number(raw.survivalBest || 0))),
+          tableStars: sanitizeTableStars(raw.tableStars),
+          weakQuestions: sanitizeWeakMap(raw.weakQuestions),
+          cellStats: sanitizeCellStats(raw.cellStats),
+          stampLastDate: typeof raw.stampLastDate === "string" ? raw.stampLastDate : "",
+          stampStreak: Math.max(0, Math.floor(Number(raw.stampStreak || 0))),
+          stampTotal: Math.max(0, Math.floor(Number(raw.stampTotal || 0))),
+          stampHistory: sanitizeStampHistory(raw.stampHistory),
+          equippedAccessory: typeof raw.equippedAccessory === "string" ? raw.equippedAccessory : "NONE",
+          equippedTitle: typeof raw.equippedTitle === "string" ? raw.equippedTitle : "BEGINNER",
+        };
+      }
+      function emptyProfileData() {
+        return {
+          bestScore: 0, survivalBest: 0,
+          tableStars: {}, weakQuestions: {}, cellStats: {},
+          stampLastDate: "", stampStreak: 0, stampTotal: 0, stampHistory: [],
+          equippedAccessory: "NONE", equippedTitle: "BEGINNER",
+          playerName: "", studentNumber: "0001",
+        };
+      }
       function loadPrefs() {
         try {
           const parsed = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+          const usedNums = new Set();
+          let profiles = [];
+          if (Array.isArray(parsed.profiles)) {
+            parsed.profiles.forEach((raw, idx) => {
+              const sp = sanitizeProfile(raw, idx, usedNums);
+              if (sp && profiles.length < MAX_PROFILES) profiles.push(sp);
+            });
+          }
+          if (profiles.length === 0 && typeof parsed.playerName === "string" && parsed.playerName.trim()) {
+            const legacy = sanitizeProfile({
+              id: "p_legacy",
+              playerName: parsed.playerName,
+              studentNumber: parsed.studentNumber,
+              bestScore: parsed.bestScore,
+              survivalBest: parsed.survivalBest,
+              tableStars: parsed.tableStars,
+              weakQuestions: parsed.weakQuestions,
+              cellStats: parsed.cellStats,
+              stampLastDate: parsed.stampLastDate,
+              stampStreak: parsed.stampStreak,
+              stampTotal: parsed.stampTotal,
+              stampHistory: parsed.stampHistory,
+              equippedAccessory: parsed.equippedAccessory,
+              equippedTitle: parsed.equippedTitle,
+            }, 0, usedNums);
+            if (legacy) profiles.push(legacy);
+          }
+          const activeProfileId = profiles.some(p => p.id === parsed.activeProfileId)
+            ? parsed.activeProfileId
+            : (profiles[0] ? profiles[0].id : "");
+          const active = profiles.find(p => p.id === activeProfileId) || emptyProfileData();
           return {
-            bestScore: Number(parsed.bestScore || 0),
-            survivalBest: Number(parsed.survivalBest || 0),
+            profiles,
+            activeProfileId,
+            difficulty: DIFFICULTIES[parsed.difficulty] ? parsed.difficulty : "NORMAL",
+            practiceOrder: PRACTICE_ORDERS[parsed.practiceOrder] ? parsed.practiceOrder : "ASC",
             isMuted: Boolean(parsed.isMuted),
             showKukuReading: parsed.showKukuReading !== false,
             voiceEnabled: parsed.voiceEnabled !== false,
             bgmVolume: Number.isFinite(Number(parsed.bgmVolume)) ? clamp(Number(parsed.bgmVolume), 0, 1) : 0.30,
             voiceVolume: Number.isFinite(Number(parsed.voiceVolume)) ? clamp(Number(parsed.voiceVolume), 0, 1) : 1.0,
-            tableStars: sanitizeTableStars(parsed.tableStars),
-            weakQuestions: sanitizeWeakMap(parsed.weakQuestions),
-            cellStats: sanitizeCellStats(parsed.cellStats),
-            stampLastDate: typeof parsed.stampLastDate === "string" ? parsed.stampLastDate : "",
-            stampStreak: Math.max(0, Math.floor(Number(parsed.stampStreak || 0))),
-            stampTotal: Math.max(0, Math.floor(Number(parsed.stampTotal || 0))),
-            stampHistory: sanitizeStampHistory(parsed.stampHistory),
-            equippedAccessory: typeof parsed.equippedAccessory === "string" ? parsed.equippedAccessory : "NONE",
-            equippedTitle: typeof parsed.equippedTitle === "string" ? parsed.equippedTitle : "BEGINNER",
-            playerName: typeof parsed.playerName === "string" ? parsed.playerName.trim().slice(0, 10) : "",
-            studentNumber: typeof parsed.studentNumber === "string" && /^\d{4}$/.test(parsed.studentNumber) ? parsed.studentNumber : "",
             scoreRankings: sanitizeRankings(parsed.scoreRankings),
             survivalRankings: sanitizeRankings(parsed.survivalRankings),
+            ...active,
           };
         } catch {
           return {
-            bestScore: 0, survivalBest: 0, isMuted: false, showKukuReading: true, voiceEnabled: true,
+            profiles: [],
+            activeProfileId: "",
+            difficulty: "NORMAL",
+            practiceOrder: "ASC",
+            isMuted: false, showKukuReading: true, voiceEnabled: true,
             bgmVolume: 0.30, voiceVolume: 1.0,
-            tableStars: {}, weakQuestions: {}, cellStats: {},
-            stampLastDate: "", stampStreak: 0, stampTotal: 0, stampHistory: [],
-            equippedAccessory: "NONE", equippedTitle: "BEGINNER",
-            playerName: "", studentNumber: "", scoreRankings: [], survivalRankings: [],
+            scoreRankings: [], survivalRankings: [],
+            ...emptyProfileData(),
           };
         }
       }
@@ -3211,6 +3801,7 @@
             maxCombo: Math.max(0, Math.floor(Number(it.maxCombo || 0))),
             stars: Math.min(3, Math.max(1, Math.floor(Number(it.stars || 1)))),
             tableLabel: typeof it.tableLabel === "string" ? it.tableLabel : "",
+            difficultyLabel: typeof it.difficultyLabel === "string" ? it.difficultyLabel : "",
             dateLabel: typeof it.dateLabel === "string" ? it.dateLabel : "",
             titleLabel: typeof it.titleLabel === "string" ? it.titleLabel : "",
             timestampMs: Math.max(0, Math.floor(Number(it.timestampMs || 0))),
@@ -3248,27 +3839,110 @@
         if (c >= 3 && acc >= 0.8) return "GOOD";
         return "LEARNING";
       }
+      function syncActiveProfileFromState() {
+        if (!state.activeProfileId || !state.playerName) return;
+        const idx = state.profiles.findIndex(p => p.id === state.activeProfileId);
+        if (idx < 0) return;
+        state.profiles[idx] = {
+          id: state.activeProfileId,
+          playerName: state.playerName,
+          studentNumber: state.studentNumber,
+          bestScore: state.bestScore,
+          survivalBest: state.survivalBest,
+          tableStars: state.tableStars,
+          weakQuestions: state.weakQuestions,
+          cellStats: state.cellStats,
+          stampLastDate: state.stampLastDate,
+          stampStreak: state.stampStreak,
+          stampTotal: state.stampTotal,
+          stampHistory: state.stampHistory,
+          equippedAccessory: state.equippedAccessory,
+          equippedTitle: state.equippedTitle,
+        };
+      }
+      function applyProfileToState(profile) {
+        if (!profile) return;
+        state.activeProfileId = profile.id;
+        state.playerName = profile.playerName;
+        state.studentNumber = profile.studentNumber;
+        state.bestScore = profile.bestScore;
+        state.survivalBest = profile.survivalBest;
+        state.tableStars = { ...(profile.tableStars || {}) };
+        state.weakQuestions = { ...(profile.weakQuestions || {}) };
+        state.cellStats = Object.fromEntries(
+          Object.entries(profile.cellStats || {}).map(([k, v]) => [k, { c: v.c, w: v.w }])
+        );
+        state.stampLastDate = profile.stampLastDate || "";
+        state.stampStreak = profile.stampStreak || 0;
+        state.stampTotal = profile.stampTotal || 0;
+        state.stampHistory = Array.isArray(profile.stampHistory) ? [...profile.stampHistory] : [];
+        state.equippedAccessory = profile.equippedAccessory || "NONE";
+        state.equippedTitle = profile.equippedTitle || "BEGINNER";
+      }
+      function profileTotalStars(p) {
+        let s = 0;
+        const ts = p && p.tableStars ? p.tableStars : {};
+        for (let d = 1; d <= 9; d++) s += Math.min(3, Math.max(0, ts[d] || 0));
+        return s;
+      }
+      function createProfile(name) {
+        if (state.profiles.length >= MAX_PROFILES) return null;
+        syncActiveProfileFromState();
+        const num = nextStudentNumber(state.profiles);
+        const p = {
+          id: `p_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          playerName: name.trim().slice(0, 10),
+          studentNumber: num,
+          bestScore: 0,
+          survivalBest: 0,
+          tableStars: {},
+          weakQuestions: {},
+          cellStats: {},
+          stampLastDate: "",
+          stampStreak: 0,
+          stampTotal: 0,
+          stampHistory: [],
+          equippedAccessory: "NONE",
+          equippedTitle: "BEGINNER",
+        };
+        state.profiles.push(p);
+        applyProfileToState(p);
+        savePrefs();
+        return p;
+      }
+      function switchProfile(profileId) {
+        if (profileId === state.activeProfileId) return false;
+        const next = state.profiles.find(p => p.id === profileId);
+        if (!next) return false;
+        syncActiveProfileFromState();
+        applyProfileToState(next);
+        savePrefs();
+        return true;
+      }
+      function deleteProfile(profileId) {
+        if (state.profiles.length <= 1) return false;
+        syncActiveProfileFromState();
+        const idx = state.profiles.findIndex(p => p.id === profileId);
+        if (idx < 0) return false;
+        state.profiles.splice(idx, 1);
+        const nextActive = state.profiles[Math.min(idx, state.profiles.length - 1)] || state.profiles[0];
+        applyProfileToState(nextActive);
+        savePrefs();
+        return true;
+      }
       function savePrefs() {
         try {
+          syncActiveProfileFromState();
           localStorage.setItem(PREF_KEY, JSON.stringify({
-            bestScore: state.bestScore,
-            survivalBest: state.survivalBest,
+            profiles: state.profiles,
+            activeProfileId: state.activeProfileId,
+            difficulty: state.difficulty,
+            practiceOrder: state.practiceOrder,
             isMuted: state.isMuted,
             showKukuReading: state.showKukuReading,
             voiceEnabled: state.voiceEnabled,
             bgmVolume: state.bgmVolume,
             voiceVolume: state.voiceVolume,
-            tableStars: state.tableStars,
-            weakQuestions: state.weakQuestions,
-            cellStats: state.cellStats,
-            stampLastDate: state.stampLastDate,
-            stampStreak: state.stampStreak,
-            stampTotal: state.stampTotal,
-            stampHistory: state.stampHistory,
-            equippedAccessory: state.equippedAccessory,
-            equippedTitle: state.equippedTitle,
-            playerName: state.playerName,
-            studentNumber: state.studentNumber,
             scoreRankings: state.scoreRankings,
             survivalRankings: state.survivalRankings,
           }));
@@ -3779,6 +4453,11 @@
         selectedTables: new Set([2, 3, 4]),
         practiceTable: 2,
         practiceIndex: 0,
+        practiceOrder: prefs.practiceOrder,
+        practiceMultipliers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        difficulty: prefs.difficulty,
+        profiles: prefs.profiles,
+        activeProfileId: prefs.activeProfileId,
         bestScore: prefs.bestScore,
         survivalBest: prefs.survivalBest,
         isMuted: prefs.isMuted,
@@ -3796,7 +4475,7 @@
         equippedAccessory: prefs.equippedAccessory,
         equippedTitle: prefs.equippedTitle,
         playerName: prefs.playerName,
-        studentNumber: prefs.studentNumber || String(Math.floor(1 + Math.random() * 9999)).padStart(4, "0"),
+        studentNumber: prefs.studentNumber || "0001",
         scoreRankings: prefs.scoreRankings,
         survivalRankings: prefs.survivalRankings,
         latestRankingId: null,
@@ -3811,6 +4490,10 @@
         survivalSnackStreak: 0,
         survivalSnackReady: false,
         survivalWave: 1,
+        battlePhase: "MINIONS",
+        minionsDefeated: 0,
+        questionTimeLimitMs: DIFFICULTIES.NORMAL.baseTimeMs,
+        scoreBreakdown: freshBreakdown(),
         score: 0,
         combo: 0,
         maxCombo: 0,
@@ -3832,6 +4515,8 @@
       let timerInt = null;
       let tickInt = null;
       let wrongTimer = null;
+      let bossIntroTimer = null;
+      let scoreDeltaTimer = null;
       let speechTimer = null;
       let bonusTimer = null;
       let calloutTimer = null;
@@ -3860,16 +4545,31 @@
         if (state.mode === "PRACTICE_ORDER") return [state.practiceTable];
         return Array.from(state.selectedTables).sort((a,b)=>a-b);
       };
-      function makeSquad(practice = false, wave = 1) {
-        const scale = wave > 1 ? Math.min(2.2, 1 + (wave - 1) * 0.15) : 1;
-        const hp = base => Math.round((practice ? Math.round(base * 0.45) : base) * scale);
-        return [
-          { id: `w${wave}_m0`, name: "ミントチュー", kind: "MINT", maxHp: hp(55), hp: hp(55), boss: false, slot: 0 },
-          { id: `w${wave}_m1`, name: "ベリーチュー", kind: "BERRY", maxHp: hp(65), hp: hp(65), boss: false, slot: 1 },
-          { id: `w${wave}_boss`, name: "くくキング", kind: "BOSS", maxHp: practice ? 150 : Math.round(220 * scale), hp: practice ? 150 : Math.round(220 * scale), boss: true, slot: 2 },
-          { id: `w${wave}_m2`, name: "レモンチュー", kind: "LEMON", maxHp: hp(60), hp: hp(60), boss: false, slot: 3 },
-          { id: `w${wave}_m3`, name: "ミケチュー", kind: "CORAL", maxHp: hp(70), hp: hp(70), boss: false, slot: 4 },
-        ];
+      function makeMinionSquad(isPractice = false, diff = getDiff(), hpScale = 1, wave = 1) {
+        const scale = isPractice ? 1 : diff.enemyHpScale * hpScale;
+        const defs = isPractice
+          ? [
+              ["ミントチュー", "MINT", 22],
+              ["ベリーチュー", "BERRY", 24],
+              ["レモンチュー", "LEMON", 26],
+              ["ミケチュー", "CORAL", 28],
+            ]
+          : [
+              ["ミントチュー", "MINT", 48],
+              ["ベリーチュー", "BERRY", 54],
+              ["レモンチュー", "LEMON", 58],
+              ["ミケチュー", "CORAL", 64],
+            ];
+        return defs.map(([name, kind, base], idx) => {
+          const maxHp = Math.max(18, Math.round(base * scale));
+          return { id: `w${wave}_m${idx}`, name, kind, maxHp, hp: maxHp, boss: false, slot: idx };
+        });
+      }
+      function makeBossEnemy(isPractice = false, diff = getDiff(), hpScale = 1, wave = 1) {
+        const scale = isPractice ? 1 : diff.enemyHpScale * hpScale;
+        const base = isPractice ? 110 : 210;
+        const maxHp = Math.max(80, Math.round(base * scale));
+        return { id: `w${wave}_boss`, name: "くくキング", kind: "BOSS", maxHp, hp: maxHp, boss: true, slot: BOSS_SLOT_INDEX };
       }
       function pickTarget() {
         const minions = state.enemies.filter(e => e.hp > 0 && !e.boss);
@@ -3879,7 +4579,8 @@
       function nextQuestion() {
         const now = performance.now();
         if (state.mode === "PRACTICE_ORDER") {
-          return { left: state.practiceTable, right: state.practiceIndex + 1, askedAt: now };
+          const right = state.practiceMultipliers[state.practiceIndex] || (state.practiceIndex + 1);
+          return { left: state.practiceTable, right, askedAt: now };
         }
         const tables = activeTables();
         let q;
@@ -3938,9 +4639,57 @@
         const hint = document.getElementById("mode-hint");
         hint.classList.toggle("practice", isPractice);
         hint.textContent = isPractice
-          ? "えらんだ段を ×1〜×9 のじゅんばんでれんしゅう！"
+          ? getOrder().hint
           : state.mode === "ALL_TABLES" ? "ぜんぶのだん (81もん)" : "あそぶ段をえらんでね（いくつでもOK）";
         document.getElementById("stars-total-pill").textContent = `★ ${getTotalStars()} / 27`;
+
+        const orderSec = document.getElementById("practice-order-section");
+        const diffSec = document.getElementById("difficulty-section");
+        orderSec.style.display = isPractice ? "flex" : "none";
+        diffSec.style.display = isPractice ? "none" : "flex";
+
+        const orderRow = document.getElementById("practice-order-row");
+        orderRow.innerHTML = "";
+        PRACTICE_ORDER_LIST.forEach(oid => {
+          const od = PRACTICE_ORDERS[oid];
+          const sel = state.practiceOrder === oid;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "arcade-btn selector-btn";
+          btn.style.setProperty("--top-color", sel ? od.top : "var(--gauge-track)");
+          btn.style.setProperty("--lip-color", sel ? od.lip : "var(--card-border)");
+          btn.style.setProperty("--btn-text", sel ? "#FFFFFF" : "var(--ink-navy)");
+          btn.innerHTML = `<span class="lip"></span><span class="cap"><span class="sel-main">${od.label}</span><span class="sel-sub">${od.shortHint}</span></span>`;
+          btn.onclick = () => {
+            unlockAudio(); sfx.tap();
+            state.practiceOrder = oid;
+            savePrefs();
+            renderStart();
+          };
+          orderRow.appendChild(btn);
+        });
+
+        const diffRow = document.getElementById("difficulty-row");
+        diffRow.innerHTML = "";
+        DIFFICULTY_ORDER.forEach(did => {
+          const d = DIFFICULTIES[did];
+          const sel = state.difficulty === did;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "arcade-btn selector-btn";
+          btn.style.setProperty("--top-color", sel ? d.top : "var(--gauge-track)");
+          btn.style.setProperty("--lip-color", sel ? d.lip : "var(--card-border)");
+          btn.style.setProperty("--btn-text", sel ? "#FFFFFF" : "var(--ink-navy)");
+          const bonusTxt = d.difficultyBonusRate > 0 ? `+${Math.round(d.difficultyBonusRate * 100)}%` : "基本";
+          btn.innerHTML = `<span class="lip"></span><span class="cap"><span class="sel-main">${d.label}</span><span class="sel-sub">${d.sub} / ${bonusTxt}</span></span>`;
+          btn.onclick = () => {
+            unlockAudio(); sfx.tap();
+            state.difficulty = did;
+            savePrefs();
+            renderStart();
+          };
+          diffRow.appendChild(btn);
+        });
 
         const grid = document.getElementById("table-grid");
         grid.innerHTML = "";
@@ -4208,19 +4957,31 @@
         bonusTimer = setTimeout(() => chip.classList.remove("show"), 820);
       }
 
+      function showScoreDelta(delta) {
+        const chip = document.getElementById("score-delta-chip");
+        if (!chip || delta === 0) return;
+        chip.textContent = delta > 0 ? `+${delta}pt` : `${delta}pt`;
+        chip.className = "score-delta-chip";
+        void chip.offsetWidth;
+        chip.classList.add("show");
+        if (delta < 0) chip.classList.add("minus");
+        clearTimeout(scoreDeltaTimer);
+        scoreDeltaTimer = setTimeout(() => chip.classList.remove("show"), 920);
+      }
+
       // --- Render Battle UI ---
       function renderEnemies(hitIds = new Set()) {
         const layer = document.getElementById("enemies-layer");
         const ordered = [...state.enemies].sort((a,b) => (a.boss ? 0 : 1) - (b.boss ? 0 : 1));
         layer.innerHTML = "";
         for (const e of ordered) {
-          const [fx, fy] = SLOT_POS[e.slot];
-          const bw = e.boss ? 110 : 76;
-          const bh = e.boss ? 100 : 72;
-          const sw = e.boss ? 98 : 66;
-          const sh = e.boss ? 56 : 38;
+          const [fx, fy] = SLOT_POS[e.slot] || SLOT_POS[0];
+          const bw = e.boss ? 166 : 78;
+          const bh = e.boss ? 148 : 74;
+          const sw = e.boss ? 148 : 68;
+          const sh = e.boss ? 86 : 40;
           const div = document.createElement("div");
-          div.className = `enemy-actor ${e.hp <= 0 ? "dead" : ""} ${e.hp > 0 && e.id === state.targetId ? "targeted" : ""} ${hitIds.has(e.id) ? "hit" : ""}`;
+          div.className = `enemy-actor ${e.boss ? "boss-big" : ""} ${e.hp <= 0 ? "dead" : ""} ${e.hp > 0 && e.id === state.targetId ? "targeted" : ""} ${hitIds.has(e.id) ? "hit" : ""}`;
           div.style.width = `${bw}px`;
           div.style.height = `${bh}px`;
           div.style.left = `calc(${fx * 100}% - ${bw / 2}px)`;
@@ -4268,43 +5029,71 @@
         const gaugeCard = document.getElementById("top-gauge-card");
         const gLeft = document.getElementById("top-gauge-left");
         const gRight = document.getElementById("top-gauge-right");
+        const gTrack = document.getElementById("top-gauge-track");
         const gFill = document.getElementById("top-gauge-fill");
+        const pipsRow = document.getElementById("minion-pips-row");
 
         if (isSurvival) {
+          gTrack.style.display = "block";
+          pipsRow.style.display = "none";
           const frac = clamp(state.survivalTimeMs / SURVIVAL_MAX_MS, 0, 1);
           gaugeCard.classList.toggle("urgent", frac <= 0.25);
+          const phaseTxt = state.battlePhase === "BOSS" ? "ボス" : `ザコ ${state.minionsDefeated}/${MINIONS_PER_WAVE}`;
           gLeft.textContent = "⏱ のこりタイム";
           gRight.style.color = frac <= 0.25 ? "var(--coral-red-dark)" : "var(--ink-navy)";
-          gRight.textContent = `WAVE ${state.survivalWave} ・ ${(state.survivalTimeMs / 1000).toFixed(1)}びょう`;
+          gRight.textContent = `W${state.survivalWave} ${phaseTxt} ・ ${(state.survivalTimeMs / 1000).toFixed(1)}びょう`;
           gFill.style.width = `${frac * 100}%`;
           gFill.className = `hp-fill ${frac <= 0.25 ? "time-low" : frac <= 0.5 ? "time-mid" : "time-good"}`;
-        } else {
+        } else if (state.battlePhase === "MINIONS" && !isPractice && !isWeak) {
           gaugeCard.classList.remove("urgent");
-          const boss = state.enemies.find(e => e.boss);
-          const alive = state.enemies.filter(e => e.hp > 0).length;
-          gLeft.textContent = "👑 くくキング";
+          gTrack.style.display = "none";
+          pipsRow.style.display = "grid";
+          const alive = state.enemies.filter(e => e.hp > 0 && !e.boss).length;
+          gLeft.textContent = `🐭 ザコたいじ (${state.minionsDefeated}/${MINIONS_PER_WAVE})`;
+          gRight.style.color = "var(--hero-blue-dark)";
+          gRight.textContent = `のこり ${alive}たい ・ 倒すとボス！`;
+          Array.from(pipsRow.children).forEach((pip, idx) => {
+            pip.classList.toggle("done", idx < state.minionsDefeated);
+          });
+        } else if (isPractice || isWeak) {
+          gaugeCard.classList.remove("urgent");
+          gTrack.style.display = "block";
+          pipsRow.style.display = "none";
           gFill.className = "hp-fill";
           if (isWeak) {
+            gLeft.textContent = "🧠 にがて特訓";
             gRight.style.color = "#9C4DF4";
-            gRight.textContent = `にがて特訓 ・ のこり ${Math.max(0, stepTotal() - state.practiceIndex)}もん`;
-          } else if (isPractice) {
-            gRight.style.color = "var(--hero-blue)";
-            gRight.textContent = `×1〜×9 ・ のこり ${Math.max(0, PRACTICE_TOTAL - state.practiceIndex)}もん`;
+            gRight.textContent = `のこり ${Math.max(0, stepTotal() - state.practiceIndex)}もん`;
+            const pct = clamp((state.practiceIndex / Math.max(1, stepTotal())) * 100, 0, 100);
+            gFill.style.width = `${pct}%`;
           } else {
-            gRight.style.color = "var(--coral-red-dark)";
-            gRight.textContent = `${boss ? Math.max(0, boss.hp) : 0}/${boss ? boss.maxHp : 220} ・ のこり ${alive}たい`;
+            gLeft.textContent = state.battlePhase === "BOSS" ? "👑 くくキング" : "🐭 ザコたいじ";
+            gRight.style.color = "var(--hero-blue)";
+            gRight.textContent = `${getOrder().shortHint} ・ のこり ${Math.max(0, PRACTICE_TOTAL - state.practiceIndex)}もん`;
+            const pct = clamp((state.practiceIndex / PRACTICE_TOTAL) * 100, 0, 100);
+            gFill.style.width = `${pct}%`;
           }
+        } else {
+          gaugeCard.classList.remove("urgent");
+          gTrack.style.display = "block";
+          pipsRow.style.display = "none";
+          const boss = state.enemies.find(e => e.boss);
+          gLeft.textContent = "👑 くくキング";
+          gFill.className = "hp-fill";
+          gRight.style.color = "var(--coral-red-dark)";
+          gRight.textContent = `${boss ? Math.max(0, boss.hp) : 0}/${boss ? boss.maxHp : 210} ・ ボス戦！`;
           gFill.style.width = `${boss ? clamp((boss.hp / boss.maxHp) * 100, 0, 100) : 0}%`;
         }
 
         document.getElementById("hero-aura").classList.toggle("show", !isSurvival && state.specialGauge >= SPECIAL_MAX);
       }
 
-      function renderEquation(isWrong = false, wrongAns = 0) {
+      function renderEquation(isWrong = false, wrongAns = 0, isTimeout = false) {
         const card = document.getElementById("equation-card");
         card.classList.toggle("wrong", isWrong);
         const steps = document.getElementById("practice-steps");
         const isWeak = state.mode === "WEAK_PRACTICE";
+        const isShuffle = state.mode === "PRACTICE_ORDER" && state.practiceOrder === "SHUFFLE";
         if (isPracticeLike()) {
           const total = stepTotal();
           steps.classList.add("show");
@@ -4312,7 +5101,11 @@
           for (let i = 0; i < total; i++) {
             const d = document.createElement("div");
             d.className = `step-pill ${i < state.practiceIndex ? "done" : i === state.practiceIndex ? "current" : ""}`;
-            d.textContent = isWeak ? `${i + 1}` : `×${i + 1}`;
+            if (isWeak || isShuffle) {
+              d.textContent = `${i + 1}`;
+            } else {
+              d.textContent = `×${state.practiceMultipliers[i] || (i + 1)}`;
+            }
             steps.appendChild(d);
           }
         } else {
@@ -4325,7 +5118,9 @@
         const wrEl = document.getElementById("wrong-reading");
         if (isWrong) {
           hintEl.classList.remove("show");
-          document.getElementById("wrong-ans").textContent = `おしい！ こたえは ${wrongAns}`;
+          document.getElementById("wrong-ans").textContent = isTimeout
+            ? `時間ぎれ！ こたえは ${wrongAns}`
+            : `おしい！ こたえは ${wrongAns}`;
           const rd = state.showKukuReading ? getKukuReading(state.question.left, state.question.right) : null;
           wrEl.textContent = rd ? rd.full : "";
           wrEl.classList.toggle("show", Boolean(rd));
@@ -4374,9 +5169,48 @@
       // --- Game Actions ---
       function stopLoops() {
         clearInterval(timerInt); clearInterval(tickInt); clearTimeout(wrongTimer);
+        clearTimeout(bossIntroTimer); clearTimeout(scoreDeltaTimer);
         stopVoice();
         cancelAnimationFrame(bgRaf);
-        timerInt = null; tickInt = null; wrongTimer = null; bgRaf = null;
+        timerInt = null; tickInt = null; wrongTimer = null; bossIntroTimer = null; bgRaf = null;
+        const bi = document.getElementById("boss-intro-banner");
+        if (bi) bi.classList.remove("show");
+      }
+
+      function enterBossPhase(isPracticeLikeMode, hpScale, wave, isNextClearedFn) {
+        state.battlePhase = "BOSS";
+        state.minionsDefeated = MINIONS_PER_WAVE;
+        state.enemies = [makeBossEnemy(isPracticeLikeMode, getDiff(), hpScale, wave)];
+        const boss = state.enemies[0];
+        state.targetId = boss.id;
+        state.locked = true;
+        flashStage(true);
+        shakeScreen();
+        playMeow(0.88, 1.0);
+        sfx.levelUp();
+        const banner = document.getElementById("boss-intro-banner");
+        if (banner) {
+          banner.textContent = state.mode === "SURVIVAL"
+            ? `👑 ボス出現！ WAVE ${wave}`
+            : "👑 ボス出現！ くくキング！";
+          banner.classList.add("show");
+        }
+        renderBattleHud();
+        renderEnemies();
+        renderEquation();
+        clearTimeout(bossIntroTimer);
+        bossIntroTimer = setTimeout(() => {
+          bossIntroTimer = null;
+          if (banner) banner.classList.remove("show");
+          if (state.screen !== "BATTLE") return;
+          if (isNextClearedFn && isNextClearedFn()) return;
+          state.question = { ...state.question, askedAt: performance.now() };
+          state.questionTimeLimitMs = computeQuestionTimeLimitMs(getDiff(), true, state.correctCount, MINIONS_PER_WAVE);
+          state.locked = false;
+          renderBattleHud();
+          renderEquation();
+          renderGaugeSlot();
+        }, BOSS_INTRO_MS);
       }
 
       function startWeakPractice() {
@@ -4407,6 +5241,8 @@
         const isWeak = state.mode === "WEAK_PRACTICE";
         const isPracticeLikeMode = isPracticeLike();
         const isSurvival = state.mode === "SURVIVAL";
+        const diff = getDiff();
+        state.practiceMultipliers = buildPracticeSequence(state.practiceOrder);
         state.sessionWrongMap = new Map();
         state.retriedCurrent = false;
         state.sessionWeakCleared = 0;
@@ -4420,6 +5256,10 @@
         state.survivalSnackStreak = 0;
         state.survivalSnackReady = false;
         state.survivalWave = 1;
+        state.battlePhase = "MINIONS";
+        state.minionsDefeated = 0;
+        state.scoreBreakdown = freshBreakdown();
+        state.questionTimeLimitMs = computeQuestionTimeLimitMs(diff, false, 0, 0);
         state.score = 0;
         state.combo = 0;
         state.maxCombo = 0;
@@ -4430,7 +5270,7 @@
         state.inputText = "";
         state.locked = false;
         state.lastQKey = "";
-        state.enemies = makeSquad(isPracticeLikeMode, 1);
+        state.enemies = makeMinionSquad(isPracticeLikeMode, diff, 1, 1);
         const t = pickTarget();
         state.targetId = t ? t.id : null;
         state.question = isWeak ? { ...state.weakQueue[0], askedAt: now } : nextQuestion();
@@ -4438,6 +5278,8 @@
         document.getElementById("popup-layer").innerHTML = "";
         document.getElementById("callout-pill").className = "callout-pill";
         document.getElementById("speech-bubble").classList.remove("show");
+        document.getElementById("score-delta-chip").className = "score-delta-chip";
+        document.getElementById("boss-intro-banner").classList.remove("show");
 
         showScreen("BATTLE");
         renderBattleHud();
@@ -4459,13 +5301,32 @@
         tickInt = setInterval(() => {
           if (state.screen !== "BATTLE") return;
           const nowT = performance.now();
+          const cr = document.getElementById("crit-row");
+          const cf = document.getElementById("crit-fill");
+          const cl = document.getElementById("crit-label");
           if (!state.locked) {
-            const prog = clamp(1 - (nowT - state.question.askedAt) / CRITICAL_MS, 0, 1);
-            document.getElementById("crit-fill").style.width = `${prog * 100}%`;
-            const cr = document.getElementById("crit-row");
-            const active = prog > 0.05;
-            cr.classList.toggle("active", active);
-            document.getElementById("crit-label").textContent = active ? "クリティカル！" : "スピード";
+            const elapsed = Math.max(0, nowT - state.question.askedAt);
+            if (!isPracticeLike()) {
+              const limit = Math.max(1000, state.questionTimeLimitMs);
+              const frac = clamp(1 - elapsed / limit, 0, 1);
+              cf.style.width = `${frac * 100}%`;
+              cf.className = `q-timer-fill ${frac <= 0.25 ? "low" : frac <= 0.55 ? "mid" : ""}`;
+              cr.classList.toggle("active", false);
+              cr.classList.toggle("urgent", frac <= 0.25);
+              cl.textContent = `のこり ${((limit - elapsed) / 1000).toFixed(1)}秒`;
+              if (elapsed >= limit && !state.isPaused) {
+                handleWrong(true);
+                return;
+              }
+            } else {
+              const prog = clamp(1 - elapsed / CRITICAL_MS, 0, 1);
+              cf.style.width = `${prog * 100}%`;
+              cf.className = "crit-fill";
+              const active = prog > 0.05;
+              cr.classList.toggle("active", active);
+              cr.classList.toggle("urgent", false);
+              cl.textContent = active ? "クリティカル！" : "スピード";
+            }
           }
           if (state.mode === "SURVIVAL" && !state.isPaused) {
             if (state.lastTickMs === 0) state.lastTickMs = nowT;
@@ -4517,7 +5378,7 @@
         if (state.screen !== "BATTLE" || state.locked || !state.inputText) return;
         const ans = state.question.left * state.question.right;
         if (Number(state.inputText) === ans) handleCorrect();
-        else handleWrong();
+        else handleWrong(false);
       }
 
       function animateHero(cls, ms = 260) {
@@ -4534,7 +5395,16 @@
         // Fire voice immediately before DOM/particle work for zero perceived tap lag
         const answerVoice = playAnswerVoice(prevQ.answer);
         const playedAnswerVoice = answerVoice.played;
-        const isCrit = now - prevQ.askedAt <= CRITICAL_MS;
+
+        const isPractice = state.mode === "PRACTICE_ORDER";
+        const isWeak = state.mode === "WEAK_PRACTICE";
+        const isPracticeLikeMode = isPractice || isWeak;
+        const isSurvival = state.mode === "SURVIVAL";
+        const diff = getDiff();
+        const elapsedMs = Math.max(0, now - prevQ.askedAt);
+        const critWindow = isPracticeLikeMode ? CRITICAL_MS : Math.min(CRITICAL_MS, state.questionTimeLimitMs * 0.5);
+        const isCrit = elapsedMs <= critWindow;
+
         state.combo++;
         state.maxCombo = Math.max(state.maxCombo, state.combo);
         state.correctCount++;
@@ -4545,15 +5415,16 @@
 
         const baseDmg = 18 + (state.level - 1) * 5 + Math.min(state.combo - 1, 10) * 3;
         const damage = isCrit ? Math.round(baseDmg * 1.65) : baseDmg;
-        const gain = 100 + (state.level - 1) * 20 + Math.min(state.combo - 1, 12) * 25 + (isCrit ? 80 : 0);
-        state.score += gain;
-        if (state.score > state.bestScore) state.bestScore = state.score;
+        const detail = computeDetailedScore(elapsedMs, state.questionTimeLimitMs, !isPracticeLikeMode, state.combo, diff);
+        state.scoreBreakdown.basePoints += detail.basePoints;
+        state.scoreBreakdown.speedBonus += detail.speedBonus;
+        state.scoreBreakdown.comboBonus += detail.comboBonus;
+        state.scoreBreakdown.difficultyBonus += detail.difficultyBonus;
+        state.scoreBreakdown.totalAnswerMs += Math.round(elapsedMs);
+        state.scoreBreakdown.scoredAnswers += 1;
+
         state.specialGauge = Math.min(SPECIAL_MAX, state.specialGauge + (isCrit ? 28 : 22));
 
-        const isPractice = state.mode === "PRACTICE_ORDER";
-        const isWeak = state.mode === "WEAK_PRACTICE";
-        const isPracticeLikeMode = isPractice || isWeak;
-        const isSurvival = state.mode === "SURVIVAL";
         const totalSteps = stepTotal();
         if (isPracticeLikeMode) state.practiceIndex++;
         const practiceDone = isPracticeLikeMode && state.practiceIndex >= totalSteps;
@@ -4577,23 +5448,38 @@
         state.retriedCurrent = false;
 
         const hitIds = new Set();
+        let newlyDefeatedMinions = 0;
+        let defeatedBoss = false;
         const target = pickTarget();
         for (const e of state.enemies) {
           if (practiceDone && e.hp > 0) {
             spawnPopup(e.slot, `-${e.hp}`, overcameWeak ? "こくふく!" : "撃破!", true, true);
-            const [fx, fy] = SLOT_POS[e.slot];
+            const [fx, fy] = SLOT_POS[e.slot] || SLOT_POS[0];
             spawnParticles(fx, fy, 16);
+            if (e.boss) defeatedBoss = true;
+            else newlyDefeatedMinions++;
             e.hp = 0; hitIds.add(e.id);
           } else if (target && e.id === target.id) {
+            const wasAlive = e.hp > 0;
             const raw = Math.max(0, e.hp - damage);
             e.hp = isPracticeLikeMode && e.boss ? Math.max(1, raw) : raw;
             hitIds.add(e.id);
-            const [fx, fy] = SLOT_POS[e.slot];
+            if (wasAlive && e.hp === 0) {
+              if (e.boss) defeatedBoss = true;
+              else newlyDefeatedMinions++;
+            }
+            const [fx, fy] = SLOT_POS[e.slot] || SLOT_POS[0];
             const sub = overcameWeak ? "こくふく!" : e.hp === 0 ? "撃破!" : isCrit ? "クリティカル!" : null;
             spawnPopup(e.slot, `-${damage}`, sub, isCrit || overcameWeak, overcameWeak);
             spawnParticles(fx, fy, e.hp === 0 ? 18 : (isCrit || overcameWeak) ? 12 : 7);
           }
         }
+        const defeatBonus = newlyDefeatedMinions * MINION_DEFEAT_BONUS + (defeatedBoss ? BOSS_DEFEAT_BONUS : 0);
+        state.scoreBreakdown.defeatBonus += defeatBonus;
+        state.score = breakdownTotal(state.scoreBreakdown);
+        if (state.score > state.bestScore && !isPracticeLikeMode) state.bestScore = state.score;
+        const totalDelta = detail.basePoints + detail.speedBonus + detail.comboBonus + detail.difficultyBonus + defeatBonus;
+        showScoreDelta(totalDelta);
 
         if (leveledUp) { if (!playedAnswerVoice) playMeow(1.08, 0.9); sfx.levelUp(); }
         else if (isCrit) { if (playedAnswerVoice) sfx.criticalChime(); else sfx.critical(); }
@@ -4606,12 +5492,20 @@
         if (leveledUp) showCallout(`LEVEL UP! Lv.${state.level}`, "lvl");
         else if (state.combo >= 2) showCallout(`⚡ ${state.combo} コンボ！`, `combo ${state.combo >= 5 ? "hot" : ""}`);
 
-        let respawned = false;
-        const rawCleared = practiceDone || state.enemies.every(e => e.hp <= 0);
-        if (isSurvival && rawCleared) {
+        let spawnedBoss = false;
+        let respawnedWave = false;
+        if (state.battlePhase === "MINIONS") {
+          state.minionsDefeated = state.enemies.filter(e => !e.boss && e.hp <= 0).length;
+          if (!practiceDone && state.enemies.every(e => e.hp <= 0)) {
+            spawnedBoss = true;
+          }
+        } else if (isSurvival && state.enemies.every(e => e.hp <= 0)) {
           state.survivalWave++;
-          state.enemies = makeSquad(false, state.survivalWave);
-          respawned = true;
+          state.battlePhase = "MINIONS";
+          state.minionsDefeated = 0;
+          const hpScale = Math.min(2.2, 1 + (state.survivalWave - 1) * 0.15);
+          state.enemies = makeMinionSquad(false, diff, hpScale, state.survivalWave);
+          respawnedWave = true;
         }
         if (isSurvival) {
           if (isCrit) {
@@ -4624,9 +5518,9 @@
           }
         }
 
-        if (isCrit || practiceDone || respawned) flashStage(practiceDone || respawned);
+        if (isCrit || practiceDone || respawnedWave) flashStage(practiceDone || respawnedWave);
 
-        const cleared = !isSurvival && rawCleared;
+        const cleared = !isSurvival && (practiceDone || (state.battlePhase === "BOSS" && state.enemies.every(e => e.hp <= 0)));
         const nextT = pickTarget();
         state.targetId = nextT ? nextT.id : null;
         state.inputText = "";
@@ -4634,6 +5528,18 @@
           state.question = isWeak
             ? { ...(state.weakQueue[state.practiceIndex] || state.question), askedAt: now }
             : nextQuestion();
+          state.questionTimeLimitMs = computeQuestionTimeLimitMs(
+            diff, spawnedBoss || state.battlePhase === "BOSS", state.correctCount, state.minionsDefeated
+          );
+        }
+
+        if (spawnedBoss) {
+          const hpScale = isSurvival ? Math.min(2.2, 1 + (state.survivalWave - 1) * 0.15) : 1;
+          renderEnemies(hitIds);
+          renderGaugeSlot();
+          scheduleQuestionVoice(state.question, playedAnswerVoice ? answerVoice.durationMs + 420 : 280);
+          enterBossPhase(isPracticeLikeMode, hpScale, state.survivalWave);
+          return;
         }
 
         renderBattleHud();
@@ -4655,12 +5561,14 @@
         }
       }
 
-      function handleWrong() {
+      function handleWrong(isTimeout = false) {
         stopVoice();
         sfx.wrong();
         shakeScreen();
         animateHero("wobble", 260);
         state.combo = 0;
+        const isPracticeMode = isPracticeLike();
+        const diff = getDiff();
         const q = state.question;
         const qKey = `${q.left}x${q.right}`;
         const ans = q.left * q.right;
@@ -4682,22 +5590,35 @@
           savePrefs();
         }
         state.retriedCurrent = true;
+        if (!isPracticeMode) {
+          const rawPen = isTimeout ? diff.timeoutPenalty : diff.wrongPenalty;
+          const actualPen = Math.min(state.score, rawPen);
+          if (actualPen > 0) {
+            if (isTimeout) state.scoreBreakdown.timeoutPenalty += actualPen;
+            else state.scoreBreakdown.wrongPenalty += actualPen;
+            state.score = breakdownTotal(state.scoreBreakdown);
+            showScoreDelta(-actualPen);
+          }
+        }
         if (state.mode === "SURVIVAL" && !state.survivalSnackReady) state.survivalSnackStreak = 0;
         state.locked = true;
         document.getElementById("callout-pill").className = "callout-pill";
         renderBattleHud();
-        renderEquation(true, ans);
+        renderEquation(true, ans, isTimeout);
         renderGaugeSlot();
 
         clearTimeout(wrongTimer);
-        const waitMs = isPracticeLike() ? PRACTICE_WRONG_MS : WRONG_MS;
+        const waitMs = isPracticeMode ? PRACTICE_WRONG_MS : (isTimeout ? TIMEOUT_MS : WRONG_MS);
         wrongTimer = setTimeout(() => {
           if (state.screen !== "BATTLE") return;
-          if (isPracticeLike()) {
+          if (isPracticeMode) {
             state.question = { ...state.question, askedAt: performance.now() };
           } else {
             state.retriedCurrent = false;
             state.question = nextQuestion();
+            state.questionTimeLimitMs = computeQuestionTimeLimitMs(
+              diff, state.battlePhase === "BOSS", state.correctCount, state.minionsDefeated
+            );
           }
           state.inputText = "";
           state.locked = false;
@@ -4711,7 +5632,7 @@
 
       function onSpecial() {
         unlockAudio();
-        if (state.screen !== "BATTLE" || state.specialGauge < SPECIAL_MAX) return;
+        if (state.screen !== "BATTLE" || state.specialGauge < SPECIAL_MAX || state.locked) return;
         sfx.special();
         shakeScreen();
         flashStage(true);
@@ -4720,25 +5641,48 @@
         const dmg = 55 + (state.level - 1) * 14;
         const isPracticeLikeMode = isPracticeLike();
         const hitIds = new Set();
+        let newlyDefeatedMinions = 0;
+        let defeatedBoss = false;
         for (const e of state.enemies) {
           if (e.hp <= 0) continue;
+          const wasAlive = e.hp > 0;
           const raw = Math.max(0, e.hp - dmg);
           e.hp = isPracticeLikeMode && e.boss ? Math.max(1, raw) : raw;
           hitIds.add(e.id);
-          const [fx, fy] = SLOT_POS[e.slot];
+          if (wasAlive && e.hp === 0) {
+            if (e.boss) defeatedBoss = true;
+            else newlyDefeatedMinions++;
+          }
+          const [fx, fy] = SLOT_POS[e.slot] || SLOT_POS[0];
           spawnPopup(e.slot, `-${dmg}`, "バースト!", true, true);
           spawnParticles(fx, fy, e.hp === 0 ? 14 : 8);
         }
         state.specialGauge = 0;
-        state.score += 300 + state.level * 50;
-        if (state.score > state.bestScore) state.bestScore = state.score;
+        const specialBonus = computeSpecialBonus(state.level);
+        const defeatBonus = newlyDefeatedMinions * MINION_DEFEAT_BONUS + (defeatedBoss ? BOSS_DEFEAT_BONUS : 0);
+        state.scoreBreakdown.specialBonus += specialBonus;
+        state.scoreBreakdown.defeatBonus += defeatBonus;
+        state.score = breakdownTotal(state.scoreBreakdown);
+        if (state.score > state.bestScore && !isPracticeLikeMode) state.bestScore = state.score;
+        showScoreDelta(specialBonus + defeatBonus);
+
+        const allDead = state.enemies.every(e => e.hp <= 0);
+        if (state.battlePhase === "MINIONS") {
+          state.minionsDefeated = state.enemies.filter(e => !e.boss && e.hp <= 0).length;
+          if (allDead) {
+            renderEnemies(hitIds);
+            renderGaugeSlot();
+            enterBossPhase(isPracticeLikeMode, 1, state.survivalWave);
+            return;
+          }
+        }
         const nextT = pickTarget();
         state.targetId = nextT ? nextT.id : null;
         renderBattleHud();
         renderEnemies(hitIds);
         renderGaugeSlot();
 
-        if (state.enemies.every(e => e.hp <= 0)) {
+        if (state.battlePhase === "BOSS" && allDead) {
           stopBgm();
           clearInterval(timerInt);
           sfx.clear();
@@ -4774,9 +5718,10 @@
         const isWeak = state.mode === "WEAK_PRACTICE";
         const isPracticeLikeMode = isPractice || isWeak;
         const isSurvival = state.mode === "SURVIVAL";
-        const bonus = isCleared && !isPracticeLikeMode && !isSurvival ? state.remainingSec * 35 : 0;
-        state.score += bonus;
-        state.bestScore = Math.max(state.bestScore, state.score);
+        const timeBonus = isCleared && !isPracticeLikeMode && !isSurvival ? state.remainingSec * TIME_BONUS_PER_SECOND : 0;
+        state.scoreBreakdown.timeBonus += timeBonus;
+        state.score = breakdownTotal(state.scoreBreakdown);
+        if (!isPracticeLikeMode) state.bestScore = Math.max(state.bestScore, state.score);
         const isNewRecord = isSurvival && state.correctCount > state.survivalBest && state.correctCount > 0;
         if (isSurvival) state.survivalBest = Math.max(state.survivalBest, state.correctCount);
         if (playSound) { if (isCleared) sfx.clear(); else sfx.levelUp(); }
@@ -4845,6 +5790,7 @@
             maxCombo: state.maxCombo,
             stars,
             tableLabel,
+            difficultyLabel: getDiff().label,
             dateLabel,
             titleLabel,
             timestampMs: Date.now(),
@@ -4966,6 +5912,34 @@
         document.getElementById("stat2-val").textContent = String(state.maxCombo);
         document.getElementById("stat3-val").textContent = `Lv.${state.level}`;
         document.getElementById("stat4-val").textContent = `${state.criticalCount}かい`;
+
+        const bdCard = document.getElementById("score-breakdown-card");
+        if (bdCard) {
+          if (!isPracticeLikeMode && state.correctCount + state.scoreBreakdown.wrongPenalty + state.scoreBreakdown.timeoutPenalty > 0) {
+            const bd = state.scoreBreakdown;
+            const avgSec = bd.scoredAnswers > 0 ? (bd.totalAnswerMs / bd.scoredAnswers / 1000).toFixed(1) : "0.0";
+            const rows = [];
+            rows.push(`<div class="bd-row"><span>せいかい基本点</span><span class="bd-val">+${bd.basePoints}</span></div>`);
+            rows.push(`<div class="bd-row bonus"><span>スピードボーナス（平均 ${avgSec}秒）</span><span class="bd-val">+${bd.speedBonus}</span></div>`);
+            if (bd.comboBonus > 0) rows.push(`<div class="bd-row bonus"><span>コンボボーナス</span><span class="bd-val">+${bd.comboBonus}</span></div>`);
+            if (bd.defeatBonus > 0) rows.push(`<div class="bd-row bonus"><span>撃破・ボスボーナス</span><span class="bd-val">+${bd.defeatBonus}</span></div>`);
+            if (bd.difficultyBonus > 0) rows.push(`<div class="bd-row bonus"><span>なんいどボーナス</span><span class="bd-val">+${bd.difficultyBonus}</span></div>`);
+            if (bd.specialBonus > 0) rows.push(`<div class="bd-row bonus"><span>ひっさつボーナス</span><span class="bd-val">+${bd.specialBonus}</span></div>`);
+            if (bd.timeBonus > 0) rows.push(`<div class="bd-row bonus"><span>のこり時間ボーナス</span><span class="bd-val">+${bd.timeBonus}</span></div>`);
+            if (bd.wrongPenalty > 0) rows.push(`<div class="bd-row penalty"><span>まちがい減点</span><span class="bd-val">-${bd.wrongPenalty}</span></div>`);
+            if (bd.timeoutPenalty > 0) rows.push(`<div class="bd-row penalty"><span>時間ぎれ減点</span><span class="bd-val">-${bd.timeoutPenalty}</span></div>`);
+            const totalScore = breakdownTotal(bd);
+            bdCard.innerHTML =
+              `<div class="bd-title"><span>スコアうちわけ</span><span class="bd-diff-badge">${getDiff().label}</span></div>` +
+              rows.join("") +
+              `<div class="bd-divider"></div>` +
+              `<div class="bd-total"><span>ごうけい</span><span class="bd-val">${totalScore}</span></div>`;
+            bdCard.classList.add("show");
+          } else {
+            bdCard.classList.remove("show");
+            bdCard.innerHTML = "";
+          }
+        }
 
         const wrongCard = document.getElementById("wrong-review-card");
         const wrongWrap = document.getElementById("wrong-chips-wrap");
@@ -5161,12 +6135,19 @@
         if (miniNo) miniNo.textContent = `No. ${state.studentNumber}`;
         const miniName = document.getElementById("sid-mini-name");
         if (miniName) miniName.textContent = state.playerName || "なまえをいれてね";
+        const switchChip = document.getElementById("sid-switch-chip");
+        if (switchChip) {
+          switchChip.textContent = `きりかえ ${state.profiles.length}/${MAX_PROFILES}`;
+          switchChip.classList.toggle("show", state.profiles.length > 1);
+        }
         const prevNo = document.getElementById("sid-preview-no");
-        if (prevNo) prevNo.textContent = `No. ${state.studentNumber}`;
+        if (prevNo) {
+          prevNo.textContent = `No. ${sidIsAddingNew ? nextStudentNumber(state.profiles) : state.studentNumber}`;
+        }
         const prevStars = document.getElementById("sid-preview-stars");
-        if (prevStars) prevStars.textContent = `★ ${getTotalStars()}/27`;
+        if (prevStars) prevStars.textContent = `★ ${sidIsAddingNew ? 0 : getTotalStars()}/27`;
         const prevStamps = document.getElementById("sid-preview-stamps");
-        if (prevStamps) prevStamps.textContent = `スタンプ ${state.stampTotal}`;
+        if (prevStamps) prevStamps.textContent = `スタンプ ${sidIsAddingNew ? 0 : state.stampTotal}`;
       }
       function renderDressUpModal() {
         const m = rewardMetrics();
@@ -5388,27 +6369,117 @@
 
       // --- Student ID & Score Ranking Helpers + Events ---
       let sidIsFirstLaunch = false;
+      let sidIsAddingNew = false;
+      let sidConfirmDelete = false;
       let rankingTab = "SCORE";
       function updateSidPreviewName() {
         const inputEl = document.getElementById("sid-name-input");
         const prevName = document.getElementById("sid-preview-name");
         const val = (inputEl.value || "").trim();
-        prevName.textContent = val || "きみのなまえ";
+        prevName.textContent = val || (sidIsAddingNew ? "あたらしいなまえ" : "きみのなまえ");
+      }
+      function renderSidModalState() {
+        const isFirst = sidIsFirstLaunch;
+        const canAdd = state.profiles.length < MAX_PROFILES;
+        const canDelete = state.profiles.length > 1 && !isFirst && !sidIsAddingNew;
+
+        const switcherSec = document.getElementById("sid-switcher-section");
+        switcherSec.classList.toggle("show", !isFirst && state.profiles.length > 0);
+        document.getElementById("sid-switcher-title").textContent = `がくせいしょう きりかえ（${state.profiles.length}/${MAX_PROFILES}）`;
+
+        const addBtn = document.getElementById("sid-add-btn");
+        addBtn.style.display = !isFirst && canAdd && !sidIsAddingNew ? "inline-flex" : "none";
+
+        const chipsRow = document.getElementById("sid-chips-row");
+        chipsRow.innerHTML = "";
+        if (!isFirst) {
+          state.profiles.forEach(p => {
+            const isActive = !sidIsAddingNew && p.id === state.activeProfileId;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = `sid-profile-chip${isActive ? " active" : ""}`;
+            chip.setAttribute("aria-label", `${p.playerName} がくせいしょう ${isActive ? "選択中" : "にきりかえ"}`);
+
+            const avWrap = document.createElement("span");
+            avWrap.className = "sid-chip-avatar-wrap";
+            const avImg = document.createElement("img");
+            avImg.src = "./assets/neru_cat.png";
+            avImg.alt = "";
+            avImg.className = "pixel-art";
+            avImg.style.width = "30px";
+            avImg.style.height = "30px";
+            avWrap.appendChild(avImg);
+            if (isActive) {
+              const chk = document.createElement("span");
+              chk.className = "sid-chip-check";
+              chk.textContent = "✓";
+              avWrap.appendChild(chk);
+            }
+            const nameEl = document.createElement("span");
+            nameEl.className = "sid-chip-name";
+            nameEl.textContent = p.playerName;
+            const noEl = document.createElement("span");
+            noEl.className = "sid-chip-no";
+            noEl.textContent = `No.${p.studentNumber}`;
+            const stEl = document.createElement("span");
+            stEl.className = "sid-chip-stars";
+            stEl.textContent = `★${profileTotalStars(p)}`;
+
+            chip.appendChild(avWrap);
+            chip.appendChild(nameEl);
+            chip.appendChild(noEl);
+            chip.appendChild(stEl);
+            chip.onclick = () => {
+              unlockAudio(); sfx.tap();
+              if (sidIsAddingNew) {
+                sidIsAddingNew = false;
+                sidConfirmDelete = false;
+              }
+              switchProfile(p.id);
+              const inputEl = document.getElementById("sid-name-input");
+              inputEl.value = state.playerName || "";
+              document.getElementById("sid-name-error").textContent = "";
+              sidConfirmDelete = false;
+              syncNeruAppearance();
+              renderStart();
+              renderSidModalState();
+              updateSidPreviewName();
+            };
+            chipsRow.appendChild(chip);
+          });
+        }
+
+        const stripe = document.getElementById("sid-preview-stripe");
+        stripe.style.background = sidIsAddingNew
+          ? "linear-gradient(90deg, var(--mint-green-dark), var(--mint-green))"
+          : "";
+        document.getElementById("sid-dialog-title").textContent = isFirst
+          ? "がくせいしょうを つくろう！"
+          : sidIsAddingNew ? "あたらしい がくせいしょう" : "がくせいしょうの へんしゅう";
+        document.getElementById("sid-save-label").textContent = (isFirst || sidIsAddingNew)
+          ? "がくせいしょうを つくる！"
+          : "このなまえで ほぞん";
+        document.getElementById("sid-close-x").style.display = isFirst ? "none" : "flex";
+        document.getElementById("sid-back-btn").style.display = sidIsAddingNew ? "block" : "none";
+
+        const delBtn = document.getElementById("sid-delete-btn");
+        const delConf = document.getElementById("sid-delete-confirm");
+        delBtn.style.display = canDelete && !sidConfirmDelete ? "block" : "none";
+        delConf.classList.toggle("show", canDelete && sidConfirmDelete);
+        if (canDelete && sidConfirmDelete) {
+          document.getElementById("sid-del-title").textContent = `「${state.playerName}」をけす？`;
+        }
+        syncNeruAppearance();
       }
       function openStudentId(firstLaunch = false) {
         sidIsFirstLaunch = Boolean(firstLaunch);
+        sidIsAddingNew = false;
+        sidConfirmDelete = false;
         if (!firstLaunch) { unlockAudio(); sfx.tap(); }
-        syncNeruAppearance();
-        document.getElementById("sid-dialog-title").textContent = firstLaunch
-          ? "がくせいしょうを つくろう！"
-          : "がくせいしょうの へんしゅう";
-        document.getElementById("sid-save-label").textContent = firstLaunch
-          ? "がくせいしょうを つくる！"
-          : "このなまえで ほぞん";
-        document.getElementById("sid-close-x").style.display = firstLaunch ? "none" : "flex";
         const inputEl = document.getElementById("sid-name-input");
-        inputEl.value = state.playerName || "";
+        inputEl.value = firstLaunch ? "" : (state.playerName || "");
         document.getElementById("sid-name-error").textContent = "";
+        renderSidModalState();
         updateSidPreviewName();
         document.getElementById("student-id-backdrop").classList.add("open");
         if (!firstLaunch) setTimeout(() => inputEl.focus(), 60);
@@ -5416,6 +6487,8 @@
       function closeStudentId() {
         if (sidIsFirstLaunch) return;
         sfx.tap();
+        sidIsAddingNew = false;
+        sidConfirmDelete = false;
         document.getElementById("student-id-backdrop").classList.remove("open");
       }
       function saveStudentProfile() {
@@ -5428,15 +6501,68 @@
         }
         errEl.textContent = "";
         unlockAudio(); sfx.tap();
-        state.playerName = cleaned;
-        savePrefs();
-        syncNeruAppearance();
+        if (sidIsFirstLaunch || sidIsAddingNew || state.profiles.length === 0) {
+          createProfile(cleaned);
+        } else {
+          state.playerName = cleaned;
+          savePrefs();
+        }
         sidIsFirstLaunch = false;
+        sidIsAddingNew = false;
+        sidConfirmDelete = false;
+        syncNeruAppearance();
+        renderStart();
         document.getElementById("student-id-backdrop").classList.remove("open");
       }
       document.getElementById("start-student-id-card").onclick = () => openStudentId(false);
       document.getElementById("sid-close-x").onclick = closeStudentId;
       document.getElementById("sid-save-btn").onclick = saveStudentProfile;
+      document.getElementById("sid-add-btn").onclick = () => {
+        if (state.profiles.length >= MAX_PROFILES) return;
+        unlockAudio(); sfx.tap();
+        sidIsAddingNew = true;
+        sidConfirmDelete = false;
+        const inputEl = document.getElementById("sid-name-input");
+        inputEl.value = "";
+        document.getElementById("sid-name-error").textContent = "";
+        renderSidModalState();
+        updateSidPreviewName();
+        setTimeout(() => inputEl.focus(), 60);
+      };
+      document.getElementById("sid-back-btn").onclick = () => {
+        sfx.tap();
+        sidIsAddingNew = false;
+        sidConfirmDelete = false;
+        const inputEl = document.getElementById("sid-name-input");
+        inputEl.value = state.playerName || "";
+        document.getElementById("sid-name-error").textContent = "";
+        renderSidModalState();
+        updateSidPreviewName();
+      };
+      document.getElementById("sid-delete-btn").onclick = () => {
+        if (state.profiles.length <= 1) return;
+        sfx.tap();
+        sidConfirmDelete = true;
+        renderSidModalState();
+      };
+      document.getElementById("sid-del-cancel").onclick = () => {
+        sfx.tap();
+        sidConfirmDelete = false;
+        renderSidModalState();
+      };
+      document.getElementById("sid-del-yes").onclick = () => {
+        if (state.profiles.length <= 1) return;
+        sfx.wrong();
+        deleteProfile(state.activeProfileId);
+        sidConfirmDelete = false;
+        sidIsAddingNew = false;
+        const inputEl = document.getElementById("sid-name-input");
+        inputEl.value = state.playerName || "";
+        document.getElementById("sid-name-error").textContent = "";
+        renderStart();
+        renderSidModalState();
+        updateSidPreviewName();
+      };
       document.getElementById("sid-name-input").addEventListener("input", () => {
         document.getElementById("sid-name-error").textContent = "";
         updateSidPreviewName();
@@ -5511,6 +6637,7 @@
           sub.className = "rank-sub";
           const subParts = [];
           if (entry.tableLabel) subParts.push(entry.tableLabel);
+          if (entry.difficultyLabel) subParts.push(entry.difficultyLabel);
           if (entry.maxCombo > 0) subParts.push(`${entry.maxCombo}コンボ`);
           if (entry.dateLabel) subParts.push(entry.dateLabel);
           sub.textContent = subParts.join(" ・ ");
@@ -5559,8 +6686,8 @@
 
       buildMouseSprites();
       renderStart();
-      if (!prefs.studentNumber) savePrefs();
-      if (!state.playerName) openStudentId(true);
+      if (state.profiles.length > 0 && !prefs.studentNumber) savePrefs();
+      if (state.profiles.length === 0) openStudentId(true);
     })();
   </script>
 </body>
