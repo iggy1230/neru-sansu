@@ -70,7 +70,6 @@ class MainActivity : ComponentActivity() {
                                 onSwitchProfile = viewModel::switchProfile,
                                 onCreateProfile = viewModel::createProfile,
                                 onDeleteProfile = viewModel::deleteProfile,
-                                onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
                                 onSelectDifficulty = viewModel::selectDifficulty,
                                 onSelectPracticeOrder = viewModel::selectPracticeOrder,
                             )
@@ -121,7 +120,6 @@ class MainActivity : ComponentActivity() {
                                     onSwitchProfile = viewModel::switchProfile,
                                     onCreateProfile = viewModel::createProfile,
                                     onDeleteProfile = viewModel::deleteProfile,
-                                    onToggleDevSimulateFreeMode = viewModel::toggleDevSimulateFreeMode,
                                     onSelectDifficulty = viewModel::selectDifficulty,
                                     onSelectPracticeOrder = viewModel::selectPracticeOrder,
                                 )

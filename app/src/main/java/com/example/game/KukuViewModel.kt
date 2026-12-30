@@ -96,6 +96,8 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val active = profileSnapshot.activeProfile
         val summaries = profileSnapshot.profiles.map { it.toSummary(today, yesterday) }
         val baseState = GameUiState(
+            mode = GameMode.ALL_TABLES,
+            selectedTables = setOf(2, 3, 4),
             isMuted = prefs.getBoolean(KEY_MUTED, false),
             showKukuReading = prefs.getBoolean(KEY_SHOW_READING, true),
             voiceEnabled = prefs.getBoolean(KEY_VOICE_ENABLED, true),
@@ -127,8 +129,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         val totalTableStars = (1..9).sumOf { (tableStars[it] ?: 0).coerceIn(0, 3) }
         val savedAccessory = NeruAccessory.fromId(active?.equippedAccessoryId)
         val equippedAccessory = if (
-            savedAccessory.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest) &&
-            AppEntitlements.isAccessoryIncluded(savedAccessory, state.hasFullAccess)
+            savedAccessory.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)
         ) {
             savedAccessory
         } else {
@@ -136,8 +137,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         }
         val savedTitle = NeruTitle.fromId(active?.equippedTitleId)
         val equippedTitle = if (
-            savedTitle.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest) &&
-            AppEntitlements.isTitleIncluded(savedTitle, state.hasFullAccess)
+            savedTitle.isUnlocked(total, effectiveStreak, totalTableStars, bestScore, survivalBest)
         ) {
             savedTitle
         } else {
@@ -145,7 +145,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
         }
         val weak = active?.weakQuestions ?: emptyMap()
         val safeMode = if (state.mode == GameMode.WEAK_PRACTICE && weak.isEmpty()) {
-            if (state.hasFullAccess) GameMode.ALL_TABLES else GameMode.SELECTED_TABLES
+            GameMode.ALL_TABLES
         } else {
             state.mode
         }
@@ -284,23 +284,15 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectMode(mode: GameMode) {
-        if (!AppEntitlements.isModeUnlocked(mode, _uiState.value.hasFullAccess)) return
         soundPlayer.playTap()
         _uiState.update { state ->
-            val nextSelected = if (state.hasFullAccess) {
-                state.selectedTables
-            } else {
-                state.selectedTables.filter { it in AppEntitlements.FREE_TABLES }.toSet()
-                    .ifEmpty { setOf(1, 2, 3) }
-            }
             val nextPracticeTable = if (mode == GameMode.PRACTICE_ORDER && state.mode != GameMode.PRACTICE_ORDER) {
-                nextSelected.minOrNull() ?: state.practiceTable
+                state.selectedTables.minOrNull() ?: state.practiceTable
             } else {
                 state.practiceTable
-            }.let { if (AppEntitlements.isTableUnlocked(it, state.hasFullAccess)) it else 1 }
+            }
             state.copy(
                 mode = mode,
-                selectedTables = nextSelected,
                 practiceTable = nextPracticeTable,
                 selectionWarning = false,
             )
@@ -309,7 +301,6 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleTable(table: Int) {
         if (table !in 1..9) return
-        if (!AppEntitlements.isTableUnlocked(table, _uiState.value.hasFullAccess)) return
         soundPlayer.playTap()
         _uiState.update { state ->
             if (state.mode == GameMode.PRACTICE_ORDER) {
@@ -335,14 +326,12 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startPracticeTable(table: Int) {
         if (table !in 1..9) return
-        if (!AppEntitlements.isTableUnlocked(table, _uiState.value.hasFullAccess)) return
         _uiState.update { it.copy(mode = GameMode.PRACTICE_ORDER, practiceTable = table) }
         startGame()
     }
 
     fun startWeakPractice() {
         val current = _uiState.value
-        if (!AppEntitlements.isWeakPracticeUnlocked(current.hasFullAccess)) return
         val queue = buildWeakQueue(current.weakQuestions, SystemClock.elapsedRealtime())
         if (queue.isEmpty()) return
         _uiState.update {
@@ -353,49 +342,6 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         startGame()
-    }
-
-    fun toggleDevSimulateFreeMode() {
-        if (!AppEntitlements.DEV_FORCE_FULL_UNLOCK) return
-        soundPlayer.playTap()
-        _uiState.update { state ->
-            val nextSimFree = !state.devSimulateFreeMode
-            val nextHasFull = state.isFullUnlocked && !nextSimFree
-            if (nextHasFull) {
-                state.copy(devSimulateFreeMode = false)
-            } else {
-                val safeTables = state.selectedTables.filter { it in AppEntitlements.FREE_TABLES }
-                    .toSet().ifEmpty { setOf(1, 2, 3) }
-                val safeMode = if (AppEntitlements.isModeUnlocked(state.mode, false)) {
-                    state.mode
-                } else {
-                    GameMode.SELECTED_TABLES
-                }
-                val safePractice = if (AppEntitlements.isTableUnlocked(state.practiceTable, false)) {
-                    state.practiceTable
-                } else {
-                    2
-                }
-                val safeAcc = if (AppEntitlements.isAccessoryIncluded(state.equippedAccessory, false)) {
-                    state.equippedAccessory
-                } else {
-                    NeruAccessory.NONE
-                }
-                val safeTitle = if (AppEntitlements.isTitleIncluded(state.equippedTitle, false)) {
-                    state.equippedTitle
-                } else {
-                    NeruTitle.BEGINNER
-                }
-                state.copy(
-                    devSimulateFreeMode = true,
-                    mode = safeMode,
-                    selectedTables = safeTables,
-                    practiceTable = safePractice,
-                    equippedAccessory = safeAcc,
-                    equippedTitle = safeTitle,
-                )
-            }
-        }
     }
 
     fun toggleMute() {
@@ -453,7 +399,6 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectAccessory(accessory: NeruAccessory) {
         val current = _uiState.value
-        if (!AppEntitlements.isAccessoryIncluded(accessory, current.hasFullAccess)) return
         if (!accessory.isUnlocked(current)) return
         soundPlayer.playTap()
         val summaries = updateAndPersistActiveProfile { it.copy(equippedAccessoryId = accessory.id) }
@@ -467,7 +412,6 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTitle(title: NeruTitle) {
         val current = _uiState.value
-        if (!AppEntitlements.isTitleIncluded(title, current.hasFullAccess)) return
         if (!title.isUnlocked(current)) return
         soundPlayer.playTap()
         val summaries = updateAndPersistActiveProfile { it.copy(equippedTitleId = title.id) }
@@ -1467,7 +1411,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
             cal.get(Calendar.MONTH) + 1,
             cal.get(Calendar.DAY_OF_MONTH),
         )
-        if (AppEntitlements.isRankingUnlocked(state.hasFullAccess) && isSurvival && state.correctCount > 0) {
+        if (isSurvival && state.correctCount > 0) {
             val entry = RankingEntry(
                 id = "${nowWall}_${Random.nextInt(100, 999)}",
                 name = displayName,
@@ -1493,7 +1437,7 @@ class KukuViewModel(application: Application) : AndroidViewModel(application) {
                 rankingPosition = idx + 1
                 latestRankingId = entry.id
             }
-        } else if (AppEntitlements.isRankingUnlocked(state.hasFullAccess) && !isPracticeLike && finalScore > 0) {
+        } else if (!isPracticeLike && finalScore > 0) {
             val tableLbl = when (state.mode) {
                 GameMode.ALL_TABLES -> "ぜんぶ"
                 GameMode.SELECTED_TABLES -> {

@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
-import com.example.game.AppEntitlements
 import com.example.game.GameUiState
 import com.example.game.NeruAccessory
 import com.example.game.NeruTitle
@@ -81,15 +80,10 @@ fun DressUpDialog(
     onDismiss: () -> Unit,
     onSelectAccessory: (NeruAccessory) -> Unit,
     onSelectTitle: (NeruTitle) -> Unit,
-    onRequestUpgrade: () -> Unit = {},
 ) {
     var activeTab by rememberSaveable { mutableIntStateOf(0) } // 0 = accessory, 1 = title
-    val unlockedAccessories = NeruAccessory.entries.count {
-        AppEntitlements.isAccessoryIncluded(it, state.hasFullAccess) && it.isUnlocked(state)
-    }
-    val unlockedTitles = NeruTitle.entries.count {
-        AppEntitlements.isTitleIncluded(it, state.hasFullAccess) && it.isUnlocked(state)
-    }
+    val unlockedAccessories = NeruAccessory.entries.count { it.isUnlocked(state) }
+    val unlockedTitles = NeruTitle.entries.count { it.isUnlocked(state) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -260,23 +254,13 @@ fun DressUpDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 rowItems.forEach { acc ->
-                                    val inPack = AppEntitlements.isAccessoryIncluded(acc, state.hasFullAccess)
-                                    val unlocked = inPack && acc.isUnlocked(state)
+                                    val unlocked = acc.isUnlocked(state)
                                     val equipped = state.equippedAccessory == acc
                                     AccessoryOptionCard(
                                         accessory = acc,
                                         unlocked = unlocked,
                                         equipped = equipped,
-                                        packLocked = !inPack,
-                                        onClick = {
-                                            when {
-                                                !inPack -> {
-                                                    onDismiss()
-                                                    onRequestUpgrade()
-                                                }
-                                                unlocked -> onSelectAccessory(acc)
-                                            }
-                                        },
+                                        onClick = { if (unlocked) onSelectAccessory(acc) },
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("accessory_card_${acc.id.lowercase()}"),
@@ -295,23 +279,13 @@ fun DressUpDialog(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         NeruTitle.entries.forEach { title ->
-                            val inPack = AppEntitlements.isTitleIncluded(title, state.hasFullAccess)
-                            val unlocked = inPack && title.isUnlocked(state)
+                            val unlocked = title.isUnlocked(state)
                             val equipped = state.equippedTitle == title
                             TitleOptionRow(
                                 title = title,
                                 unlocked = unlocked,
                                 equipped = equipped,
-                                packLocked = !inPack,
-                                onClick = {
-                                    when {
-                                        !inPack -> {
-                                            onDismiss()
-                                            onRequestUpgrade()
-                                        }
-                                        unlocked -> onSelectTitle(title)
-                                    }
-                                },
+                                onClick = { if (unlocked) onSelectTitle(title) },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("title_card_${title.id.lowercase()}"),
@@ -387,7 +361,6 @@ private fun AccessoryOptionCard(
     accessory: NeruAccessory,
     unlocked: Boolean,
     equipped: Boolean,
-    packLocked: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -408,7 +381,7 @@ private fun AccessoryOptionCard(
             .heightIn(min = 104.dp)
             .border(if (equipped) 2.5.dp else 1.8.dp, borderColor, RoundedCornerShape(18.dp))
             .clip(RoundedCornerShape(18.dp))
-            .clickable(enabled = unlocked || packLocked, onClick = onClick),
+            .clickable(enabled = unlocked, onClick = onClick),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
@@ -474,7 +447,7 @@ private fun AccessoryOptionCard(
                 }
             } else {
                 Text(
-                    text = if (packLocked) stringResource(R.string.unlock_pack_title) else accessory.conditionText,
+                    text = accessory.conditionText,
                     fontFamily = RoundedJapaneseFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 9.5.sp,
@@ -493,7 +466,6 @@ private fun TitleOptionRow(
     title: NeruTitle,
     unlocked: Boolean,
     equipped: Boolean,
-    packLocked: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -514,7 +486,7 @@ private fun TitleOptionRow(
             .heightIn(min = 56.dp)
             .border(if (equipped) 2.5.dp else 1.8.dp, borderColor, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .clickable(enabled = unlocked || packLocked, onClick = onClick),
+            .clickable(enabled = unlocked, onClick = onClick),
     ) {
         Row(
             modifier = Modifier
@@ -576,7 +548,7 @@ private fun TitleOptionRow(
                 }
             } else if (!unlocked) {
                 Text(
-                    text = if (packLocked) stringResource(R.string.unlock_pack_short_badge) else stringResource(R.string.dressup_locked),
+                    text = stringResource(R.string.dressup_locked),
                     fontFamily = RoundedJapaneseFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 10.5.sp,

@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GridOn
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
-import com.example.game.AppEntitlements
 import com.example.game.CellMastery
 import com.example.game.GameUiState
 import com.example.game.KukuReadingTable
@@ -116,7 +114,6 @@ fun KukuHeatmapDialog(
     state: GameUiState,
     onDismiss: () -> Unit,
     onPracticeTableClick: (Int) -> Unit,
-    onRequestUpgrade: () -> Unit = {},
 ) {
     var selectedRow by rememberSaveable { mutableIntStateOf(2) }
     var selectedCol by rememberSaveable { mutableIntStateOf(3) }
@@ -435,18 +432,13 @@ fun KukuHeatmapDialog(
 
                         Spacer(modifier = Modifier.height(2.dp))
 
-                        val isDanUnlocked = AppEntitlements.isTableUnlocked(selectedRow, state.hasFullAccess)
                         ChunkyArcadeButton(
                             onClick = {
                                 onDismiss()
-                                if (isDanUnlocked) {
-                                    onPracticeTableClick(selectedRow)
-                                } else {
-                                    onRequestUpgrade()
-                                }
+                                onPracticeTableClick(selectedRow)
                             },
-                            topColor = if (isDanUnlocked) HeroBlue else GaugeTrack,
-                            lipColor = if (isDanUnlocked) HeroBlueDark else CardBorder,
+                            topColor = HeroBlue,
+                            lipColor = HeroBlueDark,
                             cornerRadius = 16.dp,
                             lipDepth = 4.dp,
                             modifier = Modifier
@@ -459,9 +451,9 @@ fun KukuHeatmapDialog(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Icon(
-                                    imageVector = if (isDanUnlocked) Icons.Rounded.PlayArrow else Icons.Rounded.Lock,
-                                    contentDescription = if (isDanUnlocked) null else stringResource(R.string.unlock_pack_locked_cd),
-                                    tint = if (isDanUnlocked) CardWhite else InkMuted,
+                                    imageVector = Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = CardWhite,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Text(
@@ -469,7 +461,7 @@ fun KukuHeatmapDialog(
                                     fontFamily = RoundedJapaneseFontFamily,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 13.5.sp,
-                                    color = if (isDanUnlocked) CardWhite else InkNavy,
+                                    color = CardWhite,
                                 )
                             }
                         }
